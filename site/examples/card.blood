@@ -28,8 +28,10 @@ pub fn draw(s: State, mut v: native.View<Msg>) {
             rubro.card_text(mut v, "text", "Plays: ${s.plays}")
         }
         rubro.card(mut v, "about") { v =>
-            rubro.card_title(mut v, "title", "Recorded in 1970")
-            rubro.card_text(mut v, "text", "His first album.")
+            rubro.card_header(mut v, "header", "Recorded in 1970", "His first album.")
+            rubro.card_footer(mut v, "footer") { v =>
+                rubro.button(mut v, "again", "Play again", .Outline, .Play)
+            }
         }
     }
 }

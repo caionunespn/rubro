@@ -125,6 +125,14 @@ test "a friend without a picture has initials" {
     assert t.text("stack/page/page/friend/head/title") == "Maria da Graça"
 }
 
+test "the footer of a card has buttons" {
+    let t = opened("web://card")
+    t.tap("stack/page/page/note/footer/play")
+    assert t.text("stack/page/page/press/row/words/text") == "Played once"
+    t.tap("stack/page/page/note/footer/later")
+    assert t.has("stack/page/toast")
+}
+
 test "a card counts how often it was played" {
     let t = opened("web://card")
     for text in ["Played once", "Played 2 times"] {

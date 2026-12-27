@@ -1,9 +1,9 @@
 namespace app.rubro
 
-/// `Primary` is the one main action of a screen, `Soft` any other. `Danger` is
-/// for what cannot be undone, such as deleting.
+/// `Primary` is the one main action of a screen, `Soft` any other. `Outline` and
+/// `Plain` are quieter. `Danger` is for what cannot be undone, such as deleting.
 @derive(Copy, Eq)
-pub enum ButtonKind { Primary, Soft, Danger }
+pub enum ButtonKind { Primary, Soft, Outline, Plain, Danger }
 
 /// Only a `Ready` button can be pressed. `Busy` shows a spinner.
 @derive(Copy, Eq)
@@ -18,11 +18,13 @@ pub fn button<Msg>(mut v: native.View<Msg>, key: str, label: str, kind: ButtonKi
 pub fn button_with<Msg>(mut v: native.View<Msg>, key: str, label: str, kind: ButtonKind, state: ButtonState, move msg: Msg) {
     let t = theme(v.env.dark)
     let off = state is .Disabled
-    let paint = if off { native.CLEAR } else if kind is .Primary { t.accent } else { t.fill }
+    let clear = off || kind is .Outline || kind is .Plain
+    let paint = if clear { native.CLEAR } else if kind is .Primary { t.accent } else { t.fill }
+    let edge = if off { t.line } else if kind is .Outline { t.soft } else { paint }
     let color = if off { t.soft } else {
         match kind {
             .Primary => t.on_accent
-            .Soft => t.ink
+            .Soft | .Outline | .Plain => t.ink
             .Danger => t.danger
         }
     }
@@ -36,8 +38,9 @@ pub fn button_with<Msg>(mut v: native.View<Msg>, key: str, label: str, kind: But
         padding_y: 12.0
         radius: 14.0
         background: paint
-        border_width: 1.0
-        border_color: if off { t.line } else { paint }
+        // A clear border color counts as no color, and the border would show.
+        border_width: if kind is .Plain { 0.0 } else { 1.0 }
+        border_color: edge
         press_opacity: 0.8
         press_scale: 0.98
     })

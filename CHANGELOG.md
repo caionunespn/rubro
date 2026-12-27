@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2 (27 December 2026)
+
+- New button kinds: `Outline` has only a border, `Plain` only text
+- New card parts: `card_header`, with a title that screen readers find as a heading, and `card_footer`, for buttons
+
 ## 0.1.1 (27 December 2026)
 
 - `rubro diff` shows the error of Git when Git fails. It could say that Git was not found.

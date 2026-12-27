@@ -9,6 +9,11 @@ priv fn draw_card(s: u64, mut v: native.View<CardMsg>) {
             card_title(mut v, "title", "Tim Maia")
             card_text(mut v, "text", "Opened $s times")
         }
+        card(mut v, "full") { v =>
+            card_header(mut v, "header", "Side A", "Five songs")
+            card_footer(mut v, "footer") { v => button(mut v, "open", "Open", .Soft, .Open) }
+        }
+        card(mut v, "short") { v => card_header(mut v, "header", "Side B", "") }
         card_button(mut v, "press", "Open Tim Maia", .Open) { v => card_title(mut v, "title", "Tim Maia") }
     }
 }
@@ -31,6 +36,20 @@ test "a card button is one button with a name" {
     t.tap("page/press")
     t.tap("page/press")
     assert t.text("page/plain/text") == "Opened 2 times"
+}
+
+test "the title of a card header is a heading" {
+    let t = native.Test.open<u64, CardMsg>(0, draw_card, on_card)
+    assert t.text("page/full/header/title") == "Side A"
+    assert t.prop("page/full/header/title", "accessibilityRole") == "header"
+    assert t.text("page/full/header/text") == "Five songs"
+    assert !t.has("page/short/header/text")
+}
+
+test "a button in a card footer can be pressed" {
+    let t = native.Test.open<u64, CardMsg>(0, draw_card, on_card)
+    t.tap("page/full/footer/open")
+    assert t.text("page/plain/text") == "Opened 1 times"
 }
 
 test "a card follows dark mode" {

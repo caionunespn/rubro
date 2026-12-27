@@ -321,6 +321,8 @@ priv fn button_page(s: State, mut v: native.View<Msg>) {
         let state: rubro.ButtonState = if s.saving { .Busy } else if s.saved { .Disabled } else { .Ready }
         rubro.button_with(mut v, "save", if s.saving { "Adding" } else if s.saved { "In your collection" } else { "Add to collection" }, .Primary, state, .Save)
         rubro.button(mut v, "play", s.played("Play a sample"), .Soft, .Play)
+        rubro.button(mut v, "later", "Save for later", .Outline, .Keep)
+        rubro.button(mut v, "other", "Play the other side", .Plain, .Play)
         if s.saved { rubro.button(mut v, "remove", "Remove from collection", .Danger, .Remove) }
     }
 }
@@ -341,8 +343,11 @@ priv fn card_page(s: State, mut v: native.View<Msg>) {
         rubro.card_text(mut v, "text", "Coroné Antonio Bento, Cristina, Jurema, Padre Cícero.")
     }
     rubro.card(mut v, "note") { v =>
-        rubro.card_title(mut v, "title", "Recorded in 1970")
-        rubro.card_text(mut v, "text", "His first album.")
+        rubro.card_header(mut v, "header", "Recorded in 1970", "His first album.")
+        rubro.card_footer(mut v, "footer") { v =>
+            rubro.button(mut v, "later", "Save for later", .Outline, .Keep)
+            rubro.button(mut v, "play", "Play", .Plain, .Play)
+        }
     }
 }
 

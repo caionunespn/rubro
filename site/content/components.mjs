@@ -13,22 +13,22 @@ export const notes = {
   },
   button: {
     en: {
-      use: 'Use one <code>.Primary</code> button per screen for the main action, <code>.Soft</code> for other actions and <code>.Danger</code> for actions that cannot be undone. Use <code>button_with</code> to show a button as busy or disabled.',
+      use: 'Use one <code>.Primary</code> button per screen for the main action, <code>.Soft</code> for other actions and <code>.Danger</code> for actions that cannot be undone. <code>.Outline</code> and <code>.Plain</code> are for less important actions, such as the ones in a card. Use <code>button_with</code> to show a button as busy or disabled.',
       access: ['The button is at least 48 points tall and grows with the system text size.', 'Screen readers read the label, the button role and the busy or disabled state.', 'Busy and disabled buttons do not send a message.'],
     },
     pt: {
-      use: 'Use um botão <code>.Primary</code> por tela para a ação principal, <code>.Soft</code> para as demais e <code>.Danger</code> para ações que não podem ser desfeitas. Use <code>button_with</code> para mostrar um botão ocupado ou desativado.',
+      use: 'Use um botão <code>.Primary</code> por tela para a ação principal, <code>.Soft</code> para as demais e <code>.Danger</code> para ações que não podem ser desfeitas. <code>.Outline</code> e <code>.Plain</code> servem para ações menos importantes, como as de um card. Use <code>button_with</code> para mostrar um botão ocupado ou desativado.',
       access: ['O botão tem no mínimo 48 pontos de altura e acompanha o tamanho de texto do sistema.', 'O leitor de tela lê o texto, informa que é um botão e diz se está ocupado ou desativado.', 'Botões ocupados ou desativados não enviam mensagem.'],
     },
   },
   card: {
     en: {
-      use: 'Use <code>card</code> to group content. Use <code>card_button</code> when pressing the card performs one action. For a card with several actions, use <code>card</code> and put buttons inside it.',
-      access: ['Screen readers treat <code>card_button</code> as one button and read its <code>label</code> instead of the content. Describe the action in the label.', 'Do not put another button inside a <code>card_button</code>.', 'The texts in a <code>card</code> are read one by one. The card itself is not announced.'],
+      use: 'Use <code>card</code> to group content. Use <code>card_button</code> when pressing the card performs one action. For a card with several actions, use <code>card</code> and put the buttons in a <code>card_footer</code>. <code>card_header</code> draws a title and a text.',
+      access: ['Screen readers treat <code>card_button</code> as one button and read its <code>label</code> instead of the content. Describe the action in the label.', 'Do not put another button inside a <code>card_button</code>.', 'The texts in a <code>card</code> are read one by one. The card itself is not announced.', 'The title of <code>card_header</code> is a heading, so screen reader users can jump to it. <code>card_title</code> is plain text.'],
     },
     pt: {
-      use: 'Use <code>card</code> para agrupar conteúdo. Use <code>card_button</code> quando o toque no card executa uma única ação. Para um card com várias ações, use <code>card</code> e coloque os botões dentro dele.',
-      access: ['O leitor de tela trata o <code>card_button</code> como um só botão e lê o <code>label</code> no lugar do conteúdo. Descreva a ação no label.', 'Não coloque outro botão dentro de um <code>card_button</code>.', 'Os textos de um <code>card</code> são lidos um a um. O card em si não é anunciado.'],
+      use: 'Use <code>card</code> para agrupar conteúdo. Use <code>card_button</code> quando o toque no card executa uma única ação. Para um card com várias ações, use <code>card</code> e coloque os botões em um <code>card_footer</code>. O <code>card_header</code> desenha um título e um texto.',
+      access: ['O leitor de tela trata o <code>card_button</code> como um só botão e lê o <code>label</code> no lugar do conteúdo. Descreva a ação no label.', 'Não coloque outro botão dentro de um <code>card_button</code>.', 'Os textos de um <code>card</code> são lidos um a um. O card em si não é anunciado.', 'O título do <code>card_header</code> é um cabeçalho, e quem usa leitor de tela pode pular até ele. O <code>card_title</code> é texto comum.'],
     },
   },
   chip: {
@@ -135,11 +135,16 @@ export const meanings = {
   state: ['Whether the button is ready, busy or disabled.', 'Se o botão está pronto, ocupado ou desativado.'],
   'ButtonKind.Primary': ['The main action of a screen.', 'A ação principal da tela.'],
   'ButtonKind.Soft': ['Any other action.', 'As demais ações.'],
+  'ButtonKind.Outline': ['A quieter action, with only a border.', 'Uma ação com menos destaque, só com borda.'],
+  'ButtonKind.Plain': ['The quietest action, with only text.', 'A ação com menos destaque, só com texto.'],
   'ButtonKind.Danger': ['An action that cannot be undone, such as deleting.', 'Uma ação que não pode ser desfeita, como apagar.'],
   'ButtonState.Ready': ['Can be pressed.', 'Aceita o toque.'],
   'ButtonState.Busy': ['Shows a spinner and cannot be pressed.', 'Mostra um indicador de carregamento e não aceita o toque.'],
   'ButtonState.Disabled': ['Cannot be pressed.', 'Não aceita o toque.'],
 
+  'card_header.title': ['The title, announced as a heading.', 'O título, anunciado como cabeçalho.'],
+  'card_header.text': ['The text below the title. Empty hides it.', 'O texto abaixo do título. Vazio, não aparece.'],
+  'card_footer.body': ['Draws the buttons.', 'Desenha os botões.'],
   'card_button.label': ['The accessible name. Screen readers read it instead of the content.', 'O nome acessível. O leitor de tela o lê no lugar do conteúdo.'],
 
   'chip.selected': ['Whether the chip is selected.', 'Se o chip está selecionado.'],
