@@ -2,7 +2,8 @@
 
 ## 0.1.1 (27 December 2026)
 
-- The README has pictures of the components. The command and the components did not change.
+- `rubro diff` shows the error of Git when Git fails. It could say that Git was not found.
+- The README has pictures of the components. The components did not change.
 
 ## 0.1.0 (27 December 2026)
 
