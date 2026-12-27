@@ -23,9 +23,10 @@ for (const name of names) {
   })
 }
 
+// npm puts any README.* in the package and may show it instead of README.md, so the Portuguese one is LEIAME.md.
 test('the package holds the components, and no tests or gallery', () => {
   const pack = spawnSync('npm pack --dry-run --json', { cwd: root, encoding: 'utf8', shell: true })
   const files = [JSON.parse(pack.stdout)].flat()[0].files.map((file) => file.path).sort()
-  const code = ['LICENSE', 'gallery/src/ui/LICENSE', 'README.md', 'README.pt-BR.md', 'bin/rubro.mjs', 'lib/app.mjs', 'lib/cli.mjs', 'lib/registry.mjs', 'package.json', 'registry.json']
+  const code = ['LICENSE', 'gallery/src/ui/LICENSE', 'README.md', 'bin/rubro.mjs', 'lib/app.mjs', 'lib/cli.mjs', 'lib/registry.mjs', 'package.json', 'registry.json']
   assert.deepEqual(files, [...code, ...names.map((name) => `gallery/src/ui/${name}.blood`)].sort())
 })

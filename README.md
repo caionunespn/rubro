@@ -9,7 +9,7 @@
 <a href="#license"><img src="https://img.shields.io/badge/license-MIT--0%20%2F%20MIT-555" alt="License: MIT-0, MIT"></a>
 </p>
 
-<p align="center"><a href="https://rubro-ui.pages.dev"><b>Documentation and demos</b></a> · <a href="https://rubro-ui.pages.dev/components/">Components</a> · <a href="CONTRIBUTING.md">Contributing</a> · <a href="README.pt-BR.md">Português</a></p>
+<p align="center"><a href="https://rubro-ui.pages.dev"><b>Documentation and demos</b></a> · <a href="https://rubro-ui.pages.dev/components/">Components</a> · <a href="CONTRIBUTING.md">Contributing</a> · <a href="LEIAME.md">Português</a></p>
 
 <p align="center"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/banner.png" alt="Five phones with screens made with Rubro: a form, settings, a list with filters, a sheet and a profile" width="100%"></p>
 

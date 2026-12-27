@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3 (27 December 2026)
+
+- The npm page shows the README in English. It got the Portuguese one. The components did not change.
+
 ## 0.1.2 (27 December 2026)
 
 - New button kinds: `Outline` has only a border, `Plain` only text
