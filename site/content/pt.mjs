@@ -230,7 +230,7 @@ ${h.cmd('node site/build.mjs\nnode site/serve.mjs')}
     description: 'As versões do Rubro e o que mudou em cada uma.',
   }),
 
-  platforms: [['Web, prévia no Chrome', 'Testado'], ['Emulador Android', 'Testado'], ['Celular Android', 'Não testado'], ['iOS', 'Não testado']],
+  platforms: [['Web, prévia no Chrome', 'Testado'], ['Emulador Android', 'Testado'], ['Celular Android', 'Testado'], ['iOS', 'Não testado']],
 
   missing: { title: 'Página não encontrada', lead: 'Esta página não existe.', home: 'Início', components: 'Componentes' },
 }

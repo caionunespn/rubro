@@ -230,7 +230,7 @@ ${h.cmd('node site/build.mjs\nnode site/serve.mjs')}
     description: 'The versions of Rubro and what changed in each one.',
   }),
 
-  platforms: [['Web, browser preview in Chrome', 'Tested'], ['Android emulator', 'Tested'], ['Android phone', 'Not tested'], ['iOS', 'Not tested']],
+  platforms: [['Web, browser preview in Chrome', 'Tested'], ['Android emulator', 'Tested'], ['Android phone', 'Tested'], ['iOS', 'Not tested']],
 
   missing: { title: 'Page not found', lead: 'This page does not exist.', home: 'Home', components: 'Components' },
 }
