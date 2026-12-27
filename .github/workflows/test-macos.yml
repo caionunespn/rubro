@@ -1,0 +1,29 @@
+# Apart from test.yml: GitHub often has no free macOS runner and cancels the
+# job, and that must not fail the check main asks for. Look here for real errors.
+name: test macOS
+
+on:
+  push: { branches: [main] }
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-macos-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  command:
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22.13.0, 26]
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: "${{ matrix.node }}" }
+      - run: npm test
