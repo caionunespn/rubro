@@ -194,7 +194,7 @@ ${h.blood('let t = rubro.theme(v.env.dark)\nv.col("page", native.Style { flex: 1
     lead: 'Correções, componentes e perguntas são bem-vindos, em português ou inglês. Abra uma issue antes de começar um componente novo.',
     html: `
 <h2>Configuração</h2>
-<p>Você precisa do Node 22.13 ou superior, do Git e do Blood 0.0.23.${h.published ? '' : ' O repositório será público depois do primeiro lançamento.'}</p>
+<p>Você precisa do Node 22.13 ou superior, do Git e do Blood 0.0.23.</p>
 ${h.cmd(`git clone ${h.repoUrl}\ncd rubro\nnpm ci --prefix gallery\nnpm --prefix gallery run doctor\nnpm run web`)}
 <p>O <code>doctor</code> lista as ferramentas que faltam. O <code>npm run web</code> abre a galeria, um app que mostra todos os componentes, na porta 4800. Ela recarrega quando você salva um arquivo.</p>
 <p class="note"><strong>Windows:</strong> use o WSL ou siga os passos para Windows do <code>CONTRIBUTING.md</code>.</p>

@@ -119,11 +119,11 @@ function helpers(lang, root) {
   const example = (name) => read(`examples/${name}.blood`).trimEnd()
   return {
     lang, root, t, version, cli, copyButton, table, palette: palette(t), platforms: { en, pt }[lang].platforms,
-    published: site.published, repoUrl: site.repo,
+    repoUrl: site.repo,
     count: counts[lang][real.length] ?? String(real.length),
     a: (url, label) => `<a href="${url}">${label}</a>`,
     link: (path, label) => `<a href="${root}${lang === 'pt' ? 'pt/' : ''}${path}">${label}</a>`,
-    repo: (path, label) => (site.published ? `<a href="${site.repo}${path}">${label}</a>` : label),
+    repo: (path, label) => `<a href="${site.repo}${path}">${label}</a>`,
     native: `<a href="${site.bloodNative}">Blood Native</a>`,
     cmd: (text) => `<div class="code cmd"><pre tabindex="0"><code>${escape(text)}</code></pre>${copyButton(text)}</div>`,
     run: (command, out, kind) => `<div class="code run"><pre tabindex="0"><code><span class="do">npx ${escape(command)}</span>\n${kind === 'diff' ? highlightDiff(out) : escape(out)}</code></pre></div>`,
@@ -166,7 +166,7 @@ function facts(lang, path, title, description, address) {
   const home = `${site.url}${lang === 'pt' ? 'pt/' : ''}`
   if (!path) return [
     { '@type': 'WebSite', name: 'Rubro', url: home, description, inLanguage: t.lang, author: person },
-    { '@type': 'SoftwareSourceCode', name: 'Rubro', url: home, description, programmingLanguage: 'Blood', runtimePlatform: 'Blood Native', license: 'https://spdx.org/licenses/MIT-0.html', author: person, ...(site.published && { codeRepository: site.repo }) },
+    { '@type': 'SoftwareSourceCode', name: 'Rubro', url: home, description, programmingLanguage: 'Blood', runtimePlatform: 'Blood Native', license: 'https://spdx.org/licenses/MIT-0.html', author: person, codeRepository: site.repo },
   ]
   const way = [['Rubro', home], ...(path.startsWith('components/') ? [[t.components, `${home}components/`]] : []), [title, address]]
   return [
@@ -240,7 +240,7 @@ ${inner}
 <ul>
 ${[...guides, 'components', 'contributing', 'changelog'].map((to) => `<li><a href="${home}${to}/">${t[to]}</a></li>`).join('\n')}
 <li><a href="${site.bloodNative}">Blood Native</a></li>
-${site.published ? `<li><a href="${site.repo}">${t.repo}</a></li>` : ''}
+<li><a href="${site.repo}">${t.repo}</a></li>
 </ul>
 </footer>
 <p class="hidden" role="status" id="said"></p>
@@ -252,7 +252,7 @@ ${site.published ? `<li><a href="${site.repo}">${t.repo}</a></li>` : ''}
   writeFileSync(join(folder, 'index.html'), html)
 }
 
-const status = (h) => (site.published ? '' : `<p class="status">${h.t.unpublished}</p>`)
+const status = (h) => (site.onNpm ? '' : `<p class="status">${h.t.unpublished}</p>`)
 
 function doc(lang, path, page, content, extra) {
   frame(lang, path, {
