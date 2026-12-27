@@ -452,6 +452,6 @@ writeFileSync(join(dist, '_headers'), `/*
   Cache-Control: public, max-age=2592000
 `)
 // Cloudflare Pages drops .html from addresses with a redirect. Google asks for its file by the full name.
-writeFileSync(join(dist, '_redirects'), '/google6cfc0c026412cd02.html /google6cfc0c026412cd02 200\n')
+writeFileSync(join(dist, '_redirects'), '/googlef522d59db993be6f.html /googlef522d59db993be6f 200\n')
 for (const text of missing) warn(`content/portuguese.mjs has no translation of "${text}"`)
 console.log(`Wrote ${dirname(join(dist, 'x'))}: ${paths.length * 2 + 1} pages, ${ready.length} components.`)
