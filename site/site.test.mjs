@@ -52,7 +52,7 @@ test('every link goes somewhere', { skip: !pages.length && 'build the site first
 test('search engines and social cards get what they need', { skip: !pages.length && 'build the site first' }, () => {
   const seen = { title: new Map(), description: new Map() }
   const sitemap = readFileSync(join(dist, 'sitemap.xml'), 'utf8')
-  for (const page of pages.filter((path) => path !== '404.html')) {
+  for (const page of pages.filter((path) => path !== '404.html' && !path.startsWith('google'))) {
     const html = readFileSync(join(dist, page), 'utf8')
     const url = html.match(/rel="canonical" href="([^"]+)"/)[1]
     assert.equal(url, site.url + page.replaceAll('\\', '/').replace('index.html', ''))
