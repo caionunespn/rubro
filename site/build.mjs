@@ -252,7 +252,6 @@ ${[...guides, 'components', 'contributing', 'changelog'].map((to) => `<li><a hre
   writeFileSync(join(folder, 'index.html'), html)
 }
 
-const status = (h) => (site.onNpm ? '' : `<p class="status">${h.t.unpublished}</p>`)
 
 function doc(lang, path, page, content, extra) {
   frame(lang, path, {
@@ -272,7 +271,6 @@ ${sidebar(h, path)}
 <div class="intro">
 <h1>${page.title}</h1>
 ${page.lead(h) ? `<p class="lead">${page.lead(h)}</p>` : ''}
-${status(h)}
 </div>
 ${extra ? `<aside class="stage" aria-label="${h.t.live} ${page.title}">${extra(h)}</aside>` : ''}
 <article>
@@ -377,7 +375,6 @@ function homePage(lang, pages) {
 <form class="picker"><fieldset><legend>${page.pick}</legend><div>${choices.map((name) => `<label><input type="radio" name="component" value="${name}"${name === start ? ' checked' : ''}><span>${shown(name)}</span></label>`).join('')}</div></fieldset></form>
 <div class="code cmd"><pre tabindex="0"><code>npx rubro add <b data-name>${start}</b></code></pre>${h.copyButton(`npx rubro add ${start}`)}</div>
 <p class="ways"><a data-read href="${h.home}components/${start}/">${page.read} <code data-name>${start}</code></a><a href="${h.home}installation/">${page.first}</a></p>
-${status(h)}
 </div>
 ${phone(h, start, true)}
 </section>

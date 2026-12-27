@@ -56,3 +56,12 @@ jobs:
         run: npm install --no-save ./vendor/blood-native-main.tgz
       - run: npm run test:components
       - run: npm run test:compiles
+
+  # The one check that main asks for, so the matrix can change freely.
+  tests:
+    if: always()
+    needs: [command, components]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "${{ needs.command.result }} ${{ needs.components.result }}" = "success success"

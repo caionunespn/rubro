@@ -1,11 +1,17 @@
-# Rubro
+<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/site/src/public/brand/wordmark-dark.svg"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/site/src/public/brand/wordmark-light.svg" alt="Rubro" width="260"></picture></h1>
 
-Componentes de interface para [Blood Native](https://github.com/erkamyaman/blood-native). O comando `rubro` copia o código-fonte deles para o seu app, e você pode editá-lo.
+<p align="center">Componentes de interface para <a href="https://github.com/erkamyaman/blood-native">Blood Native</a>, copiados para o seu app como código-fonte que você pode editar.</p>
 
-[Documentação e demonstrações](https://rubro-ui.pages.dev/pt/) · [English](README.md)
+<p align="center">
+<a href="https://www.npmjs.com/package/rubro"><img src="https://img.shields.io/npm/v/rubro?color=c4122f&label=npm" alt="npm"></a>
+<a href="https://github.com/caionunespn/rubro/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/caionunespn/rubro/test.yml?branch=main&label=tests" alt="Tests"></a>
+<a href="https://github.com/erkamyaman/blood-native"><img src="https://img.shields.io/badge/Blood%20Native-0.2.2%2B-c4122f" alt="Blood Native 0.2.2+"></a>
+<a href="#licen%C3%A7a"><img src="https://img.shields.io/badge/license-MIT--0%20%2F%20MIT-555" alt="Licença: MIT-0, MIT"></a>
+</p>
 
-> [!WARNING]
-> O Rubro está em fase alfa inicial. O Blood está em pré-alfa e o Blood Native em alfa inicial, e mudanças em qualquer um deles podem exigir mudanças nos componentes. Até o Rubro 1.0, nomes de funções e parâmetros podem mudar entre versões menores. As mudanças ficam no [changelog](CHANGELOG.md).
+<p align="center"><a href="https://rubro-ui.pages.dev/pt/"><b>Documentação e demonstrações</b></a> · <a href="https://rubro-ui.pages.dev/pt/components/">Componentes</a> · <a href="CONTRIBUTING.md">Como contribuir</a> · <a href="README.md">English</a></p>
+
+<p align="center"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/banner.png" alt="Cinco celulares com telas feitas com o Rubro: um formulário, ajustes, uma lista com filtros, um painel e um perfil" width="100%"></p>
 
 ## Instalação
 
@@ -22,6 +28,9 @@ added    src/ui/chip.blood
 ```
 
 Os arquivos passam a fazer parte do seu app, que não depende de um pacote do Rubro.
+
+> [!WARNING]
+> O Rubro está em fase alfa inicial. O Blood está em pré-alfa e o Blood Native em alfa inicial, e mudanças em qualquer um deles podem exigir mudanças nos componentes. Até o Rubro 1.0, nomes de funções e parâmetros podem mudar entre versões menores. As mudanças ficam no [changelog](CHANGELOG.md).
 
 ### Requisitos
 
@@ -50,19 +59,30 @@ pub fn draw(s: State, mut v: native.View<Msg>) {
 
 ## Componentes
 
-| Nome | Descrição |
-| --- | --- |
-| `avatar` | A foto de uma pessoa, ou as iniciais quando não há foto |
-| `button` | Um botão para ações principais, secundárias e destrutivas |
-| `card` | Uma caixa que agrupa conteúdo relacionado e pode receber toque |
-| `chip` | Um botão compacto para selecionar uma opção, como um filtro |
-| `field` | Um campo de texto com label e mensagem de dica ou de erro |
-| `item` | Uma linha de lista que abre uma página ou liga e desliga um ajuste |
-| `progress` | Uma barra que mostra quanto de uma tarefa foi concluído |
-| `sheet` | Um painel que abre a partir da borda inferior da tela |
-| `skeleton` | Um espaço reservado para o conteúdo que está carregando |
-| `theme` | As cores de todos os componentes nos modos claro e escuro |
-| `toast` | Uma mensagem curta que fecha depois de alguns segundos |
+<table>
+<tr>
+<td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/pt/components/avatar/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/avatar-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/avatar-light.png" alt="O componente avatar" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/pt/components/avatar/"><b>avatar</b></a><br>A foto de uma pessoa, ou as iniciais quando não há foto</td>
+<td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/pt/components/button/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/button-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/button-light.png" alt="O componente button" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/pt/components/button/"><b>button</b></a><br>Um botão para ações principais, secundárias e destrutivas</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/pt/components/card/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/card-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/card-light.png" alt="O componente card" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/pt/components/card/"><b>card</b></a><br>Uma caixa que agrupa conteúdo relacionado e pode receber toque</td>
+<td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/pt/components/chip/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/chip-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/chip-light.png" alt="O componente chip" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/pt/components/chip/"><b>chip</b></a><br>Um botão compacto para selecionar uma opção, como um filtro</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/pt/components/field/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/field-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/field-light.png" alt="O componente field" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/pt/components/field/"><b>field</b></a><br>Um campo de texto com label e mensagem de dica ou de erro</td>
+<td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/pt/components/item/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/item-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/item-light.png" alt="O componente item" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/pt/components/item/"><b>item</b></a><br>Uma linha de lista que abre uma página ou liga e desliga um ajuste</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/pt/components/progress/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/progress-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/progress-light.png" alt="O componente progress" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/pt/components/progress/"><b>progress</b></a><br>Uma barra que mostra quanto de uma tarefa foi concluído</td>
+<td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/pt/components/sheet/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/sheet-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/sheet-light.png" alt="O componente sheet" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/pt/components/sheet/"><b>sheet</b></a><br>Um painel que abre a partir da borda inferior da tela</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/pt/components/skeleton/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/skeleton-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/skeleton-light.png" alt="O componente skeleton" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/pt/components/skeleton/"><b>skeleton</b></a><br>Um espaço reservado para o conteúdo que está carregando</td>
+<td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/pt/components/toast/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/toast-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/toast-light.png" alt="O componente toast" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/pt/components/toast/"><b>toast</b></a><br>Uma mensagem curta que fecha depois de alguns segundos</td>
+</tr>
+</table>
+
+Todos os componentes usam as cores do `theme`, nos modos claro e escuro.
 
 ## Temas
 

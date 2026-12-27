@@ -99,7 +99,6 @@ del, ins { text-decoration: none; }
 .phone iframe { display: block; width: 100%; height: min(44rem, 78vh); min-height: 32rem; border: 0; border-radius: 2.4rem; background: var(--page); }
 .phone noscript { position: absolute; inset: 4rem 2rem; color: #fff; }
 
-.status { margin: 1rem 0 0; padding: .8rem 1rem; border-radius: .6rem; background: var(--fill); font-size: 1rem; line-height: 1.6; }
 
 /* Home: a red field, the choice, and the phone that shows it */
 .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 22.5rem; column-gap: clamp(2rem, 7vw, 7rem); max-width: 86rem; margin: 0 auto; padding: clamp(2.5rem, 6vw, 5rem) var(--edge) 0; color: var(--on-field); }
@@ -127,7 +126,6 @@ del, ins { text-decoration: none; }
 .hero .code :focus-visible { outline-color: var(--do); }
 .ways { display: flex; flex-wrap: wrap; gap: 0 1.75rem; }
 .ways a { display: flex; align-items: center; gap: .3em; min-height: 2.75rem; font-weight: 600; }
-.hero .status { max-width: 34rem; margin-top: 1rem; padding: 0; background: none; }
 
 .home section:not(.hero) { max-width: 86rem; margin: 0 auto; padding: clamp(4rem, 9vw, 8rem) var(--edge) 0; }
 .home h2 { font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem); font-weight: 700; }
