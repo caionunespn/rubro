@@ -1,0 +1,42 @@
+namespace app
+
+const NOT_EMAIL: str = "Enter a valid email address."
+
+@derive(Eq, std.Json)
+pub struct State {
+    email: str = ""
+    wrong: bool = false
+}
+
+@derive(Eq)
+pub enum Msg {
+    Email(str)
+    Send
+}
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Email(text) => {
+            s.email = move text
+            s.wrong = false
+        }
+        .Send => {
+            s.wrong = !s.email.contains("@")
+            cmds.haptic(if s.wrong { .Error } else { .Success })
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    let note: rubro.FieldNote = if s.wrong { .Error(NOT_EMAIL.clone()) } else { .Hint("One email a month.") }
+    v.col("page", native.Style {
+        flex: 1.0
+        padding_x: 20.0
+        padding_top: v.env.top + 24.0
+        gap: 16.0
+        background: rubro.theme(v.env.dark).page
+    }) { v =>
+        rubro.field(mut v, "email", "Email", s.email, note, native.Field { placeholder: "you@example.com", keyboard: .Email }) { move text => .Email(move text) }
+        rubro.button(mut v, "send", "Sign up", .Primary, .Send)
+    }
+}

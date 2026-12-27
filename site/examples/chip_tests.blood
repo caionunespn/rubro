@@ -1,0 +1,8 @@
+namespace app
+
+test "a tap picks a genre" {
+    let t = native.Test.open<State, Msg>(State {}, draw, on)
+    t.tap("page/genres/soul")
+    assert t.app.state.genre is .Soul
+    assert t.prop("page/genres/soul", "accessibilityState").contains("true")
+}

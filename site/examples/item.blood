@@ -1,0 +1,35 @@
+namespace app
+
+@derive(Eq, std.Json)
+pub struct State {
+    wifi: bool = true
+    high: bool = true
+}
+
+@derive(Eq)
+pub enum Msg {
+    Wifi(bool)
+    Quality
+}
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Wifi(on) => { s.wifi = on }
+        .Quality => {
+            s.high = !s.high
+            cmds.haptic(.Select)
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.col("page", native.Style {
+        flex: 1.0
+        padding_x: 20.0
+        padding_top: v.env.top + 24.0
+        background: rubro.theme(v.env.dark).page
+    }) { v =>
+        rubro.item(mut v, "quality", "Sound quality", if s.high { "High" } else { "Normal" }, .Quality)
+        rubro.item_switch(mut v, "wifi", "Download on Wi-Fi only", "", s.wifi, { on => .Wifi(on) })
+    }
+}

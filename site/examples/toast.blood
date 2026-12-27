@@ -1,0 +1,36 @@
+namespace app
+
+@derive(Eq, std.Json)
+pub struct State { toast: str = "" }
+
+@derive(Eq)
+pub enum Msg {
+    Keep
+    ToastGone
+}
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    let _ = cmds
+    match move msg {
+        .Keep => {
+            s.toast = "Saved for later"
+        }
+        .ToastGone => { s.toast = "" }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.col("page", native.Style {
+        flex: 1.0
+        background: rubro.theme(v.env.dark).page
+    }) { v =>
+        v.scroll("content", native.Style {
+            flex: 1.0
+            padding_x: 20.0
+            padding_top: v.env.top + 24.0
+        }) { v =>
+            rubro.button(mut v, "keep", "Save for later", .Primary, .Keep)
+        }
+        rubro.toast(mut v, "toast", s.toast, .ToastGone)
+    }
+}

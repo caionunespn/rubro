@@ -1,0 +1,65 @@
+namespace app.rubro
+
+@derive(Eq)
+priv enum ProgressMsg { Set(f32) }
+
+priv fn draw_progress(s: f32, mut v: native.View<ProgressMsg>) {
+    v.col("page", native.Style {}) { v =>
+        progress(mut v, "bar", "Upload", s)
+        v.button("half", "Half", .Set(0.5), native.Style {})
+    }
+}
+
+priv fn on_progress(mut s: f32, move msg: ProgressMsg, mut cmds: native.Cmds<ProgressMsg>) {
+    let _ = cmds
+    match move msg { .Set(share) => { s = share } }
+}
+
+priv fn progress_at(share: f32, env: native.Env) -> native.Test<f32, ProgressMsg> {
+    native.Test.open_in<f32, ProgressMsg>(share, env, draw_progress, on_progress)
+}
+
+test "a screen reader hears the name and the percent" {
+    let t = progress_at(0.426, native.Env {})
+    assert t.prop("page/bar", "accessibilityLabel") == "Upload, 43%"
+    assert t.prop("page/bar", "accessible") == "true"
+}
+
+test "a share outside of 0 to 1 stops at the ends" {
+    let zero: f32 = 0.0
+    let empty = progress_at(0.0, native.Env {})
+    let full = progress_at(1.0, native.Env {})
+    assert empty.sketch() != full.sketch()
+    for share in [-3.0f32, zero / zero, -1.0 / zero] { assert progress_at(share, native.Env {}).sketch() == empty.sketch() }
+    for share in [1.5f32, 1.0 / zero] { assert progress_at(share, native.Env {}).sketch() == full.sketch() }
+}
+
+test "the bar moves to a new share by its scale alone" {
+    let t = progress_at(0.1, native.Env {})
+    let before = t.prop("page/bar/done", "transform")
+    let width = t.prop("page/bar/done", "width")
+    t.tap("page/half")
+    t.frame()
+    t.frame()
+    let between = t.prop("page/bar/done", "transform")
+    t.settle()
+    let after = progress_at(0.5, native.Env {}).prop("page/bar/done", "transform")
+    assert between != before
+    assert between != after
+    assert t.prop("page/bar/done", "transform") == after
+    assert t.prop("page/bar/done", "width") == width
+}
+
+test "the bar jumps when motion is reduced" {
+    let t = progress_at(0.1, native.Env { reduce_motion: true })
+    t.tap("page/half")
+    assert t.prop("page/bar/done", "transform") == progress_at(0.5, native.Env {}).prop("page/bar/done", "transform")
+}
+
+test "a progress bar follows dark mode" {
+    let light = progress_at(0.5, native.Env {})
+    let dark = progress_at(0.5, native.Env { dark: true })
+    for path in ["page/bar", "page/bar/done"] {
+        assert light.prop(path, "backgroundColor") != dark.prop(path, "backgroundColor")
+    }
+}

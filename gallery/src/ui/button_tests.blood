@@ -1,0 +1,73 @@
+namespace app.rubro
+
+@derive(Eq)
+priv enum ButtonMsg { Press }
+
+@derive(Copy)
+priv struct ButtonPage { state: ButtonState = .Ready, presses: u64 = 0 }
+
+priv fn draw_button(s: ButtonPage, mut v: native.View<ButtonMsg>) {
+    v.col("page", native.Style {}) { v =>
+        button_with(mut v, "save", "Save", .Primary, s.state, .Press)
+        button(mut v, "soft", "Later", .Soft, .Press)
+        button(mut v, "danger", "Delete", .Danger, .Press)
+    }
+}
+
+priv fn on_button(mut s: ButtonPage, move msg: ButtonMsg, mut cmds: native.Cmds<ButtonMsg>) {
+    let _ = cmds
+    match move msg { .Press => { s.presses += 1 } }
+}
+
+test "a tap on a button sends its message" {
+    let t = native.Test.open<ButtonPage, ButtonMsg>(ButtonPage {}, draw_button, on_button)
+    for path in ["page/save", "page/soft", "page/danger"] { t.tap(path) }
+    assert t.app.state.presses == 3
+}
+
+test "a busy or disabled button sends nothing" {
+    let busy = native.Test.open<ButtonPage, ButtonMsg>(ButtonPage { state: .Busy }, draw_button, on_button)
+    let off = native.Test.open<ButtonPage, ButtonMsg>(ButtonPage { state: .Disabled }, draw_button, on_button)
+    busy.tap("page/save")
+    off.tap("page/save")
+    assert busy.app.state.presses == 0
+    assert off.app.state.presses == 0
+}
+
+test "only a busy button has a spinner, and it keeps its text" {
+    let ready = native.Test.open<ButtonPage, ButtonMsg>(ButtonPage {}, draw_button, on_button)
+    let busy = native.Test.open<ButtonPage, ButtonMsg>(ButtonPage { state: .Busy }, draw_button, on_button)
+    assert !ready.has("page/save/spinner")
+    assert busy.has("page/save/spinner")
+    assert busy.text("page/save/label") == "Save"
+}
+
+test "a screen reader hears the name and the state of a button" {
+    let said: [(ButtonState, str); 3] = [
+        (.Ready, "{\"disabled\":false,\"busy\":false}")
+        (.Busy, "{\"disabled\":true,\"busy\":true}")
+        (.Disabled, "{\"disabled\":true,\"busy\":false}")
+    ]
+    for (state, words) in said {
+        let t = native.Test.open<ButtonPage, ButtonMsg>(ButtonPage { state }, draw_button, on_button)
+        assert t.prop("page/save", "accessible") == "true"
+        assert t.prop("page/save", "accessibilityLabel") == "Save"
+        assert t.prop("page/save", "accessibilityRole") == "button"
+        assert t.prop("page/save", "accessibilityState") == words
+    }
+}
+
+test "a button is 48 points tall and free to grow" {
+    let t = native.Test.open<ButtonPage, ButtonMsg>(ButtonPage {}, draw_button, on_button)
+    assert t.prop("page/save", "minHeight") == "48.0"
+    assert t.prop("page/save", "height") == ""
+}
+
+test "a button follows dark mode" {
+    let light = native.Test.open<ButtonPage, ButtonMsg>(ButtonPage {}, draw_button, on_button)
+    let dark = native.Test.open_in<ButtonPage, ButtonMsg>(ButtonPage {}, native.Env { dark: true }, draw_button, on_button)
+    for path in ["page/save", "page/soft", "page/danger"] {
+        assert light.prop(path, "backgroundColor") != dark.prop(path, "backgroundColor")
+    }
+    assert light.prop("page/danger/label", "color") != dark.prop("page/danger/label", "color")
+}

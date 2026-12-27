@@ -1,0 +1,44 @@
+namespace app
+
+@derive(Eq, std.Json)
+pub struct State {
+    open: bool = false
+    soul: bool = false
+}
+
+@derive(Eq)
+pub enum Msg {
+    Open
+    Close
+    Soul
+}
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    cmds.haptic(.Select)
+    match move msg {
+        .Open => { s.open = true }
+        .Close => { s.open = false }
+        .Soul => { s.soul = !s.soul }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.stack("stack") { v =>
+        v.screen("home", native.Screen { header: false }) { v =>
+            v.col("page", native.Style {
+                flex: 1.0
+                padding_x: 20.0
+                padding_top: v.env.top + 24.0
+                background: rubro.theme(v.env.dark).page
+            }) { v =>
+                rubro.button(mut v, "open", "Filter the records", .Soft, .Open)
+            }
+        }
+        if s.open {
+            rubro.sheet(mut v, "filter", "Filter", .Close) { v =>
+                rubro.chip(mut v, "soul", "Only soul", s.soul, .Soul)
+                rubro.button(mut v, "show", "Show records", .Primary, .Close)
+            }
+        }
+    }
+}

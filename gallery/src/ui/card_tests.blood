@@ -1,0 +1,44 @@
+namespace app.rubro
+
+@derive(Eq)
+priv enum CardMsg { Open }
+
+priv fn draw_card(s: u64, mut v: native.View<CardMsg>) {
+    v.col("page", native.Style {}) { v =>
+        card(mut v, "plain") { v =>
+            card_title(mut v, "title", "Tim Maia")
+            card_text(mut v, "text", "Opened $s times")
+        }
+        card_button(mut v, "press", "Open Tim Maia", .Open) { v => card_title(mut v, "title", "Tim Maia") }
+    }
+}
+
+priv fn on_card(mut s: u64, move msg: CardMsg, mut cmds: native.Cmds<CardMsg>) {
+    let _ = cmds
+    match move msg { .Open => { s += 1 } }
+}
+
+test "a card shows what is in it" {
+    let t = native.Test.open<u64, CardMsg>(0, draw_card, on_card)
+    assert t.text("page/plain/title") == "Tim Maia"
+    assert t.text("page/plain/text") == "Opened 0 times"
+}
+
+test "a card button is one button with a name" {
+    let t = native.Test.open<u64, CardMsg>(0, draw_card, on_card)
+    assert t.prop("page/press", "accessibilityLabel") == "Open Tim Maia"
+    assert t.prop("page/press", "accessibilityRole") == "button"
+    t.tap("page/press")
+    t.tap("page/press")
+    assert t.text("page/plain/text") == "Opened 2 times"
+}
+
+test "a card follows dark mode" {
+    let light = native.Test.open<u64, CardMsg>(0, draw_card, on_card)
+    let dark = native.Test.open_in<u64, CardMsg>(0, native.Env { dark: true }, draw_card, on_card)
+    for name in ["backgroundColor", "borderColor"] {
+        assert light.prop("page/plain", name) != dark.prop("page/plain", name)
+        assert dark.prop("page/press", name) == dark.prop("page/plain", name)
+    }
+    assert light.prop("page/plain/title", "color") != dark.prop("page/plain/title", "color")
+}

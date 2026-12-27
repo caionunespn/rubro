@@ -1,0 +1,33 @@
+// The short texts around the pages.
+export const ui = {
+  en: {
+    lang: 'en', locale: 'en_US', component: 'component for Blood Native', other: 'pt', otherLang: 'pt-BR', otherName: 'Português',
+    tagline: 'UI components for Blood Native that you copy into your app',
+    skip: 'Skip to content', nav: 'Main', docs: 'Documentation', menu: 'Menu', theme: 'Dark mode',
+    introduction: 'Introduction', installation: 'Installation', usage: 'Usage', theming: 'Theming', components: 'Components', contributing: 'Contributing', changelog: 'Changelog',
+    start: 'Getting started', project: 'Project', all: 'All components', onPage: 'On this page', repo: 'Source on GitHub',
+    copy: 'Copy', copied: 'Copied', failed: 'Select and copy', prev: 'Previous', next: 'Next',
+    unpublished: 'Rubro 0.1.0 has not been released yet. The commands on this site will work after the release.',
+    live: 'Live demo of', liveNote: 'The component from this page, running in the Blood Native browser preview.', noScript: 'The demo needs JavaScript.',
+    alsoCopies: 'Also copies', alsoCopiesEnd: 'if your app does not have it.', example: 'Example', exampleNote: 'A complete app with this component.',
+    api: 'API reference', access: 'Accessibility', source: 'Source', sourceNote: 'The command copies this file and replaces <code>app</code> in the first line with the name of your app.',
+    lines: 'lines', palette: 'Default colors', name: 'Name', light: 'Light', dark: 'Dark',
+    parameter: 'Parameter', type: 'Type', meaning: 'Description', value: 'Value', field: 'Field',
+    footer: 'Components: MIT-0, no attribution required. Command and site: MIT.', apart: 'Made by Caio Nunes. Rubro is an independent project, not part of Blood or Blood Native.',
+  },
+  pt: {
+    lang: 'pt-BR', locale: 'pt_BR', component: 'componente para Blood Native', other: 'en', otherLang: 'en', otherName: 'English',
+    tagline: 'Componentes de interface para Blood Native que você copia para o seu app',
+    skip: 'Pular para o conteúdo', nav: 'Principal', docs: 'Documentação', menu: 'Menu', theme: 'Modo escuro',
+    introduction: 'Introdução', installation: 'Instalação', usage: 'Uso', theming: 'Temas', components: 'Componentes', contributing: 'Como contribuir', changelog: 'Histórico de versões',
+    start: 'Primeiros passos', project: 'Projeto', all: 'Todos os componentes', onPage: 'Nesta página', repo: 'Código no GitHub',
+    copy: 'Copiar', copied: 'Copiado', failed: 'Selecione e copie', prev: 'Anterior', next: 'Próxima',
+    unpublished: 'O Rubro 0.1.0 ainda não foi lançado. Os comandos deste site vão funcionar depois do lançamento.',
+    live: 'Demonstração de', liveNote: 'O componente desta página, na prévia do Blood Native para navegador. Os textos da demonstração estão em inglês.', noScript: 'A demonstração precisa de JavaScript.',
+    alsoCopies: 'Também copia', alsoCopiesEnd: 'se o seu app ainda não tiver.', example: 'Exemplo', exampleNote: 'Um app completo com este componente.',
+    api: 'Referência da API', access: 'Acessibilidade', source: 'Código-fonte', sourceNote: 'O comando copia este arquivo e troca <code>app</code>, na primeira linha, pelo nome do seu app.',
+    lines: 'linhas', palette: 'Cores padrão', name: 'Nome', light: 'Claro', dark: 'Escuro',
+    parameter: 'Parâmetro', type: 'Tipo', meaning: 'Descrição', value: 'Valor', field: 'Campo',
+    footer: 'Componentes: MIT-0, sem exigência de atribuição. Comando e site: MIT.', apart: 'Feito por Caio Nunes. O Rubro é um projeto independente e não faz parte do Blood nem do Blood Native.',
+  },
+}

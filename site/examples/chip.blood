@@ -1,0 +1,34 @@
+namespace app
+
+@derive(Copy, Eq, std.Json)
+pub enum Genre { All, Samba, Soul }
+
+@derive(Eq, std.Json)
+pub struct State { genre: Genre = .All }
+
+@derive(Eq)
+pub enum Msg { Pick(Genre) }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Pick(genre) => {
+            s.genre = genre
+            cmds.haptic(.Select)
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.col("page", native.Style {
+        flex: 1.0
+        padding_x: 20.0
+        padding_top: v.env.top + 24.0
+        background: rubro.theme(v.env.dark).page
+    }) { v =>
+        rubro.chips(mut v, "genres") { v =>
+            rubro.chip(mut v, "all", "All", s.genre is .All, .Pick(.All))
+            rubro.chip(mut v, "samba", "Samba", s.genre is .Samba, .Pick(.Samba))
+            rubro.chip(mut v, "soul", "Soul", s.genre is .Soul, .Pick(.Soul))
+        }
+    }
+}

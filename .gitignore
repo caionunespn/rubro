@@ -1,0 +1,6 @@
+node_modules/
+*.tgz
+!gallery/vendor/*.tgz
+.DS_Store
+Logs/
+.wrangler/

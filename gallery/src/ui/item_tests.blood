@@ -1,0 +1,108 @@
+namespace app.rubro
+
+const LONG: str = "A title so long that it needs a second line on every phone there is"
+
+@derive(Copy)
+priv struct ItemState { opened: u64 = 0, wifi: bool = false }
+
+@derive(Eq)
+priv enum ItemMsg { Open, Wifi(bool) }
+
+priv fn draw_item(s: ItemState, mut v: native.View<ItemMsg>) {
+    v.col("page", native.Style {}) { v =>
+        item(mut v, "plain", "About", "", .Open)
+        item(mut v, "open", "Language", "Opened ${s.opened} times", .Open)
+        item_switch(mut v, "wifi", "Wi-Fi", "Only at home", s.wifi, { on => .Wifi(on) })
+        item_switch(mut v, "long", LONG, "", s.wifi, { on => .Wifi(on) })
+    }
+}
+
+priv fn on_item(mut s: ItemState, move msg: ItemMsg, mut cmds: native.Cmds<ItemMsg>) {
+    let _ = cmds
+    match move msg {
+        .Open => { s.opened += 1 }
+        .Wifi(on) => { s.wifi = on }
+    }
+}
+
+priv fn item_app(env: native.Env) -> native.Test<ItemState, ItemMsg> {
+    native.Test.open_in<ItemState, ItemMsg>(ItemState {}, env, draw_item, on_item)
+}
+
+test "an item shows its texts and opens" {
+    let t = item_app(native.Env {})
+    assert t.text("page/open/texts/title") == "Language"
+    t.tap("page/open")
+    assert t.text("page/open/texts/detail") == "Opened 1 times"
+    assert t.has("page/open/chevron")
+}
+
+test "an item without a detail leaves no empty text" {
+    let t = item_app(native.Env {})
+    assert t.text("page/plain/texts/title") == "About"
+    assert !t.has("page/plain/texts/detail")
+}
+
+test "a screen reader hears an item as one button" {
+    let t = item_app(native.Env {})
+    assert t.prop("page/open", "accessibilityRole") == "button"
+    assert t.prop("page/open", "accessibilityLabel") == "Language, Opened 0 times"
+    assert t.prop("page/plain", "accessibilityLabel") == "About"
+}
+
+test "the chevron shows the half at the end of the line" {
+    let t = item_app(native.Env {})
+    assert t.prop("page/open/chevron", "justifyContent") == "flex-end"
+    assert t.prop("page/open/chevron", "overflow") == "hidden"
+    assert t.prop("page/open/chevron", "width") == "8.0"
+    assert t.prop("page/open/chevron/arrows", "width") == "16.0"
+}
+
+test "the whole line turns the switch on and off" {
+    let t = item_app(native.Env {})
+    assert t.prop("page/wifi/control/switch", "value") == "false"
+    t.tap("page/wifi")
+    assert t.app.state.wifi
+    assert t.prop("page/wifi/control/switch", "value") == "true"
+    t.tap("page/wifi")
+    assert !t.app.state.wifi
+}
+
+test "a finger on the switch itself turns it once" {
+    let t = item_app(native.Env {})
+    t.tap("page/wifi/control/cover")
+    assert t.app.state.wifi
+}
+
+test "a screen reader meets one switch with a name and a state" {
+    let t = item_app(native.Env { platform: .Android })
+    assert t.prop("page/wifi", "accessible") == "true"
+    assert t.prop("page/wifi", "accessibilityRole") == "switch"
+    assert t.prop("page/wifi", "accessibilityLabel") == "Wi-Fi"
+    assert t.prop("page/wifi", "accessibilityHint") == "Only at home"
+    assert t.prop("page/wifi", "accessibilityState").contains("\"checked\":false")
+    assert t.prop("page/wifi/control", "importantForAccessibility") == "no-hide-descendants"
+    t.tap("page/wifi")
+    assert t.prop("page/wifi", "accessibilityState").contains("\"checked\":true")
+}
+
+test "an item is 48 points tall or more, and only its texts give way" {
+    let t = item_app(native.Env { font_scale: 2.0 })
+    for path in ["page/plain", "page/long"] {
+        assert t.prop(path, "minHeight") == "48.0"
+        assert t.prop(path, "height") == ""
+        assert t.prop("$path/texts", "flex") == "1.0"
+    }
+    assert t.text("page/long/texts/title") == LONG
+    assert t.prop("page/long/texts/title", "numberOfLines") == ""
+    assert t.prop("page/long/control", "flexShrink") == "0.0"
+    assert t.prop("page/plain/chevron", "flexShrink") == "0.0"
+}
+
+test "an item follows dark mode" {
+    let light = item_app(native.Env {})
+    let dark = item_app(native.Env { dark: true })
+    for name in ["title", "detail"] {
+        assert light.prop("page/open/texts/$name", "color") != dark.prop("page/open/texts/$name", "color")
+    }
+}

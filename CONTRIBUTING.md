@@ -1,0 +1,63 @@
+# Contributing
+
+Fixes, components and questions are welcome, in English or Portuguese. For a new component, open an issue first, so that you don't write something that won't fit.
+
+## Set up
+
+You need Node 22.13 or later, Git and [Blood](https://blood-lang.org) 0.0.23.
+
+```sh
+npm ci --prefix gallery
+npm --prefix gallery run doctor
+npm run web
+```
+
+`doctor` says what your computer is missing. `web` opens the gallery on port 4800 and reloads when you save. 
+
+The gallery uses the released Blood Native, whose tools do not run on Windows yet. There, put a build of its `main` branch in place after `npm ci`, and run the component tests in a "x64 Native Tools" prompt with LLVM in the `PATH`:
+
+```sh
+cd gallery
+npm install --no-save ./vendor/blood-native-main.tgz
+```
+
+## Where things are
+
+| Folder | What is in it |
+| --- | --- |
+| `gallery/src/ui/` | The components and their tests. These files are what people copy |
+| `gallery/src/main.blood` | The app that shows them |
+| `registry.json` | The list of components, and what each one needs |
+| `lib/`, `bin/` | The `rubro` command |
+| `site/` | The website |
+
+## A new component
+
+```sh
+npm run new badge
+```
+
+This makes `badge.blood`, its test and its line in `registry.json`. Write it, show it in the gallery, and it is ready when:
+
+- people would otherwise write it again in each app
+- it works with the released Blood Native, so it uses nothing that only `main` has
+- one file holds it, and it needs only `theme` or another component listed in `needs`
+- its colors come from `theme`, and it looks right in light and dark mode
+- a finger gets at least 48 points, and large system letters fit
+- a screen reader says what it is and in which state
+- each public function has a `///` line, and its tests cover what it does
+- it has no option that nobody asked for: people can change the file
+
+## Before you open a pull request
+
+```sh
+npm test                    # the command, a few seconds
+npm run test:components     # the components
+npm run test:compiles       # each component alone in an empty app
+```
+
+Say on which platforms you looked at it, and add a picture if the look changed.
+
+## Releases
+
+Every change people will notice gets a line in `CHANGELOG.md`. A changed signature is a breaking change, even though nobody's copy breaks: it raises the minor version until 1.0.

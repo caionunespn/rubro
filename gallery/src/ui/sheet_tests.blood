@@ -1,0 +1,81 @@
+namespace app.rubro
+
+@derive(Eq)
+priv enum SheetMsg { Open, Close }
+
+priv fn draw_sheet(s: bool, mut v: native.View<SheetMsg>) {
+    v.stack("nav") { v =>
+        v.screen("home", native.Screen { header: false }) { v => v.button("open", "Open", .Open, native.Style {}) }
+        if s { sheet(mut v, "filters", "Filters", .Close) { v => v.text("hint", "Pick a genre", native.Style {}) } }
+    }
+}
+
+priv fn on_sheet(mut s: bool, move msg: SheetMsg, mut cmds: native.Cmds<SheetMsg>) {
+    let _ = cmds
+    match move msg {
+        .Open => { s = true }
+        .Close => { s = false }
+    }
+}
+
+priv fn sheet_in(env: native.Env) -> native.Test<bool, SheetMsg> {
+    native.Test.open_in<bool, SheetMsg>(true, env, draw_sheet, on_sheet)
+}
+
+test "a sheet is open while the state draws it" {
+    let t = native.Test.open<bool, SheetMsg>(false, draw_sheet, on_sheet)
+    assert !t.has("nav/filters")
+    t.tap("nav/home/open")
+    assert t.prop("nav/filters", "stackPresentation") == "formSheet"
+    assert t.text("nav/filters/header/title") == "Filters"
+    assert t.text("nav/filters/page/hint") == "Pick a genre"
+}
+
+test "the button closes a sheet" {
+    let t = sheet_in(native.Env {})
+    t.tap("nav/filters/header/close")
+    assert !t.has("nav/filters")
+}
+
+// The phone reports a tap on the dimmed page and a pull down in the same way.
+test "a tap on the dimmed page or a pull down closes a sheet" {
+    let t = sheet_in(native.Env {})
+    t.swipe_back("nav/filters")
+    assert !t.has("nav/filters")
+}
+
+test "the back button closes a sheet" {
+    let t = sheet_in(native.Env { platform: .Android })
+    t.back()
+    assert !t.has("nav/filters")
+}
+
+test "a screen reader hears the title as a heading and the close button" {
+    let t = sheet_in(native.Env {})
+    assert t.prop("nav/filters/header/title", "accessibilityRole") == "header"
+    assert t.prop("nav/filters/header/close", "accessibilityRole") == "button"
+    assert t.prop("nav/filters/header/close", "minHeight") == "48.0"
+}
+
+test "long content scrolls inside of the sheet on Android" {
+    let t = sheet_in(native.Env { platform: .Android })
+    assert t.prop("nav/filters/page", "nestedScrollEnabled") == "true"
+}
+
+test "a sheet leaves room for the bottom safe edge" {
+    assert sheet_in(native.Env { bottom: 34.0 }).sketch().contains("paddingBottom=54.0")
+    assert sheet_in(native.Env { bottom: 0.0 }).sketch().contains("paddingBottom=20.0")
+}
+
+test "content can scroll above the keyboard on Android" {
+    assert sheet_in(native.Env { platform: .Android, keyboard: 300.0 }).sketch().contains("paddingBottom=320.0")
+}
+
+test "a sheet follows dark mode" {
+    let light = sheet_in(native.Env {})
+    let dark = sheet_in(native.Env { dark: true })
+    assert light.prop("nav/filters", "backgroundColor") != dark.prop("nav/filters", "backgroundColor")
+    for name in ["header/title", "header/close/pill/label"] {
+        assert light.prop("nav/filters/$name", "color") != dark.prop("nav/filters/$name", "color")
+    }
+}

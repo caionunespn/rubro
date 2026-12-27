@@ -1,0 +1,134 @@
+namespace app
+
+priv fn opened(url: str) -> native.Test<State, Msg> {
+    let t = native.Test.open<State, Msg>(State {}, draw, on)
+    t.open_link(url)
+    t
+}
+
+test "every page opens from the list and goes back to it" {
+    let t = native.Test.open<State, Msg>(State {}, draw, on)
+    for page in PAGES {
+        t.tap("stack/home/page/list/${page.name}")
+        assert t.has("stack/page/page")
+        assert t.app.state.page == page.name
+        t.swipe_back("stack/page")
+        assert !t.has("stack/page")
+    }
+}
+
+test "a link shows one component alone" {
+    let t = opened("web://chip")
+    assert !t.has("stack/home")
+    assert t.has("stack/page/page/genres/g0")
+    t.open_link("rubro://card")
+    assert t.has("stack/page/page/press")
+}
+
+test "a link to nothing changes nothing" {
+    for url in ["web://nothing", "chip", ""] {
+        let t = opened(url)
+        assert t.has("stack/home")
+    }
+}
+
+test "a chip filters the records" {
+    let t = opened("web://chip")
+    assert t.has("stack/page/page/list/r0")
+    t.tap("stack/page/page/genres/g2")
+    assert !t.has("stack/page/page/list/r0")
+    assert t.text("stack/page/page/list/r1/row/words/title") == "Tim Maia"
+}
+
+test "a record is added after a moment, and can be removed" {
+    let t = opened("web://button")
+    t.tap("stack/page/page/actions/save")
+    assert t.has("stack/page/page/actions/save/spinner")
+    t.wait(1500.0)
+    assert t.text("stack/page/page/actions/save/label") == "In your collection"
+    t.tap("stack/page/page/actions/remove")
+    assert t.text("stack/page/page/actions/save/label") == "Add to collection"
+}
+
+test "the form says what is wrong with the email" {
+    let t = opened("web://field")
+    t.type_text("stack/page/page/form/email/input", "tim")
+    t.tap("stack/page/page/form/send")
+    assert t.has("stack/page/page/form/email/error")
+    t.type_text("stack/page/page/form/email/input", "tim@example.com")
+    t.tap("stack/page/page/form/send")
+    assert t.has("stack/page/page/form/email/hint")
+}
+
+test "a download counts its songs and stops" {
+    let t = opened("web://progress")
+    t.tap("stack/page/page/load")
+    t.wait(1100.0)
+    assert t.text("stack/page/page/download/text") == "2 of 10 songs"
+    t.wait(9000.0)
+    assert t.text("stack/page/page/download/text") == "All 10 songs are on this phone"
+}
+
+test "a genre picked in the sheet filters the records" {
+    let t = opened("web://sheet")
+    t.tap("stack/page/page/choose")
+    t.tap("stack/genres/page/genres/g3")
+    t.tap("stack/genres/page/show")
+    assert !t.has("stack/genres")
+    assert t.has("stack/page/page/list/r2")
+    assert !t.has("stack/page/page/list/r0")
+}
+
+test "skeletons wait for the records" {
+    let t = opened("web://skeleton")
+    assert t.has("stack/page/page/wait")
+    t.wait(2700.0)
+    assert !t.has("stack/page/page/wait")
+    assert t.has("stack/page/page/list/r0")
+    t.tap("stack/page/page/again")
+    assert t.has("stack/page/page/wait")
+}
+
+test "a toast comes after saving and goes away" {
+    let t = opened("web://toast")
+    assert !t.has("stack/page/toast")
+    t.tap("stack/page/page/keep")
+    assert t.has("stack/page/toast")
+    t.wait(9000.0)
+    assert !t.has("stack/page/toast")
+}
+
+test "a browser shows nothing until it knows the page" {
+    let t = native.Test.open_in<State, Msg>(State {}, native.Env { platform: .Web }, draw, on)
+    assert !t.has("stack")
+    t.open_link("web://card")
+    assert t.has("stack/page/page/press")
+    let none = native.Test.open_in<State, Msg>(State {}, native.Env { platform: .Web }, draw, on)
+    none.wait(500.0)
+    assert none.has("stack/home")
+}
+
+test "settings turn and change" {
+    let t = opened("web://item")
+    t.tap("stack/page/page/sound/wifi")
+    assert !t.app.state.wifi
+    t.tap("stack/page/page/news/news")
+    assert t.app.state.news
+    t.tap("stack/page/page/sound/quality")
+    assert t.text("stack/page/page/sound/quality/texts/detail") == "Normal"
+}
+
+test "a friend without a picture has initials" {
+    let t = opened("web://avatar")
+    t.tap("stack/page/page/friends/list/f2")
+    assert t.text("stack/page/page/friend/big2/initials") == "MG"
+    assert t.text("stack/page/page/friend/head/title") == "Maria da Graça"
+}
+
+test "a card counts how often it was played" {
+    let t = opened("web://card")
+    for text in ["Played once", "Played 2 times"] {
+        t.tap("stack/page/page/press")
+        assert t.text("stack/page/page/press/row/words/text") == text
+    }
+}

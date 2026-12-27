@@ -1,0 +1,105 @@
+namespace app.rubro
+
+@derive(Eq, std.Json)
+priv struct ToastState { toast: str = "", behind: u64 = 0 }
+
+@derive(Eq)
+priv enum ToastMsg { Gone, Behind }
+
+priv fn draw_toast(s: ToastState, mut v: native.View<ToastMsg>) {
+    v.button("behind", "Behind", .Behind, native.Style {})
+    toast(mut v, "toast", s.toast, .Gone)
+}
+
+priv fn on_toast(mut s: ToastState, move msg: ToastMsg, mut cmds: native.Cmds<ToastMsg>) {
+    let _ = cmds
+    match move msg {
+        .Gone => { s.toast = "" }
+        .Behind => {
+            s.behind += 1
+            s.toast = "Pressed ${s.behind} times"
+        }
+    }
+}
+
+priv fn toasted(text: str, env: native.Env) -> native.Test<ToastState, ToastMsg> {
+    native.Test.open_in<ToastState, ToastMsg>(ToastState { toast: text.clone() }, env, draw_toast, on_toast)
+}
+
+test "a toast is there while the state holds a text" {
+    assert !toasted("", native.Env {}).has("toast")
+    let t = toasted("Saved", native.Env {})
+    assert t.text("toast") == "Saved"
+    t.wait(3900.0)
+    assert t.has("toast")
+    t.wait(1000.0)
+    assert !t.has("toast")
+    assert t.app.state.toast == ""
+}
+
+test "a longer toast stays longer" {
+    let t = toasted("The record is in your collection, and we will tell you about the next one", native.Env {})
+    t.wait(7000.0)
+    assert t.has("toast")
+    t.wait(1000.0)
+    assert !t.has("toast")
+}
+
+test "a tap removes a toast, and its time does nothing later" {
+    let t = toasted("Saved", native.Env {})
+    t.tap("toast")
+    assert !t.has("toast")
+    t.tap("behind")
+    t.wait(3900.0)
+    assert t.has("toast")
+}
+
+test "a new text starts the time again" {
+    let t = toasted("Saved", native.Env {})
+    t.wait(3000.0)
+    t.tap("behind")
+    assert t.text("toast") == "Pressed 1 times"
+    t.wait(3000.0)
+    assert t.has("toast")
+    t.wait(2500.0)
+    assert !t.has("toast")
+}
+
+test "a screen reader finds a button with the text" {
+    let t = toasted("", native.Env {})
+    t.tap("behind")
+    assert t.prop("toast", "accessibilityLabel") == "Pressed 1 times"
+    assert t.prop("toast", "accessibilityRole") == "button"
+}
+
+// Its own box is the only thing over the page, so touches beside it go through.
+test "a toast covers no more than itself" {
+    let t = toasted("Saved", native.Env { width: 390.0 })
+    assert t.prop("toast", "position") == "absolute"
+    assert t.prop("toast", "alignSelf") == "center"
+    assert t.prop("toast", "maxWidth") == "358.0"
+    for side in ["left", "right", "top", "width", "height"] { assert t.prop("toast", side) == "" }
+    assert toasted("Saved", native.Env { width: 1000.0 }).prop("toast", "maxWidth") == "480.0"
+}
+
+test "a toast stays over the safe edge and the keyboard" {
+    assert toasted("Saved", native.Env { bottom: 34.0 }).prop("toast", "bottom") == "50.0"
+    assert toasted("Saved", native.Env { bottom: 34.0, keyboard: 300.0 }).prop("toast", "bottom") == "316.0"
+}
+
+test "a toast fades in, or is just there with reduced motion" {
+    let t = toasted("Saved", native.Env {})
+    assert t.prop("toast", "opacity") == "0.0"
+    t.settle()
+    assert t.prop("toast", "opacity") == "1.0"
+    let calm = toasted("Saved", native.Env { reduce_motion: true })
+    assert calm.prop("toast", "opacity") == "1.0"
+}
+
+// The tests of the theme say that `ink` and `page` are far enough apart.
+test "a toast follows dark mode" {
+    let light = toasted("Saved", native.Env {})
+    let dark = toasted("Saved", native.Env { dark: true })
+    assert light.prop("toast", "backgroundColor") != dark.prop("toast", "backgroundColor")
+    assert light.prop("toast/text", "color") != dark.prop("toast/text", "color")
+}

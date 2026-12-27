@@ -1,0 +1,35 @@
+namespace app
+
+@derive(Eq, std.Json)
+pub struct State { plays: u64 = 0 }
+
+@derive(Eq)
+pub enum Msg { Play }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Play => {
+            s.plays += 1
+            cmds.haptic(.Light)
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.col("page", native.Style {
+        flex: 1.0
+        padding_x: 20.0
+        padding_top: v.env.top + 24.0
+        gap: 16.0
+        background: rubro.theme(v.env.dark).page
+    }) { v =>
+        rubro.card_button(mut v, "play", "Play Tim Maia", .Play) { v =>
+            rubro.card_title(mut v, "title", "Tim Maia")
+            rubro.card_text(mut v, "text", "Plays: ${s.plays}")
+        }
+        rubro.card(mut v, "about") { v =>
+            rubro.card_title(mut v, "title", "Recorded in 1970")
+            rubro.card_text(mut v, "text", "His first album.")
+        }
+    }
+}

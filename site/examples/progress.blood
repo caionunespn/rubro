@@ -1,0 +1,37 @@
+namespace app
+
+const SONGS: u64 = 10
+
+@derive(Eq, std.Json)
+pub struct State { songs: u64 = 0 }
+
+@derive(Eq)
+pub enum Msg { Song }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Song => {
+            s.songs += 1
+            if s.songs == SONGS { cmds.haptic(.Success) }
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    let t = rubro.theme(v.env.dark)
+    if s.songs < SONGS { v.every("songs", 500.0, .Song) }
+    v.col("page", native.Style {
+        flex: 1.0
+        padding_x: 20.0
+        padding_top: v.env.top + 24.0
+        gap: 10.0
+        background: t.page
+    }) { v =>
+        rubro.progress(mut v, "bar", "Download", s.songs.to_f32() / SONGS.to_f32())
+        v.text("text", "${s.songs} of $SONGS songs", native.Style {
+            font_size: 15.0
+            color: t.soft
+            tabular: true
+        })
+    }
+}

@@ -1,0 +1,94 @@
+namespace app.rubro
+
+@derive(Eq)
+priv enum SkeletonMsg { Any }
+
+priv fn draw_skeleton(s: u64, mut v: native.View<SkeletonMsg>) {
+    let _ = s
+    skeletons(mut v, "loading", "Loading records") { v =>
+        skeleton(mut v, "cover", native.Style { height: 120.0, radius: 16.0 })
+        skeleton_text(mut v, "text", 3)
+    }
+}
+
+// The state counts the messages.
+priv fn on_skeleton(mut s: u64, move msg: SkeletonMsg, mut cmds: native.Cmds<SkeletonMsg>) {
+    let _ = cmds
+    let _ = msg
+    s += 1
+}
+
+priv fn loading(env: native.Env) -> native.Test<u64, SkeletonMsg> {
+    native.Test.open_in<u64, SkeletonMsg>(0, env, draw_skeleton, on_skeleton)
+}
+
+priv fn opacity_of(t: native.Test<u64, SkeletonMsg>) -> f64 {
+    std.num.parse_f64(t.prop("loading/cover", "opacity")) catch { _ => -1.0 }
+}
+
+test "a screen reader finds one thing, that something is loading" {
+    let t = loading(native.Env {})
+    assert t.prop("loading", "accessibilityLabel") == "Loading records"
+    assert t.prop("loading", "accessible") == "true"
+    for path in ["loading/cover", "loading/text", "loading/text/0"] {
+        assert t.has(path)
+        for name in ["accessible", "accessibilityLabel", "accessibilityRole"] { assert t.prop(path, name) == "" }
+    }
+}
+
+test "a skeleton keeps its shape and has rounded corners" {
+    let t = loading(native.Env {})
+    assert t.prop("loading/cover", "height") == "120.0"
+    assert t.prop("loading/cover", "borderRadius") == "16.0"
+    assert t.prop("loading/text/0", "borderRadius") == "6.0"
+}
+
+test "a skeleton pulses on and on without a message" {
+    let t = loading(native.Env {})
+    let low = 1.0
+    let high = 0.0
+    // A minute of frames, and then one pulse.
+    for i in 0..3850 {
+        t.frame()
+        if i < 3700 { continue }
+        let now = opacity_of(t)
+        low = std.num.min(low, now)
+        high = std.num.max(high, now)
+    }
+    assert low > 0.12 && low < 0.16
+    assert high > 0.26 && high <= 0.29
+    assert t.app.state == 0
+}
+
+test "a skeleton is still with reduced motion" {
+    let t = loading(native.Env { reduce_motion: true })
+    let before = opacity_of(t)
+    assert t.screen.frames == 0
+    t.frame()
+    assert opacity_of(t) == before
+    assert before > 0.2
+}
+
+test "lines are as tall as the text they wait for" {
+    let t = loading(native.Env {})
+    assert t.has("loading/text/2")
+    assert !t.has("loading/text/3")
+    assert t.prop("loading/text/0", "height") == "12.0"
+    assert t.prop("loading/text/0", "marginVertical") == "4.5"
+    let large = loading(native.Env { font_scale: 2.0 })
+    assert large.prop("loading/text/0", "height") == "24.0"
+    assert large.prop("loading/text/0", "marginVertical") == "9.0"
+}
+
+// It has no left or right, so it starts where the text starts.
+test "the last line is shorter" {
+    let t = loading(native.Env {})
+    assert t.prop("loading/text/0", "width") == ""
+    assert t.prop("loading/text/2", "width") == "60.0%"
+    assert t.prop("loading/text/2", "alignSelf") == ""
+}
+
+test "a skeleton follows dark mode" {
+    let light = loading(native.Env {}).prop("loading/cover", "backgroundColor")
+    assert light != "" && light != loading(native.Env { dark: true }).prop("loading/cover", "backgroundColor")
+}

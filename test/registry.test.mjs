@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
+import { components } from '../lib/registry.mjs'
+
+const root = fileURLToPath(new URL('..', import.meta.url))
+const ui = new URL('../gallery/src/ui/', import.meta.url)
+const names = Object.keys(components)
+
+test('the registry and the folder hold the same components', () => {
+  const files = readdirSync(ui).filter((file) => file.endsWith('.blood') && !file.endsWith('_tests.blood')).map((file) => file.replace('.blood', ''))
+  assert.deepEqual(names, files.sort())
+})
+
+for (const name of names) {
+  test(`${name} is ready to be copied`, () => {
+    assert.match(readFileSync(new URL(`${name}.blood`, ui), 'utf8'), /^namespace app\.rubro\r?\n/)
+    assert.ok(components[name].about)
+    for (const need of components[name].needs) assert.ok(names.includes(need), `${name} needs ${need}`)
+    assert.ok(existsSync(new URL(`${name}_tests.blood`, ui)), `${name}_tests.blood is missing`)
+  })
+}
+
+test('the package holds the components, and no tests or gallery', () => {
+  const pack = spawnSync('npm pack --dry-run --json', { cwd: root, encoding: 'utf8', shell: true })
+  const files = [JSON.parse(pack.stdout)].flat()[0].files.map((file) => file.path).sort()
+  const code = ['LICENSE', 'gallery/src/ui/LICENSE', 'README.md', 'README.pt-BR.md', 'bin/rubro.mjs', 'lib/app.mjs', 'lib/cli.mjs', 'lib/registry.mjs', 'package.json', 'registry.json']
+  assert.deepEqual(files, [...code, ...names.map((name) => `gallery/src/ui/${name}.blood`)].sort())
+})

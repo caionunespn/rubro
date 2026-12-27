@@ -1,0 +1,44 @@
+namespace app
+
+@derive(Eq, std.Json)
+pub struct State {
+    saving: bool = false
+    saved: bool = false
+}
+
+@derive(Eq)
+pub enum Msg {
+    Save
+    Saved
+    Remove
+}
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Save => {
+            s.saving = true
+            cmds.after(1400.0, .Saved)
+        }
+        .Saved => {
+            s = State { saved: true }
+            cmds.haptic(.Success)
+        }
+        .Remove => { s.saved = false }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.col("page", native.Style {
+        flex: 1.0
+        padding_x: 20.0
+        padding_top: v.env.top + 24.0
+        gap: 12.0
+        background: rubro.theme(v.env.dark).page
+    }) { v =>
+        if !s.saved {
+            rubro.button_with(mut v, "save", "Add to collection", .Primary, if s.saving { .Busy } else { .Ready }, .Save)
+        } else {
+            rubro.button(mut v, "remove", "Remove from collection", .Danger, .Remove)
+        }
+    }
+}

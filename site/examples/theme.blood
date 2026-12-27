@@ -1,0 +1,37 @@
+namespace app
+
+@derive(Eq, std.Json)
+pub struct State {}
+
+@derive(Eq)
+pub enum Msg { Nothing }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    let _ = cmds
+    s = State {}
+    match move msg { .Nothing => {} }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    let _ = s
+    let t = rubro.theme(v.env.dark)
+    v.col("page", native.Style {
+        flex: 1.0
+        padding_x: 20.0
+        padding_top: v.env.top + 24.0
+        gap: 8.0
+        background: t.page
+    }) { v =>
+        v.text("title", "My records", native.Style {
+            font_size: 28.0
+            line_height: 34.0
+            weight: .Bold
+            color: t.ink
+        })
+        v.text("text", "6 records, 2 of them by Tim Maia", native.Style {
+            font_size: 15.0
+            line_height: 21.0
+            color: t.soft
+        })
+    }
+}

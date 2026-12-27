@@ -1,0 +1,35 @@
+namespace app
+
+@derive(Eq, std.Json)
+pub struct State { title: str = "" }
+
+@derive(Eq)
+pub enum Msg { Loaded(str) }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    let _ = cmds
+    match move msg { .Loaded(title) => { s.title = move title } }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.col("page", native.Style {
+        flex: 1.0
+        padding_x: 20.0
+        padding_top: v.env.top + 24.0
+        background: rubro.theme(v.env.dark).page
+    }) { v =>
+        if s.title == "" {
+            // Stands in for your own request.
+            v.after("load", 2000.0, .Loaded("Wave"))
+            rubro.skeletons(mut v, "wait", "Loading the record") { v =>
+                rubro.skeleton(mut v, "cover", native.Style {
+                    height: 180.0
+                    radius: 16.0
+                })
+                rubro.skeleton_text(mut v, "text", 3)
+            }
+        } else {
+            rubro.card(mut v, "record") { v => rubro.card_title(mut v, "title", s.title) }
+        }
+    }
+}

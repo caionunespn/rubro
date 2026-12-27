@@ -1,0 +1,17 @@
+name: A new component
+description: Propose something for the kit
+labels: [component]
+body:
+  - type: textarea
+    attributes:
+      label: What is it for, and where did you need it?
+      description: Apps where it was written by hand are the best argument.
+    validations: { required: true }
+  - type: textarea
+    attributes:
+      label: How would you call it?
+      render: blood
+  - type: checkboxes
+    attributes:
+      label: Would you like to write it?
+      options: [{ label: "Yes" }]

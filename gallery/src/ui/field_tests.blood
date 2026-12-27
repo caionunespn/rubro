@@ -1,0 +1,98 @@
+namespace app.rubro
+
+@derive(Eq)
+priv enum FieldMsg { Type(str) }
+
+// Text without an @ is an error, and no text at all shows the hint.
+priv fn draw_field(s: str, mut v: native.View<FieldMsg>) {
+    let note: FieldNote = if s == "" { .Hint("For receipts") } else if s.contains("@") { .None } else { .Error("Add an @") }
+    v.col("page", native.Style {}) { v =>
+        field(mut v, "email", "Email", s, note, native.Field { keyboard: .Email }) { move text => .Type(move text) }
+    }
+}
+
+priv fn on_field(mut s: str, move msg: FieldMsg, mut cmds: native.Cmds<FieldMsg>) {
+    let _ = cmds
+    match move msg { .Type(text) => { s = move text } }
+}
+
+test "typing changes the state and keeps the focus" {
+    let t = native.Test.open<str, FieldMsg>("", draw_field, on_field)
+    t.focus("page/email/input")
+    let focused = t.prop("page/email/input", "borderWidth")
+    t.type_text("page/email/input", "ana")
+    t.type_text("page/email/input", "ana@home")
+    assert t.app.state == "ana@home"
+    assert t.prop("page/email/input", "borderWidth") == focused
+    assert t.prop("page/email/input", "keyboardType") == "email-address"
+}
+
+test "a field shows the text of the state" {
+    let t = native.Test.open<str, FieldMsg>("ana", draw_field, on_field)
+    assert t.prop("page/email/input", "text") == "ana"
+}
+
+test "the note is a hint, an error or nothing" {
+    let t = native.Test.open<str, FieldMsg>("", draw_field, on_field)
+    assert t.text("page/email/hint") == "For receipts"
+    t.type_text("page/email/input", "ana")
+    assert !t.has("page/email/hint")
+    assert t.text("page/email/error/mark") == "!"
+    assert t.text("page/email/error/text") == "Add an @"
+    t.type_text("page/email/input", "ana@home")
+    assert !t.has("page/email/error")
+}
+
+test "the border shows focus and error" {
+    let t = native.Test.open<str, FieldMsg>("", draw_field, on_field)
+    let rest = t.prop("page/email/input", "borderColor")
+    t.focus("page/email/input")
+    let focused = t.prop("page/email/input", "borderColor")
+    assert focused != rest
+    assert t.prop("page/email/input", "borderWidth") == "2.0"
+    t.type_text("page/email/input", "ana")
+    let wrong = t.prop("page/email/input", "borderColor")
+    assert wrong != rest && wrong != focused
+    t.blur("page/email/input")
+    assert t.prop("page/email/input", "borderColor") == wrong
+    assert t.prop("page/email/input", "borderWidth") == "1.0"
+}
+
+test "the border can be seen on the page and on a card" {
+    for t in [LIGHT, DARK] {
+        for back in [t.page, t.card] { assert contrast(rim(t), back) >= 3.0 }
+    }
+}
+
+test "a screen reader hears the label and the note of a field" {
+    let t = native.Test.open<str, FieldMsg>("", draw_field, on_field)
+    assert t.prop("page/email/input", "accessibilityLabel") == "Email"
+    assert t.prop("page/email/input", "accessibilityHint") == "For receipts"
+    t.type_text("page/email/input", "ana")
+    assert t.prop("page/email/input", "accessibilityHint") == "Add an @"
+    assert t.prop("page/email/error", "accessibilityLabel") == "Add an @"
+}
+
+test "on Android the hint holds the label once there is text" {
+    let t = native.Test.open_in<str, FieldMsg>("", native.Env { platform: .Android }, draw_field, on_field)
+    assert t.prop("page/email/input", "accessibilityHint") == "For receipts"
+    t.type_text("page/email/input", "ana")
+    assert t.prop("page/email/input", "accessibilityHint") == "Email, Add an @"
+    t.type_text("page/email/input", "ana@home")
+    assert t.prop("page/email/input", "accessibilityHint") == "Email"
+}
+
+test "a field is 48 points tall and free to grow" {
+    let t = native.Test.open<str, FieldMsg>("", draw_field, on_field)
+    assert t.prop("page/email/input", "minHeight") == "48.0"
+    assert t.prop("page/email/input", "height") == ""
+}
+
+test "a field follows dark mode" {
+    let light = native.Test.open<str, FieldMsg>("ana", draw_field, on_field)
+    let dark = native.Test.open_in<str, FieldMsg>("ana", native.Env { dark: true }, draw_field, on_field)
+    for name in ["backgroundColor", "borderColor", "color"] {
+        assert light.prop("page/email/input", name) != dark.prop("page/email/input", name)
+    }
+    assert light.prop("page/email/error/text", "color") != dark.prop("page/email/error/text", "color")
+}

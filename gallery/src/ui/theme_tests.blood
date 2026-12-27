@@ -1,0 +1,34 @@
+namespace app.rubro
+
+priv fn light_of(c: native.Color, shift: u32) -> f64 {
+    let part = ((c.argb >> shift) & 0xFF).to_f64() / 255.0
+    if part <= 0.04045 { part / 12.92 } else { ((part + 0.055) / 1.055).pow(2.4) }
+}
+
+priv fn luminance(c: native.Color) -> f64 {
+    0.2126 * light_of(c, 16) + 0.7152 * light_of(c, 8) + 0.0722 * light_of(c, 0)
+}
+
+// How far two colors are apart, as WCAG counts it: 1 is the same, 21 is black on white.
+priv fn contrast(a: native.Color, b: native.Color) -> f64 {
+    let x = luminance(a) + 0.05
+    let y = luminance(b) + 0.05
+    if x > y { x / y } else { y / x }
+}
+
+test "contrast counts as WCAG does" {
+    assert contrast(native.BLACK, native.WHITE) > 20.99
+    assert contrast(native.rgb(0x767676), native.WHITE) > 4.53
+    assert contrast(native.rgb(0x767676), native.WHITE) < 4.55
+}
+
+test "text can be read on every surface, in both modes" {
+    for t in [LIGHT, DARK] {
+        assert contrast(t.on_accent, t.accent) >= 4.5
+        for back in [t.page, t.card, t.fill] {
+            assert contrast(t.ink, back) >= 4.5
+            assert contrast(t.soft, back) >= 4.5
+            assert contrast(t.danger, back) >= 4.5
+        }
+    }
+}

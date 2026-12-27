@@ -1,0 +1,462 @@
+namespace app
+
+/// One page per component. A link opens it alone, without the list: the site
+/// shows `#/chip` in a frame, and `rubro://chip` works on a phone.
+pub struct Page {
+    pub name: str
+    pub about: str
+}
+
+pub const PAGES: [Page; 11] = [
+    Page { name: "avatar", about: "A picture with initials as a fallback" }
+    Page { name: "button", about: "Primary, secondary and destructive actions" }
+    Page { name: "card", about: "A box for related content" }
+    Page { name: "chip", about: "A compact button for an option" }
+    Page { name: "field", about: "A text input with a hint or error" }
+    Page { name: "item", about: "A list row with an arrow or a switch" }
+    Page { name: "progress", about: "How much of a task is complete" }
+    Page { name: "sheet", about: "A panel from the bottom of the screen" }
+    Page { name: "skeleton", about: "A placeholder for loading content" }
+    Page { name: "theme", about: "Colors in light and dark mode" }
+    Page { name: "toast", about: "A message that closes by itself" }
+]
+
+pub struct Record {
+    pub title: str
+    pub artist: str
+    pub genre: u64
+    pub year: u32
+}
+
+const GENRES: [str; 5] = ["All", "Samba", "Soul", "Bossa nova", "Rock"]
+
+const RECORDS: [Record; 6] = [
+    Record { title: "Cartola", artist: "Cartola", genre: 1, year: 1976 }
+    Record { title: "Tim Maia", artist: "Tim Maia", genre: 2, year: 1970 }
+    Record { title: "Wave", artist: "Tom Jobim", genre: 3, year: 1967 }
+    Record { title: "Fruto Proibido", artist: "Rita Lee & Tutti Frutti", genre: 4, year: 1975 }
+    Record { title: "Clara Nunes", artist: "Clara Nunes", genre: 1, year: 1971 }
+    Record { title: "Racional", artist: "Tim Maia", genre: 2, year: 1975 }
+]
+
+@derive(Eq, std.Json)
+pub struct State {
+    ready: bool = false
+    page: str = ""
+    alone: bool = false
+    genre: u64 = 0
+    plays: u64 = 0
+    saving: bool = false
+    saved: bool = false
+    email: str = ""
+    checked: bool = false
+    loading: bool = false
+    songs: u64 = 0
+    choosing: bool = false
+    loaded: bool = false
+    toast: str = ""
+    wifi: bool = true
+    news: bool = false
+    high: bool = true
+    friend: u64 = 0
+}
+
+@derive(Eq)
+pub enum Msg {
+    Start
+    Link(str)
+    Show(u64)
+    Back
+    Genre(u64)
+    Play
+    Save
+    Saved
+    Remove
+    Email(str)
+    Check
+    Load
+    Song
+    Choose(bool)
+    Loaded(bool)
+    Keep
+    ToastGone
+    Wifi(bool)
+    News(bool)
+    Quality
+    Friend(u64)
+}
+
+const TITLE: native.Style = native.Style { font_size: 32.0, line_height: 38.0, weight: .Bold, letter_spacing: -0.6 }
+const HEAD: native.Style = native.Style { font_size: 20.0, line_height: 26.0, weight: .Bold, letter_spacing: -0.2 }
+const NAME: native.Style = native.Style { font_size: 17.0, line_height: 23.0, weight: .Semibold }
+const TEXT: native.Style = native.Style { font_size: 15.0, line_height: 21.0 }
+
+const SONGS: u64 = 10
+const NOT_EMAIL: str = "Enter a valid email address."
+
+priv fn State.played(s: State, never: str) -> str {
+    if s.plays == 0 { never.clone() } else if s.plays == 1 { "Played once" } else { "Played ${s.plays} times" }
+}
+
+priv fn State.email_works(s: State) -> bool { s.email.contains("@") && s.email.contains(".") }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Start => { s.ready = true }
+        .Link(url) => {
+            s.ready = true
+            let parts = url.split("://")
+            if parts.len() < 2 { return }
+            for page in PAGES {
+                if page.name == parts[1] {
+                    s = State { ready: true, page: page.name.clone(), alone: true }
+                }
+            }
+        }
+        .Show(i) => {
+            cmds.haptic(.Select)
+            s.page = PAGES[i].name.clone()
+        }
+        .Back => { s.page = "" }
+        .Genre(i) => {
+            cmds.haptic(.Select)
+            s.genre = i
+        }
+        .Play => {
+            cmds.haptic(.Light)
+            s.plays += 1
+        }
+        .Save => { s.saving = true }
+        .Saved => {
+            cmds.haptic(.Success)
+            s.saving = false
+            s.saved = true
+        }
+        .Remove => { s.saved = false }
+        .Email(text) => {
+            s.email = move text
+            s.checked = false
+        }
+        .Check => { s.checked = true }
+        .Load => {
+            s.songs = 0
+            s.loading = true
+        }
+        .Song => {
+            s.songs += 1
+            if s.songs == SONGS {
+                s.loading = false
+                cmds.haptic(.Success)
+            }
+        }
+        .Choose(open) => { s.choosing = open }
+        .Loaded(done) => { s.loaded = done }
+        .Keep => {
+            cmds.haptic(.Success)
+            s.toast = "Saved for later"
+        }
+        .ToastGone => { s.toast = "" }
+        .Wifi(on) => { s.wifi = on }
+        .News(on) => { s.news = on }
+        .Quality => {
+            cmds.haptic(.Select)
+            s.high = !s.high
+        }
+        .Friend(i) => {
+            cmds.haptic(.Select)
+            s.friend = i
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.on_link { move url => .Link(move url) }
+    let t = rubro.theme(v.env.dark)
+    // A browser says a moment later which page its link asks for. Without this
+    // wait, the list would flash before the page.
+    if v.env.platform is .Web && !s.ready {
+        v.after("start", 400.0, .Start)
+        v.space("blank", native.Style { flex: 1.0, background: t.page })
+        return
+    }
+    v.stack("stack") { v =>
+        if !s.alone {
+            v.screen("home", native.Screen { title: "Rubro", header: false, background: t.page }) { v =>
+                scroll(mut v, v.env.top + 32.0) { v => home(mut v) }
+            }
+        }
+        if s.page != "" {
+            v.screen("page", native.Screen { title: s.page.clone(), header: !s.alone, background: t.page, bar: t.page, title_color: t.ink, tint: t.ink }) { v =>
+                if !s.alone { v.on_back(.Back) }
+                scroll(mut v, if s.alone { v.env.top + 32.0 } else { 20.0 }) { v => page(s, mut v) }
+                rubro.toast(mut v, "toast", s.toast, .ToastGone)
+            }
+        }
+        if s.page == "sheet" && s.choosing {
+            rubro.sheet(mut v, "genres", "Genre", .Choose(false)) { v =>
+                rubro.chips(mut v, "genres") { v => genres(s, mut v) }
+                rubro.button(mut v, "show", "Show records", .Primary, .Choose(false))
+            }
+        }
+    }
+}
+
+priv fn scroll(mut v: native.View<Msg>, top: f32, body: |mut native.View<Msg>| -> ()) {
+    let t = rubro.theme(v.env.dark)
+    v.scroll("page", native.Style { flex: 1.0, background: t.page, padding_x: 20.0, padding_top: top, padding_bottom: v.env.bottom + 40.0, gap: 28.0 }, body)
+}
+
+priv fn home(mut v: native.View<Msg>) {
+    let t = rubro.theme(v.env.dark)
+    v.col("top", native.Style { gap: 6.0 }) { v =>
+        v.text("title", "Rubro", native.Style { color: t.ink, ..TITLE })
+        v.text("text", "UI components for Blood Native", native.Style { color: t.soft, ..TEXT })
+    }
+    lines(mut v, "list") { v =>
+        for i in 0..PAGES.len() {
+            if i > 0 { line(mut v, "line$i") }
+            rubro.item(mut v, PAGES[i].name, PAGES[i].name, PAGES[i].about, .Show(i))
+        }
+    }
+}
+
+// Items in a box, as on a settings page.
+priv fn lines(mut v: native.View<Msg>, key: str, body: |mut native.View<Msg>| -> ()) {
+    let t = rubro.theme(v.env.dark)
+    v.col(key, native.Style { background: t.card, border_width: 1.0, border_color: t.line, radius: 16.0, padding_x: 16.0 }, body)
+}
+
+priv fn line(mut v: native.View<Msg>, key: str) {
+    v.space(key, native.Style { height: 1.0, background: rubro.theme(v.env.dark).line })
+}
+
+priv fn page(s: State, mut v: native.View<Msg>) {
+    if s.page == "avatar" { avatar_page(s, mut v) }
+    else if s.page == "button" { button_page(s, mut v) }
+    else if s.page == "card" { card_page(s, mut v) }
+    else if s.page == "chip" { chip_page(s, mut v) }
+    else if s.page == "field" { field_page(s, mut v) }
+    else if s.page == "item" { item_page(s, mut v) }
+    else if s.page == "progress" { progress_page(s, mut v) }
+    else if s.page == "sheet" { sheet_page(s, mut v) }
+    else if s.page == "skeleton" { skeleton_page(s, mut v) }
+    else if s.page == "toast" { toast_page(mut v) }
+    else if s.page == "theme" { theme_page(mut v) }
+}
+
+priv fn head(mut v: native.View<Msg>, title: str, text: str) {
+    let t = rubro.theme(v.env.dark)
+    v.col("head", native.Style { gap: 6.0 }) { v =>
+        v.text("title", title, native.Style { color: t.ink, ..TITLE })
+        if text != "" { v.text("text", text, native.Style { color: t.soft, ..TEXT }) }
+    }
+}
+
+priv fn part(mut v: native.View<Msg>, key: str, title: str, body: |mut native.View<Msg>| -> ()) {
+    v.col(key, native.Style { gap: 12.0 }) { v =>
+        v.text("name", title, native.Style { color: rubro.theme(v.env.dark).ink, ..HEAD })
+        body(mut v)
+    }
+}
+
+// A record sleeve without a picture: two flat shapes from the theme.
+priv fn sleeve(mut v: native.View<Msg>, side: f32, i: u64) {
+    let t = rubro.theme(v.env.dark)
+    let red = i % 2 == 0
+    v.col("sleeve", native.Style { width: side, height: side, radius: 10.0, overflow: .Hidden, background: if red { t.accent } else { t.ink } }) { v =>
+        let ring = side * 0.74
+        let at = side * (if i % 3 == 0 { 0.5 } else if i % 3 == 1 { -0.24 } else { 0.13 })
+        v.space("disc", native.Style { position: .Absolute, left: at, top: side * 0.13, width: ring, height: ring, radius: ring / 2.0, background: if red { t.on_accent } else { t.accent } })
+    }
+}
+
+const FRIENDS: [str; 4] = ["Ana Souza", "Davi Lima", "Maria da Graça", "Otto"]
+const PICTURES: [str; 4] = ["asset:ana.png", "asset:davi.png", "", ""]
+const LISTENS: [str; 4] = ["Clara Nunes", "Racional", "Wave", "Fruto Proibido"]
+
+priv fn avatar_page(s: State, mut v: native.View<Msg>) {
+    let t = rubro.theme(v.env.dark)
+    let i = s.friend
+    v.col("friend", native.Style { gap: 16.0 }) { v =>
+        rubro.avatar(mut v, "big$i", FRIENDS[i], PICTURES[i], 112.0)
+        head(mut v, FRIENDS[i], "Listening to ${LISTENS[i]}")
+    }
+    part(mut v, "friends", "Friends") { v =>
+        v.col("list", native.Style { gap: 4.0 }) { v =>
+            for k in 0..FRIENDS.len() {
+                v.row("f$k", native.Style { align: .Center, gap: 14.0, padding_y: 8.0, press_opacity: 0.6 }) { v =>
+                    v.on_press(.Friend(k))
+                    v.role(.Button)
+                    v.label("${FRIENDS[k]}, ${LISTENS[k]}")
+                    rubro.avatar(mut v, "avatar", FRIENDS[k], PICTURES[k], 48.0)
+                    v.col("words", native.Style { flex: 1.0 }) { v =>
+                        v.text("name", FRIENDS[k], native.Style { color: t.ink, ..NAME })
+                        v.text("text", LISTENS[k], native.Style { color: t.soft, ..TEXT })
+                    }
+                }
+            }
+        }
+    }
+}
+
+priv fn item_page(s: State, mut v: native.View<Msg>) {
+    head(mut v, "Settings", "")
+    lines(mut v, "sound") { v =>
+        rubro.item(mut v, "quality", "Sound quality", if s.high { "High" } else { "Normal" }, .Quality)
+        line(mut v, "line")
+        rubro.item_switch(mut v, "wifi", "Download on Wi-Fi only", "", s.wifi, { on => .Wifi(on) })
+    }
+    lines(mut v, "news") { v =>
+        rubro.item_switch(mut v, "news", "New records", "One email a month", s.news, { on => .News(on) })
+    }
+}
+
+priv fn button_page(s: State, mut v: native.View<Msg>) {
+    if s.saving { v.after("save", 1400.0, .Saved) }
+    v.col("record", native.Style { gap: 20.0 }) { v =>
+        sleeve(mut v, 148.0, 0)
+        head(mut v, "Cartola", "Cartola, 1976. Samba.")
+    }
+    v.col("actions", native.Style { gap: 12.0 }) { v =>
+        let state: rubro.ButtonState = if s.saving { .Busy } else if s.saved { .Disabled } else { .Ready }
+        rubro.button_with(mut v, "save", if s.saving { "Adding" } else if s.saved { "In your collection" } else { "Add to collection" }, .Primary, state, .Save)
+        rubro.button(mut v, "play", s.played("Play a sample"), .Soft, .Play)
+        if s.saved { rubro.button(mut v, "remove", "Remove from collection", .Danger, .Remove) }
+    }
+}
+
+priv fn card_page(s: State, mut v: native.View<Msg>) {
+    head(mut v, "Tonight", "")
+    rubro.card_button(mut v, "press", "Play Tim Maia", .Play) { v =>
+        v.row("row", native.Style { gap: 16.0, align: .Center }) { v =>
+            sleeve(mut v, 76.0, 1)
+            v.col("words", native.Style { flex: 1.0, gap: 2.0 }) { v =>
+                rubro.card_title(mut v, "title", "Tim Maia")
+                rubro.card_text(mut v, "text", s.played("Press to play"))
+            }
+        }
+    }
+    rubro.card(mut v, "plain") { v =>
+        rubro.card_title(mut v, "title", "Side A")
+        rubro.card_text(mut v, "text", "Coroné Antonio Bento, Cristina, Jurema, Padre Cícero.")
+    }
+    rubro.card(mut v, "note") { v =>
+        rubro.card_title(mut v, "title", "Recorded in 1970")
+        rubro.card_text(mut v, "text", "His first album.")
+    }
+}
+
+priv fn genres(s: State, mut v: native.View<Msg>) {
+    for i in 0..GENRES.len() { rubro.chip(mut v, "g$i", GENRES[i], s.genre == i, .Genre(i)) }
+}
+
+priv fn records(s: State, mut v: native.View<Msg>) {
+    v.col("list", native.Style { gap: 12.0 }) { v =>
+        for i in 0..RECORDS.len() {
+            let record = RECORDS[i]
+            if s.genre != 0 && s.genre != record.genre { continue }
+            rubro.card(mut v, "r$i") { v =>
+                v.row("row", native.Style { gap: 14.0, align: .Center }) { v =>
+                    sleeve(mut v, 48.0, i)
+                    v.col("words", native.Style { flex: 1.0 }) { v =>
+                        rubro.card_title(mut v, "title", record.title)
+                        rubro.card_text(mut v, "text", "${record.artist}, ${record.year}")
+                    }
+                }
+            }
+        }
+    }
+}
+
+priv fn chip_page(s: State, mut v: native.View<Msg>) {
+    head(mut v, "Records", "")
+    rubro.chips(mut v, "genres") { v => genres(s, mut v) }
+    records(s, mut v)
+}
+
+priv fn sheet_page(s: State, mut v: native.View<Msg>) {
+    head(mut v, "Records", if s.genre == 0 { "All genres" } else { GENRES[s.genre] })
+    rubro.button(mut v, "choose", "Choose a genre", .Soft, .Choose(true))
+    records(s, mut v)
+}
+
+priv fn progress_page(s: State, mut v: native.View<Msg>) {
+    let t = rubro.theme(v.env.dark)
+    if s.loading { v.every("songs", 500.0, .Song) }
+    v.col("record", native.Style { gap: 20.0 }) { v =>
+        sleeve(mut v, 148.0, 2)
+        head(mut v, "Wave", "Tom Jobim, 1967. Bossa nova.")
+    }
+    v.col("download", native.Style { gap: 10.0 }) { v =>
+        rubro.progress(mut v, "bar", "Download", s.songs.to_f32() / SONGS.to_f32())
+        v.text("text", if s.songs == SONGS { "All $SONGS songs are on this phone" } else { "${s.songs} of $SONGS songs" }, native.Style { color: t.soft, tabular: true, ..TEXT })
+    }
+    rubro.button_with(mut v, "load", if s.songs == SONGS { "Download again" } else { "Download" }, .Primary, if s.loading { .Busy } else { .Ready }, .Load)
+}
+
+priv fn field_page(s: State, mut v: native.View<Msg>) {
+    head(mut v, "New records, by email", "")
+    let note: rubro.FieldNote = if s.checked && !s.email_works() { .Error(NOT_EMAIL.clone()) } else if s.checked { .Hint("You are signed up.") } else { .Hint("One email a month.") }
+    v.col("form", native.Style { gap: 16.0 }) { v =>
+        rubro.field(mut v, "email", "Email", s.email, note, native.Field { placeholder: "you@example.com", keyboard: .Email }) { move text => .Email(move text) }
+        rubro.button(mut v, "send", "Sign up", .Primary, .Check)
+    }
+}
+
+priv fn skeleton_page(s: State, mut v: native.View<Msg>) {
+    head(mut v, "Records", if s.loaded { "" } else { "Loading" })
+    if s.loaded {
+        records(State {}, mut v)
+        rubro.button(mut v, "again", "Load again", .Soft, .Loaded(false))
+        return
+    }
+    v.after("load", 2600.0, .Loaded(true))
+    rubro.skeletons(mut v, "wait", "Loading records") { v =>
+        for i in 0..4 {
+            rubro.card(mut v, "r$i") { v =>
+                v.row("row", native.Style { gap: 14.0, align: .Center }) { v =>
+                    rubro.skeleton(mut v, "sleeve", native.Style { width: 48.0, height: 48.0, radius: 10.0 })
+                    v.col("words", native.Style { flex: 1.0 }) { v => rubro.skeleton_text(mut v, "text", 2) }
+                }
+            }
+        }
+    }
+}
+
+priv fn toast_page(mut v: native.View<Msg>) {
+    v.col("record", native.Style { gap: 20.0 }) { v =>
+        sleeve(mut v, 148.0, 3)
+        head(mut v, "Fruto Proibido", "Rita Lee & Tutti Frutti, 1975. Rock.")
+    }
+    rubro.button(mut v, "keep", "Save for later", .Primary, .Keep)
+}
+
+priv fn swatch(mut v: native.View<Msg>, name: str, use_for: str, color: native.Color) {
+    let t = rubro.theme(v.env.dark)
+    v.row(name, native.Style { gap: 14.0, align: .Center }) { v =>
+        v.space("color", native.Style { width: 52.0, height: 52.0, radius: 12.0, background: color, border_width: 1.0, border_color: t.line })
+        v.col("words", native.Style { flex: 1.0 }) { v =>
+            v.text("name", name, native.Style { color: t.ink, ..NAME })
+            v.text("use", use_for, native.Style { color: t.soft, ..TEXT })
+        }
+    }
+}
+
+priv fn theme_page(mut v: native.View<Msg>) {
+    let t = rubro.theme(v.env.dark)
+    v.col("accent", native.Style { background: t.accent, radius: 16.0, padding: 20.0, padding_top: 72.0, gap: 2.0 }) { v =>
+        v.text("name", "accent", native.Style { color: t.on_accent, ..TITLE })
+        v.text("use", "Main color", native.Style { color: t.on_accent, ..TEXT })
+    }
+    part(mut v, "surfaces", "Surfaces") { v =>
+        swatch(mut v, "page", "Screen background", t.page)
+        swatch(mut v, "card", "Cards and fields", t.card)
+        swatch(mut v, "fill", "Soft buttons and chips", t.fill)
+        swatch(mut v, "line", "Borders", t.line)
+    }
+    part(mut v, "words", "Text") { v =>
+        swatch(mut v, "ink", "Main text", t.ink)
+        swatch(mut v, "soft", "Secondary text", t.soft)
+        swatch(mut v, "danger", "Errors and destructive actions", t.danger)
+    }
+}

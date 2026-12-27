@@ -1,0 +1,81 @@
+namespace app.rubro
+
+const FACE: str = "https://example.com/ana.jpg"
+
+@derive(Eq)
+priv enum AvatarMsg { Nothing }
+
+priv fn draw_avatar(name: str, mut v: native.View<AvatarMsg>) {
+    v.col("page", native.Style {}) { v =>
+        avatar(mut v, "plain", name, "", 40.0)
+        avatar(mut v, "face", name, FACE, 64.0)
+    }
+}
+
+priv fn on_avatar(mut name: str, move msg: AvatarMsg, mut cmds: native.Cmds<AvatarMsg>) {
+    let _ = cmds
+    match move msg { .Nothing => { name = "" } }
+}
+
+priv fn avatar_app(name: str, env: native.Env) -> native.Test<str, AvatarMsg> {
+    native.Test.open_in<str, AvatarMsg>(name.clone(), env, draw_avatar, on_avatar)
+}
+
+test "initials come from the first and the last word" {
+    for (name, want) in [
+        ("Cartola", "C")
+        ("Tim Maia", "TM")
+        ("Maria da Graça Costa", "MC")
+        ("  elis \t regina\n", "ER")
+        ("", "")
+        ("   ", "")
+        ("érico Ávila", "ÉÁ")
+        ("E\u{301}rico", "E\u{301}")
+        ("山田　太郎", "山太")
+        ("Юрий Гагарин", "ЮГ")
+        ("👩‍🚀 Ana", "👩‍🚀A")
+    ] {
+        assert avatar_app(name, native.Env {}).text("page/plain/initials") == want
+    }
+}
+
+test "the initials stay under the picture for when it fails" {
+    let t = avatar_app("Tim Maia", native.Env {})
+    assert t.prop("page/face/picture", "source").contains(FACE)
+    assert t.text("page/face/initials") == "TM"
+    assert t.prop("page/face/picture", "position") == "absolute"
+    assert !t.has("page/plain/picture")
+}
+
+test "a screen reader hears the name as one picture" {
+    let t = avatar_app("Tim Maia", native.Env {})
+    for path in ["page/plain", "page/face"] {
+        assert t.prop(path, "accessible") == "true"
+        assert t.prop(path, "accessibilityRole") == "image"
+        assert t.prop(path, "accessibilityLabel") == "Tim Maia"
+    }
+}
+
+test "a screen reader passes over an avatar without a name" {
+    let t = avatar_app(" ", native.Env {})
+    assert t.has("page/plain")
+    assert t.prop("page/plain", "accessible") == ""
+    assert t.prop("page/plain", "accessibilityRole") == ""
+}
+
+test "an avatar is round and its letters stay inside" {
+    let t = avatar_app("Tim Maia", native.Env { font_scale: 3.0 })
+    assert t.prop("page/face", "width") == "64.0"
+    assert t.prop("page/face", "height") == "64.0"
+    assert t.prop("page/face", "borderRadius") == "32.0"
+    assert t.prop("page/face", "overflow") == "hidden"
+    assert t.prop("page/face", "flexShrink") == "0.0"
+    assert t.prop("page/face/initials", "allowFontScaling") == "false"
+}
+
+test "an avatar follows dark mode" {
+    let light = avatar_app("Tim Maia", native.Env {})
+    let dark = avatar_app("Tim Maia", native.Env { dark: true })
+    assert light.prop("page/plain", "backgroundColor") != dark.prop("page/plain", "backgroundColor")
+    assert light.prop("page/plain/initials", "color") != dark.prop("page/plain/initials", "color")
+}
