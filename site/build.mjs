@@ -381,7 +381,7 @@ ${phone(h, start, true)}
 <section class="file"><div class="words"><h2>${page.file.title}</h2>${whole(page.file.text)}</div>${sheet(h, page.file)}</section>
 <section class="keep"><div class="words"><h2>${page.keep.title}</h2>${whole(page.keep.text)}</div><figure>${h.run('rubro diff theme', cli.theme, 'diff')}<figcaption>${page.keep.caption}</figcaption></figure></section>
 <section class="all"><h2>${page.list.title}</h2>${listing(h)}</section>
-<section class="tried"><div class="words"><h2>${page.tried.title}</h2>${page.tried.text}</div><table><tbody>${page.tried.rows.map(([where, state], i) => `<tr><th scope="row">${where}</th><td class="${i < 2 ? 'yes' : 'no'}">${state}</td></tr>`).join('')}</tbody></table></section>
+<section class="tried"><div class="words"><h2>${page.tried.title}</h2>${page.tried.text}</div><table><tbody>${page.tried.rows.map(([where, state]) => `<tr><th scope="row">${where}</th><td class="${state.startsWith('N') ? 'no' : 'yes'}">${state}</td></tr>`).join('')}</tbody></table></section>
 </main>`
     },
   })
