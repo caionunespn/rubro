@@ -60,4 +60,4 @@ Say on which platforms you looked at it, and add a picture if the look changed.
 
 ## Releases
 
-Every change people will notice gets a line in `CHANGELOG.md`. A changed signature is a breaking change, even though nobody's copy breaks: it raises the minor version until 1.0.
+Every change people will notice gets a line in `CHANGELOG.md`. A changed signature is a breaking change, even though nobody's copy breaks: it raises the minor version until 1.0. The version is in `package.json` and `gallery/src/package.blood`, and `npm test` compares the two.

@@ -8,7 +8,6 @@ expo-env.d.ts
 # Blood
 .blood/
 .blood-native/
-workspace.blood
 
 # made by npx expo prebuild, run:ios and run:android
 /ios

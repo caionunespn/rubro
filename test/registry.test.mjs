@@ -14,6 +14,11 @@ test('the registry and the folder hold the same components', () => {
   assert.deepEqual(names, files.sort())
 })
 
+test('the gallery has the version of the package', () => {
+  const version = (file, find) => find.exec(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'))[1]
+  assert.equal(version('gallery/src/package.blood', /version: "(.+)"/), version('package.json', /"version": "(.+)"/))
+})
+
 for (const name of names) {
   test(`${name} is ready to be copied`, () => {
     assert.match(readFileSync(new URL(`${name}.blood`, ui), 'utf8'), /^namespace app\.rubro\r?\n/)
