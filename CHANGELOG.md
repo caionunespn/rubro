@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (not released yet)
+## 0.1.0 (27 December 2026)
 
 Early alpha: names and parameters can change in any minor version until 1.0.
 

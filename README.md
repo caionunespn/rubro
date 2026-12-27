@@ -9,9 +9,6 @@ UI components for [Blood Native](https://github.com/erkamyaman/blood-native). Th
 
 ## Installation
 
-> [!NOTE]
-> Rubro 0.1.0 is not on npm yet. Until then, write `npx github:caionunespn/rubro` instead of `npx rubro`.
-
 Run this in the folder of a Blood Native app:
 
 ```sh

@@ -9,9 +9,6 @@ Componentes de interface para [Blood Native](https://github.com/erkamyaman/blood
 
 ## Instalação
 
-> [!NOTE]
-> O Rubro 0.1.0 ainda não está no npm. Até lá, use `npx github:caionunespn/rubro` no lugar de `npx rubro`.
-
 Rode na pasta de um app Blood Native:
 
 ```sh
