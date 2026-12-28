@@ -206,7 +206,8 @@ article dd { margin: .3rem 0 0; }
 .source summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3rem; padding: 0 1.1rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--card); cursor: pointer; }
 .source summary::before { content: ''; width: .55rem; height: .55rem; border: solid var(--do); border-width: 0 2px 2px 0; rotate: -45deg; transition: rotate .2s var(--ease); }
 .source[open] summary::before { rotate: 45deg; }
-.source summary span { margin-left: auto; color: var(--soft); font-size: 1rem; }
+.source summary code { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+.source summary span { margin-left: auto; white-space: nowrap; color: var(--soft); font-size: 1rem; }
 .source .code { margin-top: .5rem; }
 .tree, .tree ul { list-style: none; padding: 0; }
 .tree { margin: 1rem 0 1.5rem; padding: 1rem 1.125rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--card); font: 400 1rem/2 var(--mono); }
@@ -300,6 +301,7 @@ article dd { margin: .3rem 0 0; }
   .api, .api tbody { display: block; }
   .api tr { display: block; padding: .75rem 0; border-bottom: 1px solid var(--line); }
   .api tr > *, .api tr > :nth-child(2):not(:last-child) { display: block; width: auto; padding: .1rem 0; border: 0; }
+  .plain code { overflow-wrap: anywhere; white-space: normal; }
   .code pre { font-size: .9375rem; }
   .copy span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .copy { min-width: 2.5rem; justify-content: center; }
