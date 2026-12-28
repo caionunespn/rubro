@@ -61,3 +61,38 @@ test "a card follows dark mode" {
     }
     assert light.prop("page/plain/title", "color") != dark.prop("page/plain/title", "color")
 }
+
+// Blood 0.0.23 can refuse a second call after a component in a function for any `Msg`.
+priv fn any_msg<Msg: std.Clone + std.Storable>(mut v: native.View<Msg>, msg: Msg, send: |bool| -> Msg, typed: |move str| -> Msg) {
+    avatar(mut v, "a", "Ana", "", 40.0)
+    button(mut v, "b", "Save", .Primary, msg.clone())
+    card(mut v, "c") { v => card_text(mut v, "t", "x") }
+    card_button(mut v, "d", "Open", msg.clone()) { v => card_title(mut v, "t", "x") }
+    card_header(mut v, "e", "Title", "Text")
+    card_footer(mut v, "f") { v => card_text(mut v, "t", "x") }
+    chips(mut v, "g") { v => chip(mut v, "t", "x", true, msg.clone()) }
+    field(mut v, "h", "Name", "", .None, native.Field {}, typed)
+    item(mut v, "i", "Title", "", msg.clone())
+    item_switch(mut v, "j", "Title", "", true, send)
+    progress(mut v, "k", "Done", 0.5)
+    skeletons(mut v, "l", "Loading") { v => skeleton_text(mut v, "t", 2) }
+    skeleton(mut v, "m", native.Style { height: 10.0 })
+    toast(mut v, "n", "Saved", msg.clone())
+    sheet(mut v, "o", "Title", msg.clone()) { v => card_text(mut v, "t", "x") }
+    checkbox(mut v, "q", "Terms", true, send)
+    tabs(mut v, "r", ["One", "Two"], 0, { i => msg.clone() })
+    dialog(mut v, "s", "Title", "", msg.clone()) { v => card_text(mut v, "t", "x") }
+    card_text(mut v, "p", "x")
+}
+
+test "every component can be called in a function for any Msg" {
+    let t = native.Test.open<bool, bool>(false, { s, mut v =>
+        let _ = s
+        v.stack("nav") { v => any_msg(mut v, true, { on => on }, { move text => text.is_empty() }) }
+    }, { mut s, move msg, mut cmds =>
+        let _ = cmds
+        s = msg
+    })
+    assert t.has("nav/e/title")
+    assert t.has("nav/p")
+}

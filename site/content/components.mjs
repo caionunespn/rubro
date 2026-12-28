@@ -31,6 +31,16 @@ export const notes = {
       access: ['O leitor de tela trata o <code>card_button</code> como um só botão e lê o <code>label</code> no lugar do conteúdo. Descreva a ação no label.', 'Não coloque outro botão dentro de um <code>card_button</code>.', 'Os textos de um <code>card</code> são lidos um a um. O card em si não é anunciado.', 'O título do <code>card_header</code> é um cabeçalho, e quem usa leitor de tela pode pular até ele. O <code>card_title</code> é texto comum.'],
     },
   },
+  checkbox: {
+    en: {
+      use: 'Use a checkbox to accept something or to mark lines of a list. For a setting that takes effect at once, use <code>item_switch</code>. For a choice between short options, use <code>chip</code>.',
+      access: ['The whole line can be pressed and is at least 48 points tall.', 'Screen readers read the text, the checkbox role and whether it is checked.', 'The mark shows the state, so it does not depend on color alone.', 'The text wraps, and the box stays at its first line.'],
+    },
+    pt: {
+      use: 'Use um checkbox para aceitar algo ou marcar linhas de uma lista. Para um ajuste que vale na hora, use <code>item_switch</code>. Para escolher entre opções curtas, use <code>chip</code>.',
+      access: ['A linha inteira aceita o toque e tem no mínimo 48 pontos de altura.', 'O leitor de tela lê o texto, informa que é uma caixa de seleção e diz se está marcada.', 'O sinal dentro da caixa mostra o estado, para não depender só da cor.', 'O texto quebra a linha, e a caixa fica na altura da primeira.'],
+    },
+  },
   chip: {
     en: {
       use: 'Use chips for a small set of short options, such as list filters. Put them in <code>chips</code>, which wraps them onto new lines. Your <code>on</code> function decides whether one or several chips can be selected.',
@@ -39,6 +49,18 @@ export const notes = {
     pt: {
       use: 'Use chips para poucas opções curtas, como os filtros de uma lista. Coloque-os em <code>chips</code>, que quebra a linha quando falta espaço. A sua função <code>on</code> decide se um ou vários chips podem ficar selecionados.',
       access: ['A área de toque tem 48 pontos de altura. O chip visível tem 36.', 'O leitor de tela lê o texto, informa que é um botão e diz se está selecionado.', 'Os chips passam para a linha seguinte quando o texto grande não cabe.'],
+    },
+  },
+  dialog: {
+    en: {
+      use: 'Use a dialog for a decision that needs an answer before going on, such as deleting. Draw it inside a <code>v.stack</code>, after the <code>v.screen</code> it covers, only while your state says it is open. If the app has a tab bar, use the stack around the bar. For longer content, use <code>sheet</code>.',
+      extra: '<p class="note">iOS has not been tested.</p>',
+      access: ['Screen readers read the title as a heading and cannot reach the page behind.', 'The Android back button closes the dialog. A tap outside does nothing, so always draw a button that cancels.', 'With large text, the title and the text scroll and the buttons stay in place.'],
+    },
+    pt: {
+      use: 'Use um dialog para uma decisão que precisa de resposta antes de continuar, como apagar algo. Desenhe-o dentro de um <code>v.stack</code>, depois da <code>v.screen</code> que ele cobre, somente enquanto o seu estado indicar que ele está aberto. Se o app tem barra de abas, use a pilha que fica em volta dela. Para conteúdo mais longo, use <code>sheet</code>.',
+      extra: '<p class="note">O iOS ainda não foi testado.</p>',
+      access: ['O leitor de tela lê o título como um cabeçalho e não alcança a página de trás.', 'O botão voltar do Android fecha o dialog. Um toque fora não faz nada, por isso sempre desenhe um botão de cancelar.', 'Com texto grande, o título e o texto rolam e os botões ficam no lugar.'],
     },
   },
   field: {
@@ -73,13 +95,13 @@ export const notes = {
   },
   sheet: {
     en: {
-      use: 'Draw the sheet inside a <code>v.stack</code>, after the <code>v.screen</code> it covers, only while your state says it is open. Its header stays in place while the content scrolls.',
-      extra: '<p class="note">The browser preview of Blood Native does not dim the page behind the sheet and does not support pulling it down. Both work on Android. iOS has not been tested.</p>',
+      use: 'Draw the sheet inside a <code>v.stack</code>, after the <code>v.screen</code> it covers, only while your state says it is open. If the app has a tab bar, use the stack around the bar, and the sheet covers it too. The header stays in place while the content scrolls.',
+      extra: '<p class="note">In a browser, only the button closes the sheet: a tap outside and pulling it down do not work there. Both work on Android. iOS has not been tested.</p>',
       access: ['Screen readers read the title as a heading.', 'The sheet closes with its button, a tap outside, a pull on the header and the Android back button.', 'The touch area of the close button is 48 points.', 'The button says “Close”. Change <code>CLOSE_LABEL</code> in the file for an app in another language.'],
     },
     pt: {
-      use: 'Desenhe o sheet dentro de um <code>v.stack</code>, depois da <code>v.screen</code> que ele cobre, somente enquanto o seu estado indicar que ele está aberto. O cabeçalho fica fixo enquanto o conteúdo rola.',
-      extra: '<p class="note">A prévia do Blood Native no navegador não escurece a página atrás do sheet nem permite puxá-lo para baixo. No Android, os dois funcionam. O iOS ainda não foi testado.</p>',
+      use: 'Desenhe o sheet dentro de um <code>v.stack</code>, depois da <code>v.screen</code> que ele cobre, somente enquanto o seu estado indicar que ele está aberto. Se o app tem barra de abas, use a pilha que fica em volta dela, e o sheet cobre a barra também. O cabeçalho fica fixo enquanto o conteúdo rola.',
+      extra: '<p class="note">No navegador, só o botão fecha o sheet: tocar fora e puxar para baixo não funcionam ali. No Android, os dois funcionam. O iOS ainda não foi testado.</p>',
       access: ['O leitor de tela lê o título como um cabeçalho.', 'O sheet fecha pelo botão, com um toque fora dele, ao puxar o cabeçalho para baixo e com o botão voltar do Android.', 'A área de toque do botão de fechar tem 48 pontos.', 'O botão diz “Close”. Mude <code>CLOSE_LABEL</code> no arquivo para um app em português.'],
     },
   },
@@ -91,6 +113,16 @@ export const notes = {
     pt: {
       use: 'Dê a cada forma o tamanho do conteúdo que ela substitui, para que o layout não se mova quando o conteúdo chegar. Coloque as formas em <code>skeletons</code> e remova-as quando o carregamento terminar, porque a animação redesenha a página a cada quadro.',
       access: ['O leitor de tela lê o label de <code>skeletons</code>, por exemplo “Carregando discos”, e ignora as formas.', 'As formas não são animadas quando a opção de reduzir movimento está ativada.'],
+    },
+  },
+  tabs: {
+    en: {
+      use: 'Use tabs to switch between two to four views of the same content, and draw the open view below them. For filters, use <code>chip</code>. For the tab bar of the app, use <code>v.tabs</code> from Blood Native.',
+      access: ['Each tab is at least 48 points tall.', 'Screen readers read the title and whether the tab is selected. TalkBack also says that it is a tab.', 'The open tab has a thicker line, so it does not depend on color alone.', 'Tabs wrap onto a new line when large text does not fit.'],
+    },
+    pt: {
+      use: 'Use tabs para alternar entre duas a quatro visões do mesmo conteúdo e desenhe a que está aberta logo abaixo. Para filtros, use <code>chip</code>. Para a barra de abas do app, use o <code>v.tabs</code> do Blood Native.',
+      access: ['Cada aba tem no mínimo 48 pontos de altura.', 'O leitor de tela lê o título e diz se a aba está selecionada. O TalkBack também informa que é uma aba.', 'A aba aberta tem uma linha mais grossa, para não depender só da cor.', 'As abas passam para a linha seguinte quando o texto grande não cabe.'],
     },
   },
   theme: {
@@ -150,6 +182,14 @@ export const meanings = {
   'chip.selected': ['Whether the chip is selected.', 'Se o chip está selecionado.'],
   'chips.body': ['Draws the chips.', 'Desenha os chips.'],
 
+  'checkbox.on': ['Whether the box is checked.', 'Se a caixa está marcada.'],
+  'checkbox.send': ['Receives the new value and returns the message to send.', 'Recebe o valor novo e devolve a mensagem a enviar.'],
+
+  'dialog.title': ['The question.', 'A pergunta.'],
+  'dialog.text': ['What happens next, below the title. Empty hides it.', 'O que acontece em seguida, abaixo do título. Vazio, não aparece.'],
+  'dialog.close': ['The message sent by the Android back button. Use the same one as the button that cancels.', 'A mensagem enviada pelo botão voltar do Android. Use a mesma do botão de cancelar.'],
+  'dialog.buttons': ['Draws the buttons, one below the other.', 'Desenha os botões, um abaixo do outro.'],
+
   'field.label': ['The text above the input, also used as its accessible name.', 'O texto acima do campo, usado também como nome acessível.'],
   'field.value': ['The current text of the input.', 'O texto atual do campo.'],
   'field.note': ['The hint or error below the input.', 'A dica ou o erro abaixo do campo.'],
@@ -172,6 +212,10 @@ export const meanings = {
   'skeletons.body': ['Draws the shapes.', 'Desenha as formas.'],
   'skeleton.shape': ['The size and, optionally, the corner radius. The default radius is 6.', 'O tamanho e, se quiser, o raio dos cantos. O raio padrão é 6.'],
   'skeleton_text.lines': ['The number of text lines.', 'O número de linhas de texto.'],
+
+  'tabs.titles': ['The titles, in order.', 'Os títulos, em ordem.'],
+  'tabs.open': ['The position of the open tab, from 0.', 'A posição da aba aberta, a partir de 0.'],
+  'tabs.send': ['Receives the position of the pressed tab and returns the message to send.', 'Recebe a posição da aba tocada e devolve a mensagem a enviar.'],
 
   'theme.dark': ['Whether to return the dark colors. Pass <code>v.env.dark</code>.', 'Se devolve as cores do modo escuro. Passe <code>v.env.dark</code>.'],
   LIGHT: ['The colors for light mode.', 'As cores do modo claro.'],

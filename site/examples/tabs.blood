@@ -1,0 +1,25 @@
+namespace app
+
+@derive(Eq, std.Json)
+pub struct State { view: u64 = 0 }
+
+@derive(Eq)
+pub enum Msg { View(u64) }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    cmds.haptic(.Select)
+    match move msg { .View(i) => { s.view = i } }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.col("page", native.Style {
+        flex: 1.0
+        gap: 20.0
+        padding_x: 20.0
+        padding_top: v.env.top + 24.0
+        background: rubro.theme(v.env.dark).page
+    }) { v =>
+        rubro.tabs(mut v, "view", ["Songs", "About"], s.view, { i => .View(i) })
+        rubro.card_text(mut v, "text", if s.view == 0 { "Twelve songs" } else { "Recorded in 1976" })
+    }
+}

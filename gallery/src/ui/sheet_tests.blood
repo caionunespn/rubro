@@ -79,3 +79,44 @@ test "a sheet follows dark mode" {
         assert light.prop("nav/filters/$name", "color") != dark.prop("nav/filters/$name", "color")
     }
 }
+
+// An app with its own setting for dark mode puts it in `v.env`. A sheet starts
+// again from the phone's.
+priv fn draw_dark_sheet(s: bool, mut v: native.View<SheetMsg>) {
+    let _ = s
+    v.env.dark = true
+    v.stack("nav") { v =>
+        sheet(mut v, "filters", "Filters", .Close) { v => card_text(mut v, "hint", "Pick a genre") }
+    }
+}
+
+test "what is in a sheet follows the dark mode of the app, not of the phone" {
+    for platform in [native.Platform.Ios, native.Platform.Android, native.Platform.Web] {
+        let light = native.Test.open_in<bool, SheetMsg>(true, native.Env { platform }, draw_dark_sheet, on_sheet)
+        let dark = native.Test.open_in<bool, SheetMsg>(true, native.Env { platform, dark: true }, draw_dark_sheet, on_sheet)
+        assert light.prop("nav/filters/page/hint", "color") == dark.prop("nav/filters/page/hint", "color")
+    }
+}
+
+// The tab bar is in the first screen of the stack, so the sheet is over both.
+test "a sheet in the stack around a tab bar covers the bar" {
+    let t = native.Test.open<bool, SheetMsg>(true, { s, mut v =>
+        v.stack("root") { v =>
+            v.screen("app", native.Screen { header: false }) { v =>
+                v.tabs("tabs", native.Tabs {}) { v =>
+                    v.tab("home", native.Tab { title: "Home" }, true, .Open) { v => v.text("hello", "Hello", native.Style {}) }
+                }
+            }
+            if s { sheet(mut v, "filters", "Filters", .Close) { v => v.text("hint", "Pick a genre", native.Style {}) } }
+        }
+    }, on_sheet)
+    assert t.has("root/app/tabs/home/hello")
+    assert t.has("root/filters/page/hint")
+    t.tap("root/filters/header/close")
+    assert !t.has("root/filters")
+}
+
+test "a browser dims the page behind a sheet" {
+    assert sheet_in(native.Env { platform: .Web }).sketch().contains("boxShadow")
+    assert !sheet_in(native.Env { platform: .Android }).sketch().contains("boxShadow")
+}

@@ -1,0 +1,40 @@
+namespace app.rubro
+
+@derive(Eq)
+priv enum Turned { To(u64) }
+
+priv fn draw_tabs(s: u64, mut v: native.View<Turned>) {
+    v.col("page", native.Style {}) { v => tabs(mut v, "view", ["Songs", "About", "Similar"], s, { i => .To(i) }) }
+}
+
+priv fn on_tabs(mut s: u64, move msg: Turned, mut cmds: native.Cmds<Turned>) {
+    let _ = cmds
+    match move msg { .To(i) => { s = i } }
+}
+
+test "a tap opens a tab, and only that one" {
+    let t = native.Test.open<u64, Turned>(0, draw_tabs, on_tabs)
+    t.tap("page/view/2")
+    assert t.app.state == 2
+    assert t.prop("page/view/0", "accessibilityState").contains("false")
+    assert t.prop("page/view/1", "accessibilityState").contains("false")
+    assert t.prop("page/view/2", "accessibilityState").contains("true")
+}
+
+test "a screen reader hears a tab and its title" {
+    let t = native.Test.open<u64, Turned>(1, draw_tabs, on_tabs)
+    assert t.prop("page/view/1", "accessibilityRole") == "tab"
+    assert t.prop("page/view/1", "accessibilityLabel") == "About"
+    assert t.prop("page/view/1", "minHeight") == "48.0"
+}
+
+test "the open tab differs by more than its color" {
+    let t = native.Test.open<u64, Turned>(1, draw_tabs, on_tabs)
+    assert t.prop("page/view/1", "borderBottomWidth") == "3.0"
+    assert t.prop("page/view/0", "borderBottomWidth") == "1.0"
+}
+
+test "tabs that don't fit go on in the next line" {
+    let t = native.Test.open<u64, Turned>(0, draw_tabs, on_tabs)
+    assert t.prop("page/view", "flexWrap") == "wrap"
+}

@@ -2,12 +2,15 @@
   "avatar": { "about": "A person's picture, with their initials as a fallback", "needs": ["theme"] },
   "button": { "about": "A button for primary, secondary and destructive actions", "needs": ["theme"] },
   "card": { "about": "A box that groups related content and can be pressed", "needs": ["theme"] },
+  "checkbox": { "about": "A box to check with a text next to it", "needs": ["theme"] },
   "chip": { "about": "A compact button for selecting an option, such as a filter", "needs": ["theme"] },
+  "dialog": { "about": "A question in the middle of the screen, such as before deleting", "needs": ["theme"] },
   "field": { "about": "A text input with a label and a hint or error message", "needs": ["theme"] },
   "item": { "about": "A list row that opens a page or turns a setting on or off", "needs": ["theme"] },
   "progress": { "about": "A bar that shows how much of a task is complete", "needs": ["theme"] },
   "sheet": { "about": "A panel that opens from the bottom of the screen", "needs": ["theme"] },
   "skeleton": { "about": "A placeholder for content that is loading", "needs": ["theme"] },
+  "tabs": { "about": "Tabs to change between views of the same content", "needs": ["theme"] },
   "theme": { "about": "The colors of all components in light and dark mode", "needs": [] },
   "toast": { "about": "A short message that closes after a few seconds", "needs": ["theme"] }
 }

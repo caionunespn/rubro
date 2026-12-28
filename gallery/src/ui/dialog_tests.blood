@@ -1,0 +1,62 @@
+namespace app.rubro
+
+@derive(Eq)
+priv enum Answer { Ask, Remove, Cancel }
+
+priv fn draw_dialog(s: str, mut v: native.View<Answer>) {
+    v.stack("nav") { v =>
+        v.screen("home", native.Screen { header: false }) { v => v.button("ask", "Remove", .Ask, native.Style {}) }
+        if s == "asking" {
+            dialog(mut v, "sure", "Remove Cartola?", "It leaves your collection.", .Cancel) { v =>
+                v.button("remove", "Remove", .Remove, native.Style {})
+                v.button("cancel", "Cancel", .Cancel, native.Style {})
+            }
+        }
+    }
+}
+
+priv fn on_dialog(mut s: str, move msg: Answer, mut cmds: native.Cmds<Answer>) {
+    let _ = cmds
+    s = match move msg {
+        .Ask => "asking"
+        .Remove => "removed"
+        .Cancel => "kept"
+    }
+}
+
+priv fn asked(env: native.Env) -> native.Test<str, Answer> {
+    native.Test.open_in<str, Answer>("asking", env, draw_dialog, on_dialog)
+}
+
+test "each button of a dialog answers it" {
+    let t = asked(native.Env {})
+    t.tap("nav/sure/middle/box/buttons/remove")
+    assert t.app.state == "removed"
+    assert !t.has("nav/sure")
+    t.tap("nav/home/ask")
+    assert t.text("nav/sure/middle/box/words/title") == "Remove Cartola?"
+    t.tap("nav/sure/middle/box/buttons/cancel")
+    assert t.app.state == "kept"
+}
+
+test "the back button closes a dialog" {
+    let t = asked(native.Env { platform: .Android })
+    t.back()
+    assert t.app.state == "kept"
+}
+
+test "the page stays visible behind a dialog" {
+    for platform in [native.Platform.Ios, native.Platform.Android] {
+        assert asked(native.Env { platform }).sketch().contains("stackPresentation=transparentModal")
+    }
+}
+
+test "a screen reader hears the title of a dialog as a heading" {
+    assert asked(native.Env {}).prop("nav/sure/middle/box/words/title", "accessibilityRole") == "header"
+}
+
+test "a dialog follows dark mode" {
+    let light = asked(native.Env {})
+    let dark = asked(native.Env { dark: true })
+    assert light.prop("nav/sure/middle/box", "backgroundColor") != dark.prop("nav/sure/middle/box", "backgroundColor")
+}

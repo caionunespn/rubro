@@ -1,0 +1,38 @@
+namespace app.rubro
+
+@derive(Eq)
+priv enum Checked { On(bool) }
+
+priv fn draw_checkbox(s: bool, mut v: native.View<Checked>) {
+    v.col("page", native.Style {}) { v => checkbox(mut v, "terms", "I accept the terms", s, { on => .On(on) }) }
+}
+
+priv fn on_checkbox(mut s: bool, move msg: Checked, mut cmds: native.Cmds<Checked>) {
+    let _ = cmds
+    match move msg { .On(on) => { s = on } }
+}
+
+test "a tap checks the box and another one clears it" {
+    let t = native.Test.open<bool, Checked>(false, draw_checkbox, on_checkbox)
+    assert !t.has("page/terms/box/mark")
+    t.tap("page/terms")
+    assert t.app.state
+    assert t.has("page/terms/box/mark")
+    t.tap("page/terms")
+    assert !t.app.state
+    assert !t.has("page/terms/box/mark")
+}
+
+test "a screen reader hears a checkbox and its state" {
+    let t = native.Test.open<bool, Checked>(true, draw_checkbox, on_checkbox)
+    assert t.prop("page/terms", "accessibilityRole") == "checkbox"
+    assert t.prop("page/terms", "accessibilityLabel") == "I accept the terms"
+    assert t.prop("page/terms", "accessibilityState").contains("true")
+    t.tap("page/terms")
+    assert t.prop("page/terms", "accessibilityState").contains("false")
+}
+
+test "the whole line of a checkbox takes the finger" {
+    let t = native.Test.open<bool, Checked>(false, draw_checkbox, on_checkbox)
+    assert t.prop("page/terms", "minHeight") == "48.0"
+}

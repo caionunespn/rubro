@@ -1,0 +1,47 @@
+namespace app
+
+@derive(Eq, std.Json)
+pub struct State {
+    asking: bool = false
+    removed: bool = false
+}
+
+@derive(Eq)
+pub enum Msg {
+    Ask
+    Cancel
+    Remove
+}
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    cmds.haptic(.Select)
+    match move msg {
+        .Ask => { s.asking = true }
+        .Cancel => { s.asking = false }
+        .Remove => {
+            s.asking = false
+            s.removed = true
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.stack("stack") { v =>
+        v.screen("home", native.Screen { header: false }) { v =>
+            v.col("page", native.Style {
+                flex: 1.0
+                padding_x: 20.0
+                padding_top: v.env.top + 24.0
+                background: rubro.theme(v.env.dark).page
+            }) { v =>
+                rubro.button(mut v, "ask", if s.removed { "Removed" } else { "Remove the record" }, .Danger, .Ask)
+            }
+        }
+        if s.asking {
+            rubro.dialog(mut v, "sure", "Remove the record?", "It leaves your collection.", .Cancel) { v =>
+                rubro.button(mut v, "remove", "Remove", .Danger, .Remove)
+                rubro.button(mut v, "cancel", "Cancel", .Plain, .Cancel)
+            }
+        }
+    }
+}

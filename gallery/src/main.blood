@@ -7,16 +7,19 @@ pub struct Page {
     pub about: str
 }
 
-pub const PAGES: [Page; 11] = [
+pub const PAGES: [Page; 14] = [
     Page { name: "avatar", about: "A picture with initials as a fallback" }
     Page { name: "button", about: "Primary, secondary and destructive actions" }
     Page { name: "card", about: "A box for related content" }
     Page { name: "chip", about: "A compact button for an option" }
+    Page { name: "checkbox", about: "A box to check with a text" }
+    Page { name: "dialog", about: "A question to answer before going on" }
     Page { name: "field", about: "A text input with a hint or error" }
     Page { name: "item", about: "A list row with an arrow or a switch" }
     Page { name: "progress", about: "How much of a task is complete" }
     Page { name: "sheet", about: "A panel from the bottom of the screen" }
     Page { name: "skeleton", about: "A placeholder for loading content" }
+    Page { name: "tabs", about: "Views of the same content" }
     Page { name: "theme", about: "Colors in light and dark mode" }
     Page { name: "toast", about: "A message that closes by itself" }
 ]
@@ -59,6 +62,11 @@ pub struct State {
     news: bool = false
     high: bool = true
     friend: u64 = 0
+    terms: bool = false
+    packed: Vec<bool> = [true, false, false]
+    asking: bool = false
+    removed: bool = false
+    view: u64 = 0
 }
 
 @derive(Eq)
@@ -84,6 +92,11 @@ pub enum Msg {
     News(bool)
     Quality
     Friend(u64)
+    Terms(bool)
+    Pack(u64)
+    Ask(bool)
+    RemoveRecord
+    View(u64)
 }
 
 const TITLE: native.Style = native.Style { font_size: 32.0, line_height: 38.0, weight: .Bold, letter_spacing: -0.6 }
@@ -166,6 +179,24 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
             cmds.haptic(.Select)
             s.friend = i
         }
+        .Terms(on) => { s.terms = on }
+        .Pack(i) => {
+            cmds.haptic(.Select)
+            s.packed[i] = !s.packed[i]
+        }
+        .Ask(open) => {
+            s.asking = open
+            s.removed = false
+        }
+        .RemoveRecord => {
+            cmds.haptic(.Success)
+            s.asking = false
+            s.removed = true
+        }
+        .View(i) => {
+            cmds.haptic(.Select)
+            s.view = i
+        }
     }
 }
 
@@ -196,6 +227,12 @@ pub fn draw(s: State, mut v: native.View<Msg>) {
             rubro.sheet(mut v, "genres", "Genre", .Choose(false)) { v =>
                 rubro.chips(mut v, "genres") { v => genres(s, mut v) }
                 rubro.button(mut v, "show", "Show records", .Primary, .Choose(false))
+            }
+        }
+        if s.page == "dialog" && s.asking {
+            rubro.dialog(mut v, "sure", "Remove Racional?", "It leaves your collection on all your devices. You can add it again later.", .Ask(false)) { v =>
+                rubro.button(mut v, "remove", "Remove", .Danger, .RemoveRecord)
+                rubro.button(mut v, "cancel", "Cancel", .Plain, .Ask(false))
             }
         }
     }
@@ -235,11 +272,14 @@ priv fn page(s: State, mut v: native.View<Msg>) {
     else if s.page == "button" { button_page(s, mut v) }
     else if s.page == "card" { card_page(s, mut v) }
     else if s.page == "chip" { chip_page(s, mut v) }
+    else if s.page == "checkbox" { checkbox_page(s, mut v) }
+    else if s.page == "dialog" { dialog_page(s, mut v) }
     else if s.page == "field" { field_page(s, mut v) }
     else if s.page == "item" { item_page(s, mut v) }
     else if s.page == "progress" { progress_page(s, mut v) }
     else if s.page == "sheet" { sheet_page(s, mut v) }
     else if s.page == "skeleton" { skeleton_page(s, mut v) }
+    else if s.page == "tabs" { tabs_page(s, mut v) }
     else if s.page == "toast" { toast_page(mut v) }
     else if s.page == "theme" { theme_page(mut v) }
 }
@@ -383,6 +423,54 @@ priv fn sheet_page(s: State, mut v: native.View<Msg>) {
     head(mut v, "Records", if s.genre == 0 { "All genres" } else { GENRES[s.genre] })
     rubro.button(mut v, "choose", "Choose a genre", .Soft, .Choose(true))
     records(s, mut v)
+}
+
+const THINGS: [str; 3] = ["Record player", "Speakers and their cables", "The box of samba records"]
+
+priv fn checkbox_page(s: State, mut v: native.View<Msg>) {
+    head(mut v, "Party on Saturday", "What to take")
+    lines(mut v, "things") { v =>
+        for i in 0..THINGS.len() {
+            if i > 0 { line(mut v, "line$i") }
+            rubro.checkbox(mut v, "t$i", THINGS[i], s.packed[i], { _ => .Pack(i) })
+        }
+    }
+    v.col("terms", native.Style { gap: 12.0 }) { v =>
+        rubro.checkbox(mut v, "agree", "I bring back what I borrow, in the sleeve it came in", s.terms, { on => .Terms(on) })
+        rubro.button_with(mut v, "send", "Borrow", .Primary, if s.terms { .Ready } else { .Disabled }, .Keep)
+    }
+}
+
+priv fn dialog_page(s: State, mut v: native.View<Msg>) {
+    v.col("record", native.Style { gap: 20.0 }) { v =>
+        sleeve(mut v, 148.0, 5)
+        head(mut v, "Racional", if s.removed { "Removed from your collection" } else { "Tim Maia, 1975. Soul." })
+    }
+    if s.removed {
+        rubro.button(mut v, "back", "Add it again", .Soft, .Ask(false))
+    } else {
+        rubro.button(mut v, "ask", "Remove from collection", .Danger, .Ask(true))
+    }
+}
+
+const SONGS_1976: [str; 5] = ["O Mundo é um Moinho", "Minha", "Sala de Recepção", "Não Posso Viver Sem Ela", "Preciso me Encontrar"]
+
+priv fn tabs_page(s: State, mut v: native.View<Msg>) {
+    let t = rubro.theme(v.env.dark)
+    v.row("record", native.Style { gap: 16.0, align: .Center }) { v =>
+        sleeve(mut v, 76.0, 0)
+        v.col("words", native.Style { flex: 1.0 }) { v => head(mut v, "Cartola", "1976") }
+    }
+    rubro.tabs(mut v, "view", ["Songs", "About", "Similar"], s.view, { i => .View(i) })
+    if s.view == 0 {
+        v.col("songs", native.Style { gap: 16.0 }) { v =>
+            for i in 0..SONGS_1976.len() { v.text("s$i", "${i + 1}. ${SONGS_1976[i]}", native.Style { color: t.ink, ..NAME }) }
+        }
+    } else if s.view == 1 {
+        v.text("about", "Cartola was 67 when this record came out, his second. It has two of his best known songs.", native.Style { color: t.ink, ..TEXT })
+    } else {
+        records(State { genre: 1 }, mut v)
+    }
 }
 
 priv fn progress_page(s: State, mut v: native.View<Msg>) {

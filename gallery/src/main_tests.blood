@@ -140,3 +140,34 @@ test "a card counts how often it was played" {
         assert t.text("stack/page/page/press/row/words/text") == text
     }
 }
+
+test "each thing is packed alone, and borrowing needs the terms" {
+    let t = opened("web://checkbox")
+    t.tap("stack/page/page/things/t2")
+    assert t.has("stack/page/page/things/t2/box/mark")
+    assert !t.has("stack/page/page/things/t1/box/mark")
+    assert t.prop("stack/page/page/terms/send", "accessibilityState").contains("\"disabled\":true")
+    t.tap("stack/page/page/terms/agree")
+    assert t.prop("stack/page/page/terms/send", "accessibilityState").contains("\"disabled\":false")
+}
+
+test "a record is removed only after the dialog says so" {
+    let t = opened("web://dialog")
+    t.tap("stack/page/page/ask")
+    t.tap("stack/sure/middle/box/buttons/cancel")
+    assert !t.app.state.removed
+    t.tap("stack/page/page/ask")
+    t.tap("stack/sure/middle/box/buttons/remove")
+    assert t.app.state.removed
+    assert !t.has("stack/sure")
+    t.tap("stack/page/page/back")
+    assert !t.app.state.removed
+}
+
+test "tabs change what is below them" {
+    let t = opened("web://tabs")
+    assert t.has("stack/page/page/songs")
+    t.tap("stack/page/page/view/1")
+    assert !t.has("stack/page/page/songs")
+    assert t.has("stack/page/page/about")
+}
