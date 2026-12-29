@@ -41,7 +41,7 @@ The site reads `gallery/src/ui/theme.blood` when it is built. Change a color the
 ## Rules
 
 - A thin neutral line separates the menu from the page. The menu shows its scrollbar only under the pointer or with keyboard focus. Each page ends with the symbol, which fills once when it comes into view. With reduced motion it does not animate.
-- A demo is always the real component in the phone, never a picture of it.
+- A demo is always the real component in the phone, never a picture of it. Only the list of components has pictures, and each one links to its demo.
 - Groups are made with space and thin lines. A box is for code, or for a note people must not miss.
 - No blood, drops, gradients or glow. The level in the mark is the only reference.
 - The Copy button never covers code.

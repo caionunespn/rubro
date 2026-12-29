@@ -71,6 +71,7 @@ ${h.table(h.platforms, ['Platform', 'Status'])}
 <li>${h.a('https://git-scm.com', 'Git')}, only for <code>rubro diff</code></li>
 </ul>
 <p class="note"><strong>Windows:</strong> the tools of Blood Native 0.2.2 do not run on Windows. Use ${h.a('https://learn.microsoft.com/windows/wsl/install', 'WSL')} until the next release, which will add support.</p>
+<p>The <code>main</code> branch of Blood Native uses Blood 0.0.25. Rubro is tested with it too.</p>
 
 <h2>New app</h2>
 <p>Check your computer and create an app with Blood Native:</p>
@@ -178,6 +179,9 @@ ${h.run('rubro diff theme', h.cli.theme, 'diff')}
 ${h.palette}
 <p>The ${h.link('components/theme/', 'Theme')} page describes each color.</p>
 
+<h2>Status colors</h2>
+<p><code>badge</code> and <code>banner</code> take the colors for success, warning and error from <code>src/ui/tone.blood</code>, which is copied with them. Edit the values there. The ${h.link('components/tone/', 'Tone')} page describes them.</p>
+
 <h2>Dark mode</h2>
 <p>The components follow the system setting and need no configuration. In your own views, pass <code>v.env.dark</code> to <code>rubro.theme</code>:</p>
 ${h.blood('let t = rubro.theme(v.env.dark)\nv.col("page", native.Style { flex: 1.0, background: t.page }) { v => .. }', undefined, ' wrap')}`,
@@ -185,8 +189,8 @@ ${h.blood('let t = rubro.theme(v.env.dark)\nv.col("page", native.Style { flex: 1
 
   components: (h) => ({
     title: 'Components',
-    description: `The ${h.count.toLowerCase()} components of Rubro and their theme, with demos, usage and API reference.`,
-    lead: `${h.count} components and the theme they share.`,
+    description: `The ${h.count.toLowerCase()} components of Rubro and their colors, with demos, usage and API reference.`,
+    lead: `${h.count} components, and the two files with their colors.`,
   }),
 
   contributing: (h) => ({
@@ -208,7 +212,7 @@ ${h.cmd('npm run new rating')}
 <ul>
 <li>It is useful in many apps.</li>
 <li>It is one file and depends only on <code>theme</code> or on components listed in <code>needs</code>.</li>
-<li>It takes its colors from <code>theme</code> and works in light and dark mode.</li>
+<li>It takes its colors from <code>theme</code> or <code>tone</code> and works in light and dark mode.</li>
 <li>Touch areas are at least 48 points, and the layout supports large system text.</li>
 <li>Screen readers read its name, role and state.</li>
 <li>Every public function has a <code>///</code> comment and tests.</li>

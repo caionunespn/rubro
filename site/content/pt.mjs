@@ -71,6 +71,7 @@ ${h.table(h.platforms, ['Plataforma', 'Situação'])}
 <li>${h.a('https://git-scm.com', 'Git')}, só para o <code>rubro diff</code></li>
 </ul>
 <p class="note"><strong>Windows:</strong> as ferramentas do Blood Native 0.2.2 não rodam no Windows. Use o ${h.a('https://learn.microsoft.com/windows/wsl/install', 'WSL')} até a próxima versão, que vai trazer o suporte.</p>
+<p>A branch <code>main</code> do Blood Native usa o Blood 0.0.25. O Rubro também é testado com ela.</p>
 
 <h2>App novo</h2>
 <p>Verifique o seu computador e crie um app com o Blood Native:</p>
@@ -178,6 +179,9 @@ ${h.run('rubro diff theme', h.cli.theme, 'diff')}
 ${h.palette}
 <p>A página do ${h.link('components/theme/', 'Theme')} descreve cada cor.</p>
 
+<h2>Cores de status</h2>
+<p><code>badge</code> e <code>banner</code> usam as cores de sucesso, alerta e erro de <code>src/ui/tone.blood</code>, copiado junto com eles. Edite os valores ali. A página do ${h.link('components/tone/', 'Tone')} descreve cada uma.</p>
+
 <h2>Modo escuro</h2>
 <p>Os componentes seguem a configuração do sistema, sem nenhum ajuste. Nas suas views, passe <code>v.env.dark</code> para <code>rubro.theme</code>:</p>
 ${h.blood('let t = rubro.theme(v.env.dark)\nv.col("page", native.Style { flex: 1.0, background: t.page }) { v => .. }', undefined, ' wrap')}`,
@@ -185,8 +189,8 @@ ${h.blood('let t = rubro.theme(v.env.dark)\nv.col("page", native.Style { flex: 1
 
   components: (h) => ({
     title: 'Componentes',
-    description: `Os ${h.count.toLowerCase()} componentes do Rubro e o tema deles, com demonstração, exemplos e referência da API.`,
-    lead: `${h.count} componentes e o tema que eles compartilham.`,
+    description: `Os ${h.count.toLowerCase()} componentes do Rubro e as cores deles, com demonstração, exemplos e referência da API.`,
+    lead: `${h.count} componentes e os dois arquivos com as cores deles.`,
   }),
 
   contributing: (h) => ({
@@ -208,7 +212,7 @@ ${h.cmd('npm run new rating')}
 <ul>
 <li>É útil em muitos apps.</li>
 <li>Ocupa um só arquivo e depende apenas do <code>theme</code> ou de componentes listados em <code>needs</code>.</li>
-<li>Usa as cores do <code>theme</code> e funciona nos modos claro e escuro.</li>
+<li>Usa as cores do <code>theme</code> ou do <code>tone</code> e funciona nos modos claro e escuro.</li>
 <li>As áreas de toque têm no mínimo 48 pontos, e o layout aceita texto grande do sistema.</li>
 <li>O leitor de tela lê o nome, a função e o estado dele.</li>
 <li>Cada função pública tem um comentário <code>///</code> e testes.</li>

@@ -20,7 +20,7 @@ const read = (path) => readFileSync(at(path), 'utf8').replaceAll('\r\n', '\n')
 const dist = at('dist')
 const { version } = JSON.parse(read('../package.json'))
 const names = Object.keys(components)
-const real = names.filter((name) => name !== 'theme')
+const real = names.filter((name) => !['theme', 'tone'].includes(name))
 const shown = (name) => name[0].toUpperCase() + name.slice(1)
 const sourceOf = (name) => read(`../gallery/src/ui/${name}.blood`)
 const warn = (text) => console.warn(`note: ${text}`)
@@ -337,7 +337,12 @@ ${rows.length ? `<table class="api" role="table" aria-labelledby="api-${name}"><
 
 const palette = (t) => `<div class="scroll" tabindex="0" role="group" aria-label="${t.palette}"><table class="palette"><thead><tr><th scope="col">${t.name}</th><th scope="col">${t.light}</th><th scope="col">${t.dark}</th></tr></thead><tbody>${Object.keys(themes.LIGHT).map((key) => `<tr><th scope="row"><code>${key}</code></th>${['LIGHT', 'DARK'].map((mode) => `<td><i style="background:${themes[mode][key]}"></i><code>${themes[mode][key]}</code></td>`).join('')}</tr>`).join('')}</tbody></table></div>`
 
-const listing = (h) => `<ul class="listing">${ready.map((name) => `<li><a href="${h.home}components/${name}/"><strong>${shown(name)}</strong><span>${translate(h.lang, components[name].about)}</span></a></li>`).join('')}</ul>`
+// The components that the last version in CHANGELOG.md names as new.
+const latest = read('../CHANGELOG.md').split(/^## /m)[1]
+const fresh = [...(/^- New components?:.*$/m.exec(latest)?.[0] ?? '').matchAll(/`(\w+)`/g)].map((match) => match[1])
+
+// Both pictures are there because the button in the menu changes the mode too. The browser loads only the one it shows.
+const listing = (h) => `<ul class="listing">${ready.map((name) => `<li><a href="${h.home}components/${name}/"><span class="shot">${['light', 'dark'].map((mode) => `<img class="${mode}" src="${h.root}shots/${name}-${mode}.png" alt="" width="810" height="540" loading="lazy">`).join('')}</span><strong>${shown(name)}</strong>${fresh.includes(name) ? ` <em>${h.t.fresh} ${latest.split(' ')[0]}</em>` : ''}<span>${translate(h.lang, components[name].about)}</span></a></li>`).join('')}</ul>`
 
 // The start of card.blood with notes in the margin, at lines found in the real file.
 function sheet(h, { notes: texts }) {
@@ -378,9 +383,9 @@ function homePage(lang, pages) {
 </div>
 ${phone(h, start, true)}
 </section>
+<section class="all"><h2>${page.list.title}</h2>${listing(h)}</section>
 <section class="file"><div class="words"><h2>${page.file.title}</h2>${whole(page.file.text)}</div>${sheet(h, page.file)}</section>
 <section class="keep"><div class="words"><h2>${page.keep.title}</h2>${whole(page.keep.text)}</div><figure>${h.run('rubro diff theme', cli.theme, 'diff')}<figcaption>${page.keep.caption}</figcaption></figure></section>
-<section class="all"><h2>${page.list.title}</h2>${listing(h)}</section>
 <section class="tried"><div class="words"><h2>${page.tried.title}</h2>${page.tried.text}</div><table><tbody>${page.tried.rows.map(([where, state]) => `<tr><th scope="row">${where}</th><td class="${state.startsWith('N') ? 'no' : 'yes'}">${state}</td></tr>`).join('')}</tbody></table></section>
 </main>`
     },
@@ -437,6 +442,7 @@ writeFileSync(join(dist, 'style.css'), css)
 cpSync(at('src/site.js'), join(dist, 'site.js'))
 cpSync(at('src/fonts'), join(dist, 'fonts'), { recursive: true })
 cpSync(at('src/public'), dist, { recursive: true })
+for (const name of ready) for (const mode of ['light', 'dark']) cpSync(at(`../.github/assets/${name}-${mode}.png`), join(dist, 'shots', `${name}-${mode}.png`))
 const paths = ['', ...order.map((path) => `${path}/`)]
 const languages = (path) => [['en', path], ['pt-BR', `pt/${path}`], ['x-default', path]].map(([lang, to]) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${site.url}${to}"/>`).join('')
 writeFileSync(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${paths.flatMap((path) => [path, `pt/${path}`].map((to) => `<url><loc>${site.url}${to}</loc>${languages(path)}</url>`)).join('\n')}\n</urlset>\n`)
