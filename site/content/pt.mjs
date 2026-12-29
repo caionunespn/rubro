@@ -41,7 +41,7 @@ ${h.cmd('npx rubro add card')}
 
 <h2>Plataformas</h2>
 ${h.table(h.platforms, ['Plataforma', 'Situação'])}
-<p>Em um emulador e em um celular Android, todos os componentes foram testados nos modos claro e escuro e com o texto do sistema em 200%. Os componentes novos da 0.1.5 só foram testados no Chrome até agora.</p>
+<p>Em um emulador e em um celular Android, todos os componentes foram testados nos modos claro e escuro e com o texto do sistema em 200%. Os componentes novos da 0.1.5 foram testados no celular, não no emulador.</p>
 
 <h2>Perguntas frequentes</h2>
 <h3>Posso usar o Rubro em um app React Native?</h3>

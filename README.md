@@ -136,7 +136,7 @@ Run `npx rubro@latest diff` to compare your files with the latest version, and c
 
 Rubro is tested with the released version of Blood Native and with its `main` branch. If a component does not compile with one of them, open an issue.
 
-The components were tested in Chrome, on an Android emulator and on an Android phone. They have not been tested on an iPhone. The components that are new in 0.1.5 have only been tested in Chrome so far.
+The components were tested in Chrome, on an Android emulator and on an Android phone. They have not been tested on an iPhone. The components that are new in 0.1.5 were tested in Chrome and on the phone, not on the emulator.
 
 ## Contributing
 

@@ -136,7 +136,7 @@ Rode `npx rubro@latest diff` para comparar os seus arquivos com a versão mais r
 
 O Rubro é testado com a versão publicada do Blood Native e com a branch `main` dele. Se um componente não compilar em uma das duas, abra uma issue.
 
-Os componentes foram testados no Chrome, em um emulador e em um celular Android. Ainda não foram testados em um iPhone. Os componentes novos da 0.1.5 só foram testados no Chrome até agora.
+Os componentes foram testados no Chrome, em um emulador e em um celular Android. Ainda não foram testados em um iPhone. Os componentes novos da 0.1.5 foram testados no Chrome e no celular, não no emulador.
 
 ## Como contribuir
 

@@ -38,3 +38,9 @@ test "the magnifier lets the finger through" {
     let t = search_app(native.Env {})
     assert t.prop("page/find/glass", "pointerEvents") == "none"
 }
+
+test "the button is beside the input, not over it" {
+    let t = search_app(native.Env {})
+    t.type_text("page/find/input", "tim")
+    assert t.prop("page/find/end", "position") != "absolute"
+}

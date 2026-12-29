@@ -41,7 +41,7 @@ ${h.cmd('npx rubro add card')}
 
 <h2>Platform support</h2>
 ${h.table(h.platforms, ['Platform', 'Status'])}
-<p>On an Android emulator and an Android phone, every component was tested in light and dark mode and with the system text size at 200%. The components that are new in 0.1.5 have only been tested in Chrome so far.</p>
+<p>On an Android emulator and an Android phone, every component was tested in light and dark mode and with the system text size at 200%. The components that are new in 0.1.5 were tested on the phone, not on the emulator.</p>
 
 <h2>FAQ</h2>
 <h3>Can I use Rubro in a React Native app?</h3>
