@@ -1,3 +1,5 @@
+[![BloodPkg](https://bloodpkg.org/badge/caionunespn/rubro.svg)](https://bloodpkg.org/pkg/caionunespn/rubro/)
+
 <h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/site/src/public/brand/wordmark-dark.svg"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/site/src/public/brand/wordmark-light.svg" alt="Rubro" width="260"></picture></h1>
 
 <p align="center">UI components for <a href="https://github.com/erkamyaman/blood-native">Blood Native</a>, copied into your app as source code you can edit.</p>
