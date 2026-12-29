@@ -1,0 +1,27 @@
+namespace app
+
+@derive(Eq, std.Json)
+pub struct State { delivery: Option<u64> = .None }
+
+@derive(Eq)
+pub enum Msg { Delivery(u64) }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    cmds.haptic(.Select)
+    match move msg { .Delivery(i) => { s.delivery = .Some(i) } }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.col("page", native.Style {
+        flex: 1.0
+        padding_x: 20.0
+        padding_top: v.env.top + 24.0
+        gap: 16.0
+        background: rubro.theme(v.env.dark).page
+    }) { v =>
+        rubro.radio(mut v, "how", "Delivery", [
+            rubro.RadioOption { title: "By post", detail: "Five days, free" }
+            rubro.RadioOption { title: "I pick it up" }
+        ], s.delivery, { i => .Delivery(i) })
+    }
+}

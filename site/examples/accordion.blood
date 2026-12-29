@@ -1,0 +1,26 @@
+namespace app
+
+@derive(Eq, std.Json)
+pub struct State { open: bool = false }
+
+@derive(Eq)
+pub enum Msg { Toggle }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    cmds.haptic(.Select)
+    match move msg { .Toggle => { s.open = !s.open } }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.col("page", native.Style {
+        flex: 1.0
+        padding_x: 20.0
+        padding_top: v.env.top + 24.0
+        gap: 16.0
+        background: rubro.theme(v.env.dark).page
+    }) { v =>
+        rubro.accordion(mut v, "clean", "How do I clean a record?", s.open, .Toggle) { v =>
+            v.text("answer", "With a soft brush, from the center to the edge.", native.Style {})
+        }
+    }
+}

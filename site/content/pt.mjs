@@ -41,7 +41,7 @@ ${h.cmd('npx rubro add card')}
 
 <h2>Plataformas</h2>
 ${h.table(h.platforms, ['Plataforma', 'Situação'])}
-<p>Em um emulador e em um celular Android, todos os componentes foram testados nos modos claro e escuro e com o texto do sistema em 200%.</p>
+<p>Em um emulador e em um celular Android, todos os componentes foram testados nos modos claro e escuro e com o texto do sistema em 200%. Os componentes novos da 0.1.5 só foram testados no Chrome até agora.</p>
 
 <h2>Perguntas frequentes</h2>
 <h3>Posso usar o Rubro em um app React Native?</h3>
@@ -102,13 +102,14 @@ ${h.run('rubro add card --force', h.cli.force)}
 <h2>Atualização</h2>
 <p>Compare os seus arquivos com a versão mais recente do Rubro:</p>
 ${h.cmd('npx rubro@latest diff')}
-<p>As linhas com <code>-</code> estão no seu arquivo. As linhas com <code>+</code> estão no Rubro. Copie manualmente as mudanças que quiser. Para substituir um componente que você não editou, rode <code>npx rubro@latest add card --force</code>.</p>
+<p>As linhas com <code>-</code> estão no seu arquivo. As linhas com <code>+</code> estão no Rubro. Copie manualmente as mudanças que quiser.</p>
+<p><code>npx rubro@latest add card</code> atualiza um componente que você não editou. Ele reconhece os arquivos de todas as versões anteriores do Rubro, por isso as suas mudanças nunca são substituídas sem <code>--force</code>.</p>
 <p>Sem nomes, <code>rubro diff</code> compara todos os componentes do seu app:</p>
 ${h.run('rubro diff', h.cli.diff, 'diff')}
 
 <h2>Comandos</h2>
 ${h.table([
-    ['<code>rubro add &lt;nome...&gt;</code>', 'Copia componentes e os arquivos de que eles precisam. Não substitui arquivos que você editou.'],
+    ['<code>rubro add &lt;nome...&gt;</code>', 'Copia componentes e os arquivos de que eles precisam e atualiza os que você não editou.'],
     ['<code>rubro add &lt;nome...&gt; --force</code>', 'Substitui também os componentes indicados que você editou.'],
     ['<code>rubro diff [nome...]</code>', 'Mostra as diferenças entre os seus arquivos e esta versão do Rubro.'],
     ['<code>rubro list</code>', 'Lista todos os componentes.'],
@@ -200,8 +201,8 @@ ${h.cmd(`git clone ${h.repoUrl}\ncd rubro\nnpm ci --prefix gallery\nnpm --prefix
 <p class="note"><strong>Windows:</strong> use o WSL ou siga os passos para Windows do <code>CONTRIBUTING.md</code>.</p>
 
 <h2>Criar um componente</h2>
-${h.cmd('npm run new badge')}
-<p>O comando cria <code>gallery/src/ui/badge.blood</code> e o teste dele, e adiciona uma linha ao <code>registry.json</code>. Escreva o componente e inclua-o em <code>gallery/src/main.blood</code>.</p>
+${h.cmd('npm run new rating')}
+<p>O comando cria <code>gallery/src/ui/rating.blood</code> e o teste dele, e adiciona uma linha ao <code>registry.json</code>. Escreva o componente e inclua-o em <code>gallery/src/main.blood</code>.</p>
 
 <h2>Requisitos para componentes</h2>
 <ul>

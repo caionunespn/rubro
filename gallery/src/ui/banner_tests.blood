@@ -1,0 +1,39 @@
+namespace app.rubro
+
+@derive(Eq)
+priv enum BannerSent { Retry }
+
+priv fn draw_banner(s: u64, mut v: native.View<BannerSent>) {
+    let _ = s
+    v.col("page", native.Style {}) { v =>
+        banner(mut v, "offline", .Warning, "You are offline", "Songs on this phone still play.") { v => button(mut v, "retry", "Try again", .Outline, .Retry) }
+        banner(mut v, "saved", .Success, "Saved", "") { _ => }
+    }
+}
+
+priv fn on_banner(mut s: u64, move msg: BannerSent, mut cmds: native.Cmds<BannerSent>) {
+    let _ = cmds
+    match move msg { .Retry => { s += 1 } }
+}
+
+priv fn banner_app(env: native.Env) -> native.Test<u64, BannerSent> {
+    native.Test.open_in<u64, BannerSent>(0, env, draw_banner, on_banner)
+}
+
+test "a banner shows its texts, and a button that works" {
+    let t = banner_app(native.Env {})
+    assert t.text("page/offline/words/texts/title") == "You are offline"
+    assert t.text("page/offline/words/texts/text") == "Songs on this phone still play."
+    t.tap("page/offline/words/retry")
+    assert t.app.state == 1
+}
+
+test "a banner without a text leaves no empty line" {
+    let t = banner_app(native.Env {})
+    assert !t.has("page/saved/words/texts/text")
+}
+
+test "the icon of a banner says the status without the color" {
+    let t = banner_app(native.Env {})
+    assert t.prop("page/offline/icon/lines", "d") != t.prop("page/saved/icon/lines", "d")
+}

@@ -1,6 +1,6 @@
 {
   "name": "rubro",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "UI components for Blood Native that you copy into your app and own",
   "license": "MIT AND MIT-0",
   "author": "Caio Nunes",
@@ -9,14 +9,15 @@
   "bugs": "https://github.com/caionunespn/rubro/issues",
   "type": "module",
   "bin": { "rubro": "bin/rubro.mjs" },
-  "files": ["bin", "lib", "registry.json", "gallery/src/ui/*.blood", "!gallery/src/ui/*_tests.blood", "gallery/src/ui/LICENSE"],
+  "files": ["bin", "lib", "registry.json", "released.json", "gallery/src/ui/*.blood", "!gallery/src/ui/*_tests.blood", "gallery/src/ui/LICENSE"],
   "engines": { "node": ">=22.13" },
   "scripts": {
     "test": "node --test \"test/*.test.mjs\"",
     "test:components": "npm --prefix gallery test",
     "test:compiles": "node --test --test-concurrency=2 test/compiles.mjs",
     "web": "npm --prefix gallery run web",
-    "new": "node scripts/new.mjs"
+    "new": "node scripts/new.mjs",
+    "released": "node scripts/released.mjs"
   },
   "keywords": ["blood", "blood-lang", "blood-native", "components", "ui", "expo"]
 }

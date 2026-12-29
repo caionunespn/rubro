@@ -1,0 +1,13 @@
+namespace app.rubro
+
+const TONES: [Tone; 4] = [.Neutral, .Success, .Warning, .Danger]
+
+test "the text of every tone can be read, in both modes" {
+    for dark in [false, true] {
+        for kind in TONES {
+            let c = tone(kind, dark)
+            assert contrast(c.ink, c.back) >= 4.5
+            assert contrast(theme(dark).ink, c.back) >= 4.5
+        }
+    }
+}

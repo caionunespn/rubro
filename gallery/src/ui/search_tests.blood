@@ -1,0 +1,40 @@
+namespace app.rubro
+
+@derive(Eq)
+priv enum SearchSent { Typed(str) }
+
+priv fn draw_search(s: str, mut v: native.View<SearchSent>) {
+    v.col("page", native.Style {}) { v => search(mut v, "find", "Search records", s, { move text => .Typed(move text) }) }
+}
+
+priv fn on_search(mut s: str, move msg: SearchSent, mut cmds: native.Cmds<SearchSent>) {
+    let _ = cmds
+    match move msg { .Typed(text) => { s = move text } }
+}
+
+priv fn search_app(env: native.Env) -> native.Test<str, SearchSent> {
+    native.Test.open_in<str, SearchSent>("", env, draw_search, on_search)
+}
+
+test "typing searches, and the button clears it" {
+    let t = search_app(native.Env {})
+    assert !t.has("page/find/end")
+    t.type_text("page/find/input", "tim")
+    assert t.app.state == "tim"
+    t.tap("page/find/end/clear")
+    assert t.app.state == ""
+    assert !t.has("page/find/end")
+}
+
+test "a screen reader hears the name of the search, also with a text in it" {
+    let t = search_app(native.Env { platform: .Android })
+    assert t.prop("page/find/input", "accessibilityLabel") == "Search records"
+    t.type_text("page/find/input", "tim")
+    assert t.prop("page/find/input", "accessibilityHint") == "Search records"
+    assert t.prop("page/find/end/clear", "accessibilityLabel") == "Clear"
+}
+
+test "the magnifier lets the finger through" {
+    let t = search_app(native.Env {})
+    assert t.prop("page/find/glass", "pointerEvents") == "none"
+}

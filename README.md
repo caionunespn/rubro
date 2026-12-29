@@ -61,27 +61,47 @@ pub fn draw(s: State, mut v: native.View<Msg>) {
 
 <table>
 <tr>
+<td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/components/accordion/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/accordion-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/accordion-light.png" alt="The accordion component" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/components/accordion/"><b>accordion</b></a><br>A title that shows or hides what is below it</td>
 <td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/components/avatar/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/avatar-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/avatar-light.png" alt="The avatar component" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/components/avatar/"><b>avatar</b></a><br>A person's picture, with their initials as a fallback</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/components/badge/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/badge-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/badge-light.png" alt="The badge component" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/components/badge/"><b>badge</b></a><br>A small label for a status or a count</td>
+<td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/components/banner/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/banner-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/banner-light.png" alt="The banner component" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/components/banner/"><b>banner</b></a><br>A message that stays on the page</td>
+</tr>
+<tr>
 <td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/components/button/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/button-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/button-light.png" alt="The button component" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/components/button/"><b>button</b></a><br>A button for primary, secondary and destructive actions</td>
-</tr>
-<tr>
 <td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/components/card/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/card-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/card-light.png" alt="The card component" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/components/card/"><b>card</b></a><br>A box that groups related content and can be pressed</td>
-<td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/components/checkbox/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/checkbox-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/checkbox-light.png" alt="The checkbox component" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/components/checkbox/"><b>checkbox</b></a><br>A box to check with a text next to it</td>
 </tr>
 <tr>
+<td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/components/checkbox/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/checkbox-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/checkbox-light.png" alt="The checkbox component" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/components/checkbox/"><b>checkbox</b></a><br>A box to check with a text next to it</td>
 <td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/components/chip/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/chip-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/chip-light.png" alt="The chip component" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/components/chip/"><b>chip</b></a><br>A compact button for selecting an option, such as a filter</td>
+</tr>
+<tr>
 <td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/components/dialog/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/dialog-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/dialog-light.png" alt="The dialog component" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/components/dialog/"><b>dialog</b></a><br>A question in the middle of the screen, such as before deleting</td>
+<td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/components/empty/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/empty-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/empty-light.png" alt="The empty component" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/components/empty/"><b>empty</b></a><br>What a page shows when it has no content</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/components/field/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/field-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/field-light.png" alt="The field component" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/components/field/"><b>field</b></a><br>A text input with a label and a hint or error message</td>
-<td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/components/item/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/item-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/item-light.png" alt="The item component" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/components/item/"><b>item</b></a><br>A list row that opens a page or turns a setting on or off</td>
+<td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/components/group/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/group-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/group-light.png" alt="The group component" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/components/group/"><b>group</b></a><br>A box for the lines of a list, with a title</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/components/icon/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/icon-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/icon-light.png" alt="The icon component" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/components/icon/"><b>icon</b></a><br>28 icons, and a button with only an icon</td>
+<td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/components/item/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/item-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/item-light.png" alt="The item component" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/components/item/"><b>item</b></a><br>A list row that opens a page, shows a value or turns a setting on or off</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/components/progress/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/progress-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/progress-light.png" alt="The progress component" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/components/progress/"><b>progress</b></a><br>A bar that shows how much of a task is complete</td>
-<td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/components/sheet/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/sheet-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/sheet-light.png" alt="The sheet component" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/components/sheet/"><b>sheet</b></a><br>A panel that opens from the bottom of the screen</td>
+<td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/components/radio/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/radio-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/radio-light.png" alt="The radio component" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/components/radio/"><b>radio</b></a><br>A list to choose exactly one option</td>
 </tr>
 <tr>
+<td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/components/search/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/search-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/search-light.png" alt="The search component" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/components/search/"><b>search</b></a><br>A text input to search or filter a list</td>
+<td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/components/select/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/select-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/select-light.png" alt="The select component" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/components/select/"><b>select</b></a><br>A field that opens a list of options</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/components/sheet/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/sheet-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/sheet-light.png" alt="The sheet component" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/components/sheet/"><b>sheet</b></a><br>A panel that opens from the bottom of the screen</td>
 <td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/components/skeleton/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/skeleton-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/skeleton-light.png" alt="The skeleton component" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/components/skeleton/"><b>skeleton</b></a><br>A placeholder for content that is loading</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/components/stepper/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/stepper-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/stepper-light.png" alt="The stepper component" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/components/stepper/"><b>stepper</b></a><br>A small number to change one by one</td>
 <td width="50%" valign="top"><a href="https://rubro-ui.pages.dev/components/tabs/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/tabs-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/tabs-light.png" alt="The tabs component" width="100%"></picture></a><br><a href="https://rubro-ui.pages.dev/components/tabs/"><b>tabs</b></a><br>Tabs to change between views of the same content</td>
 </tr>
 <tr>
@@ -89,7 +109,7 @@ pub fn draw(s: State, mut v: native.View<Msg>) {
 </tr>
 </table>
 
-All components share the colors in `theme`, in light and dark mode.
+All components share the colors in `theme`, in light and dark mode. `badge` and `banner` take the colors of a status from `tone`.
 
 ## Theming
 
@@ -99,7 +119,7 @@ Every component uses the colors in `src/ui/theme.blood`, which is copied with th
 
 | Command | Description |
 | --- | --- |
-| `rubro add <name...>` | Copies components and the files they need. Does not replace files you edited |
+| `rubro add <name...>` | Copies components and the files they need, and updates the ones you have not edited |
 | `rubro add <name...> --force` | Also replaces the components you name if you edited them |
 | `rubro diff [name...]` | Shows the differences between your files and this version of Rubro |
 | `rubro list` | Lists all components |
@@ -110,17 +130,17 @@ Pass `--project <folder>` to use an app in another folder.
 
 Updating Rubro does not change the files in your app. A new version of Blood or Blood Native can stop a component you copied from compiling.
 
-Run `npx rubro@latest diff` to compare your files with the latest version, and copy the changes you want.
+Run `npx rubro@latest diff` to compare your files with the latest version, and copy the changes you want. `npx rubro@latest add <name>` updates a component you have not edited, and stops if you did.
 
 ## Platform support
 
 Rubro is tested with the released version of Blood Native and with its `main` branch. If a component does not compile with one of them, open an issue.
 
-The components were tested in Chrome, on an Android emulator and on an Android phone. They have not been tested on an iPhone.
+The components were tested in Chrome, on an Android emulator and on an Android phone. They have not been tested on an iPhone. The components that are new in 0.1.5 have only been tested in Chrome so far.
 
 ## Contributing
 
-`npm run new badge` creates a component and its test. See [CONTRIBUTING.md](CONTRIBUTING.md).
+`npm run new rating` creates a component and its test. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

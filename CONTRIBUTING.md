@@ -36,10 +36,10 @@ That build writes 0.0.25 into `gallery/workspace.blood`. Leave that change out o
 ## A new component
 
 ```sh
-npm run new badge
+npm run new rating
 ```
 
-This makes `badge.blood`, its test and its line in `registry.json`. Write it, show it in the gallery, and it is ready when:
+This makes `rating.blood`, its test and its line in `registry.json`. Write it, show it in the gallery, and it is ready when:
 
 - people would otherwise write it again in each app
 - it works with the released Blood Native, so it uses nothing that only `main` has
@@ -63,3 +63,5 @@ Say on which platforms you looked at it, and add a picture if the look changed.
 ## Releases
 
 Every change people will notice gets a line in `CHANGELOG.md`. A changed signature is a breaking change, even though nobody's copy breaks: it raises the minor version until 1.0. The version is in `package.json` and `gallery/src/package.blood`, and `npm test` compares the two.
+
+Run `npm run released` last, when the components are final. It adds them to `released.json`, which tells `rubro add` whether a file in an app is an old version or was edited.

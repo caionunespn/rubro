@@ -1,0 +1,57 @@
+namespace app.rubro
+
+const CITIES: [str; 3] = ["Fortaleza", "Recife", "Salvador"]
+
+@derive(Eq, std.Json)
+priv struct SelectState { city: Option<u64> = .None, open: bool = false }
+
+@derive(Eq)
+priv enum SelectSent { Open(bool), Pick(u64) }
+
+priv fn draw_select(s: SelectState, mut v: native.View<SelectSent>) {
+    v.stack("stack") { v =>
+        v.screen("home", native.Screen {}) { v =>
+            select(mut v, "city", "City", match s.city { .Some(i) => CITIES[i].clone(), .None => "" }, "Choose a city", .Open(true))
+        }
+        if s.open { select_sheet(mut v, "cities", "City", ["Fortaleza", "Recife", "Salvador"], s.city, .Open(false), { i => .Pick(i) }) }
+    }
+}
+
+priv fn on_select(mut s: SelectState, move msg: SelectSent, mut cmds: native.Cmds<SelectSent>) {
+    let _ = cmds
+    match move msg {
+        .Open(open) => { s.open = open }
+        .Pick(i) => { s = SelectState { city: .Some(i) } }
+    }
+}
+
+test "a select opens the list, and shows what was chosen" {
+    let t = native.Test.open<SelectState, SelectSent>(SelectState {}, draw_select, on_select)
+    assert t.text("stack/home/city/box/value") == "Choose a city"
+    t.tap("stack/home/city")
+    assert !t.has("stack/cities/page/options/1/check")
+    t.tap("stack/cities/page/options/1")
+    assert !t.has("stack/cities")
+    assert t.text("stack/home/city/box/value") == "Recife"
+    t.tap("stack/home/city")
+    assert t.has("stack/cities/page/options/1/check")
+    assert !t.has("stack/cities/page/options/0/check")
+}
+
+test "a screen reader hears the name, the choice and the state of each option" {
+    let t = native.Test.open<SelectState, SelectSent>(SelectState { city: .Some(0) }, draw_select, on_select)
+    assert t.prop("stack/home/city", "accessibilityLabel") == "City, Fortaleza"
+    assert t.prop("stack/home/city", "accessibilityRole") == "button"
+    t.tap("stack/home/city")
+    assert t.prop("stack/cities/page/options/0", "accessibilityRole") == "radio"
+    assert t.prop("stack/cities/page/options/0", "accessibilityState").contains("true")
+    assert t.prop("stack/cities/page/options/2", "accessibilityState").contains("false")
+}
+
+test "closing the list keeps the choice" {
+    let t = native.Test.open<SelectState, SelectSent>(SelectState { city: .Some(2) }, draw_select, on_select)
+    t.tap("stack/home/city")
+    t.tap("stack/cities/header/close")
+    assert !t.has("stack/cities")
+    assert t.app.state.city == .Some(2)
+}

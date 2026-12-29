@@ -5,7 +5,7 @@ const at = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url))
 const name = process.argv[2] ?? ''
 const file = at(`gallery/src/ui/${name}.blood`)
 if (!/^[a-z][a-z0-9_]*$/.test(name)) {
-  console.error('Give the component a name in lower case, such as `npm run new badge`.')
+  console.error('Give the component a name in lower case, such as `npm run new rating`.')
   process.exit(1)
 }
 if (existsSync(file)) {

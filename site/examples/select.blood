@@ -1,0 +1,40 @@
+namespace app
+
+const CITIES: [str; 3] = ["Fortaleza", "Recife", "Salvador"]
+
+@derive(Eq, std.Json)
+pub struct State {
+    city: Option<u64> = .None
+    open: bool = false
+}
+
+@derive(Eq)
+pub enum Msg {
+    Open(bool)
+    Pick(u64)
+}
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    cmds.haptic(.Select)
+    match move msg {
+        .Open(open) => { s.open = open }
+        .Pick(i) => {
+            s.city = .Some(i)
+            s.open = false
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.stack("stack") { v =>
+        v.screen("home", native.Screen { title: "Delivery", background: rubro.theme(v.env.dark).page }) { v =>
+            v.col("page", native.Style { padding: 20.0 }) { v =>
+                let city = match s.city { .Some(i) => CITIES[i].clone(), .None => "" }
+                rubro.select(mut v, "city", "City", city, "Choose a city", .Open(true))
+            }
+        }
+        if s.open {
+            rubro.select_sheet(mut v, "cities", "City", ["Fortaleza", "Recife", "Salvador"], s.city, .Open(false), { i => .Pick(i) })
+        }
+    }
+}

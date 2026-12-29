@@ -7,21 +7,32 @@ pub struct Page {
     pub about: str
 }
 
-pub const PAGES: [Page; 14] = [
+pub const PAGES: [Page; 25] = [
+    Page { name: "accordion", about: "Answers that open under their questions" }
     Page { name: "avatar", about: "A picture with initials as a fallback" }
+    Page { name: "badge", about: "A label for a status or a count" }
+    Page { name: "banner", about: "A message that stays on the page" }
     Page { name: "button", about: "Primary, secondary and destructive actions" }
     Page { name: "card", about: "A box for related content" }
-    Page { name: "chip", about: "A compact button for an option" }
     Page { name: "checkbox", about: "A box to check with a text" }
+    Page { name: "chip", about: "A compact button for an option" }
     Page { name: "dialog", about: "A question to answer before going on" }
+    Page { name: "empty", about: "A page without content" }
     Page { name: "field", about: "A text input with a hint or error" }
-    Page { name: "item", about: "A list row with an arrow or a switch" }
+    Page { name: "group", about: "Lines in a box with a title" }
+    Page { name: "icon", about: "Icons, and buttons with only an icon" }
+    Page { name: "item", about: "A list row with an arrow, a value or a switch" }
     Page { name: "progress", about: "How much of a task is complete" }
+    Page { name: "radio", about: "One choice from a few options" }
+    Page { name: "search", about: "Filter a list while you type" }
+    Page { name: "select", about: "One choice from a longer list" }
     Page { name: "sheet", about: "A panel from the bottom of the screen" }
     Page { name: "skeleton", about: "A placeholder for loading content" }
+    Page { name: "stepper", about: "A small number, one by one" }
     Page { name: "tabs", about: "Views of the same content" }
     Page { name: "theme", about: "Colors in light and dark mode" }
     Page { name: "toast", about: "A message that closes by itself" }
+    Page { name: "tone", about: "The colors of a status" }
 ]
 
 pub struct Record {
@@ -67,6 +78,14 @@ pub struct State {
     asking: bool = false
     removed: bool = false
     view: u64 = 0
+    faq: Vec<bool> = [true, false, false]
+    failed: bool = true
+    delivery: Option<u64> = .None
+    find: str = ""
+    picking: bool = false
+    tickets: i64 = 2
+    playing: bool = false
+    liked: bool = false
 }
 
 @derive(Eq)
@@ -97,6 +116,15 @@ pub enum Msg {
     Ask(bool)
     RemoveRecord
     View(u64)
+    Faq(u64)
+    Retry
+    Delivery(u64)
+    Find(str)
+    Picking(bool)
+    PickGenre(u64)
+    Tickets(i64)
+    PlayPause
+    Like
 }
 
 const TITLE: native.Style = native.Style { font_size: 32.0, line_height: 38.0, weight: .Bold, letter_spacing: -0.6 }
@@ -197,6 +225,31 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
             cmds.haptic(.Select)
             s.view = i
         }
+        .Faq(i) => { s.faq[i] = !s.faq[i] }
+        .Retry => { s.failed = !s.failed }
+        .Delivery(i) => {
+            cmds.haptic(.Select)
+            s.delivery = .Some(i)
+        }
+        .Find(text) => { s.find = move text }
+        .Picking(open) => { s.picking = open }
+        .PickGenre(i) => {
+            cmds.haptic(.Select)
+            s.genre = i
+            s.picking = false
+        }
+        .Tickets(n) => {
+            cmds.haptic(.Select)
+            s.tickets = n
+        }
+        .PlayPause => {
+            cmds.haptic(.Light)
+            s.playing = !s.playing
+        }
+        .Like => {
+            cmds.haptic(.Light)
+            s.liked = !s.liked
+        }
     }
 }
 
@@ -229,6 +282,9 @@ pub fn draw(s: State, mut v: native.View<Msg>) {
                 rubro.button(mut v, "show", "Show records", .Primary, .Choose(false))
             }
         }
+        if s.page == "select" && s.picking {
+            rubro.select_sheet(mut v, "options", "Genre", ["All", "Samba", "Soul", "Bossa nova", "Rock"], .Some(s.genre), .Picking(false), { i => .PickGenre(i) })
+        }
         if s.page == "dialog" && s.asking {
             rubro.dialog(mut v, "sure", "Remove Racional?", "It leaves your collection on all your devices. You can add it again later.", .Ask(false)) { v =>
                 rubro.button(mut v, "remove", "Remove", .Danger, .RemoveRecord)
@@ -249,39 +305,40 @@ priv fn home(mut v: native.View<Msg>) {
         v.text("title", "Rubro", native.Style { color: t.ink, ..TITLE })
         v.text("text", "UI components for Blood Native", native.Style { color: t.soft, ..TEXT })
     }
-    lines(mut v, "list") { v =>
+    rubro.group(mut v, "list", "") { v =>
         for i in 0..PAGES.len() {
-            if i > 0 { line(mut v, "line$i") }
+            if i > 0 { rubro.divider(mut v, "line$i") }
             rubro.item(mut v, PAGES[i].name, PAGES[i].name, PAGES[i].about, .Show(i))
         }
     }
 }
 
-// Items in a box, as on a settings page.
-priv fn lines(mut v: native.View<Msg>, key: str, body: |mut native.View<Msg>| -> ()) {
-    let t = rubro.theme(v.env.dark)
-    v.col(key, native.Style { background: t.card, border_width: 1.0, border_color: t.line, radius: 16.0, padding_x: 16.0 }, body)
-}
-
-priv fn line(mut v: native.View<Msg>, key: str) {
-    v.space(key, native.Style { height: 1.0, background: rubro.theme(v.env.dark).line })
-}
-
 priv fn page(s: State, mut v: native.View<Msg>) {
-    if s.page == "avatar" { avatar_page(s, mut v) }
+    if s.page == "accordion" { accordion_page(s, mut v) }
+    else if s.page == "avatar" { avatar_page(s, mut v) }
+    else if s.page == "badge" { badge_page(s, mut v) }
+    else if s.page == "banner" { banner_page(mut v) }
     else if s.page == "button" { button_page(s, mut v) }
     else if s.page == "card" { card_page(s, mut v) }
-    else if s.page == "chip" { chip_page(s, mut v) }
     else if s.page == "checkbox" { checkbox_page(s, mut v) }
+    else if s.page == "chip" { chip_page(s, mut v) }
     else if s.page == "dialog" { dialog_page(s, mut v) }
+    else if s.page == "empty" { empty_page(s, mut v) }
     else if s.page == "field" { field_page(s, mut v) }
+    else if s.page == "group" { group_page(s, mut v) }
+    else if s.page == "icon" { icon_page(s, mut v) }
     else if s.page == "item" { item_page(s, mut v) }
     else if s.page == "progress" { progress_page(s, mut v) }
+    else if s.page == "radio" { radio_page(s, mut v) }
+    else if s.page == "search" { search_page(s, mut v) }
+    else if s.page == "select" { select_page(s, mut v) }
     else if s.page == "sheet" { sheet_page(s, mut v) }
     else if s.page == "skeleton" { skeleton_page(s, mut v) }
+    else if s.page == "stepper" { stepper_page(s, mut v) }
     else if s.page == "tabs" { tabs_page(s, mut v) }
-    else if s.page == "toast" { toast_page(mut v) }
     else if s.page == "theme" { theme_page(mut v) }
+    else if s.page == "toast" { toast_page(mut v) }
+    else if s.page == "tone" { tone_page(mut v) }
 }
 
 priv fn head(mut v: native.View<Msg>, title: str, text: str) {
@@ -341,13 +398,17 @@ priv fn avatar_page(s: State, mut v: native.View<Msg>) {
 
 priv fn item_page(s: State, mut v: native.View<Msg>) {
     head(mut v, "Settings", "")
-    lines(mut v, "sound") { v =>
+    rubro.group(mut v, "sound", "") { v =>
         rubro.item(mut v, "quality", "Sound quality", if s.high { "High" } else { "Normal" }, .Quality)
-        line(mut v, "line")
+        rubro.divider(mut v, "line")
         rubro.item_switch(mut v, "wifi", "Download on Wi-Fi only", "", s.wifi, { on => .Wifi(on) })
     }
-    lines(mut v, "news") { v =>
+    rubro.group(mut v, "news", "") { v =>
         rubro.item_switch(mut v, "news", "New records", "One email a month", s.news, { on => .News(on) })
+        rubro.divider(mut v, "line")
+        rubro.item_value(mut v, "alarm", "Sound of the email", "Vinyl", .Keep)
+        rubro.divider(mut v, "line2")
+        rubro.item_text(mut v, "version", "Version", "0.1.5")
     }
 }
 
@@ -429,9 +490,9 @@ const THINGS: [str; 3] = ["Record player", "Speakers and their cables", "The box
 
 priv fn checkbox_page(s: State, mut v: native.View<Msg>) {
     head(mut v, "Party on Saturday", "What to take")
-    lines(mut v, "things") { v =>
+    rubro.group(mut v, "things", "") { v =>
         for i in 0..THINGS.len() {
-            if i > 0 { line(mut v, "line$i") }
+            if i > 0 { rubro.divider(mut v, "line$i") }
             rubro.checkbox(mut v, "t$i", THINGS[i], s.packed[i], { _ => .Pack(i) })
         }
     }
@@ -551,5 +612,168 @@ priv fn theme_page(mut v: native.View<Msg>) {
         swatch(mut v, "ink", "Main text", t.ink)
         swatch(mut v, "soft", "Secondary text", t.soft)
         swatch(mut v, "danger", "Errors and destructive actions", t.danger)
+    }
+}
+
+const QUESTIONS: [str; 3] = ["How do I clean a record?", "Which way do I store them?", "What is a B side?"]
+const ANSWERS: [str; 3] = [
+    "With a soft brush, from the center to the edge, before each time you play it."
+    "Standing, like books. A pile bends the ones below."
+    "The other side of a single. It was for the song that nobody expected to be a hit."
+]
+
+priv fn accordion_page(s: State, mut v: native.View<Msg>) {
+    let t = rubro.theme(v.env.dark)
+    head(mut v, "Questions", "")
+    rubro.group(mut v, "list", "") { v =>
+        for i in 0..QUESTIONS.len() {
+            if i > 0 { rubro.divider(mut v, "line$i") }
+            rubro.accordion(mut v, "q$i", QUESTIONS[i], s.faq[i], .Faq(i)) { v => v.text("answer", ANSWERS[i], native.Style { color: t.soft, ..TEXT }) }
+        }
+    }
+}
+
+const ORDERS: [str; 4] = ["Delivered", "On its way", "Waiting for payment", "Canceled"]
+const ORDER_TONES: [rubro.Tone; 4] = [.Success, .Neutral, .Warning, .Danger]
+
+priv fn badge_page(s: State, mut v: native.View<Msg>) {
+    let t = rubro.theme(v.env.dark)
+    v.row("top", native.Style { gap: 10.0, align: .Center }) { v =>
+        v.text("title", "Orders", native.Style { color: t.ink, ..TITLE })
+        rubro.badge_count(mut v, "count", 4 + s.plays, "${4 + s.plays} orders")
+    }
+    v.col("list", native.Style { gap: 12.0 }) { v =>
+        for i in 0..ORDERS.len() {
+            rubro.card(mut v, "o$i") { v =>
+                v.row("row", native.Style { gap: 14.0, align: .Center }) { v =>
+                    sleeve(mut v, 56.0, i)
+                    v.col("words", native.Style { flex: 1.0, gap: 6.0 }) { v =>
+                        rubro.card_title(mut v, "title", RECORDS[i].title)
+                        rubro.badge(mut v, "state", ORDERS[i], ORDER_TONES[i])
+                    }
+                }
+            }
+        }
+    }
+    rubro.button(mut v, "more", "Order another one", .Soft, .Play)
+}
+
+priv fn banner_page(mut v: native.View<Msg>) {
+    head(mut v, "Your orders", "")
+    rubro.banner(mut v, "pay", .Warning, "Wave is waiting for payment", "We keep it for you until Friday.") { v =>
+        rubro.button(mut v, "pay", "Pay now", .Outline, .Keep)
+    }
+    rubro.banner(mut v, "failed", .Danger, "The card was refused", "Try another card, or ask your bank.") { _ => }
+    rubro.banner(mut v, "done", .Success, "Cartola was delivered", "") { _ => }
+    rubro.banner(mut v, "closed", .Neutral, "The shop is closed today", "Orders leave on Monday.") { _ => }
+}
+
+priv fn empty_page(s: State, mut v: native.View<Msg>) {
+    head(mut v, "Collection", "")
+    if s.failed {
+        rubro.empty(mut v, "failed", .Error, "The records did not load", "Check your connection and try again.") { v =>
+            rubro.button(mut v, "retry", "Try again", .Soft, .Retry)
+        }
+    } else {
+        rubro.empty(mut v, "none", .Heart, "No records yet", "The ones you like are kept here.") { v =>
+            rubro.button(mut v, "find", "Find a record", .Primary, .Retry)
+        }
+    }
+}
+
+priv fn group_page(s: State, mut v: native.View<Msg>) {
+    head(mut v, "Settings", "")
+    rubro.group(mut v, "sound", "Sound") { v =>
+        rubro.item_value(mut v, "quality", "Quality", if s.high { "High" } else { "Normal" }, .Quality)
+        rubro.divider(mut v, "line")
+        rubro.item_switch(mut v, "wifi", "Download on Wi-Fi only", "", s.wifi, { on => .Wifi(on) })
+    }
+    rubro.group(mut v, "about", "About") { v =>
+        rubro.item_text(mut v, "version", "Version", "0.1.5")
+        rubro.divider(mut v, "line")
+        rubro.item(mut v, "license", "License", "", .Keep)
+    }
+}
+
+const ICONS: [rubro.Icon; 28] = [
+    .Bell, .Calendar, .Check, .Close, .Down, .Edit, .Error, .Eye, .EyeOff, .Heart, .Home, .Info, .Lock, .Menu
+    .Minus, .More, .Pause, .Play, .Plus, .Search, .Settings, .Share, .Star, .Success, .Trash, .Up, .User, .Warning
+]
+
+priv fn icon_page(s: State, mut v: native.View<Msg>) {
+    let t = rubro.theme(v.env.dark)
+    rubro.card(mut v, "player") { v =>
+        v.row("row", native.Style { gap: 14.0, align: .Center }) { v =>
+            sleeve(mut v, 56.0, 0)
+            v.col("words", native.Style { flex: 1.0 }) { v =>
+                rubro.card_title(mut v, "title", "Cartola")
+                rubro.card_text(mut v, "text", if s.playing { "Playing" } else if s.liked { "You like it" } else { "Paused" })
+            }
+            rubro.icon_button(mut v, "like", if s.liked { .Check } else { .Heart }, if s.liked { "Stop liking Cartola" } else { "Like Cartola" }, .Like)
+            rubro.icon_button(mut v, "play", if s.playing { .Pause } else { .Play }, if s.playing { "Pause" } else { "Play Cartola" }, .PlayPause)
+        }
+    }
+    part(mut v, "all", "All icons") { v =>
+        v.row("grid", native.Style { wrap: true, gap: 8.0 }) { v =>
+            for i in 0..ICONS.len() {
+                v.col("i$i", native.Style { width: 56.0, height: 56.0, radius: 14.0, align: .Center, justify: .Center, background: t.card }) { v => rubro.icon(mut v, "icon", ICONS[i], 24.0, t.ink) }
+            }
+        }
+    }
+}
+
+priv fn radio_page(s: State, mut v: native.View<Msg>) {
+    head(mut v, "Cartola", "How do you want to get it?")
+    rubro.radio(mut v, "how", "Delivery", [
+        rubro.RadioOption { title: "By post", detail: "Five days, free" }
+        rubro.RadioOption { title: "By motorcycle", detail: "Today, only in Fortaleza" }
+        rubro.RadioOption { title: "I pick it up" }
+    ], s.delivery, { i => .Delivery(i) })
+    rubro.button_with(mut v, "send", "Continue", .Primary, if s.delivery is .None { .Disabled } else { .Ready }, .Keep)
+}
+
+priv fn search_page(s: State, mut v: native.View<Msg>) {
+    head(mut v, "Records", "")
+    rubro.search(mut v, "find", "Title or artist", s.find, { move text => .Find(move text) })
+    let find = std.text.lower(s.find)
+    let none = true
+    v.col("list", native.Style { gap: 12.0 }) { v =>
+        for i in 0..RECORDS.len() {
+            if !std.text.lower("${RECORDS[i].title} ${RECORDS[i].artist}").contains(find) { continue }
+            none = false
+            rubro.card(mut v, "r$i") { v =>
+                rubro.card_title(mut v, "title", RECORDS[i].title)
+                rubro.card_text(mut v, "text", "${RECORDS[i].artist}, ${RECORDS[i].year}")
+            }
+        }
+    }
+    if none { rubro.empty(mut v, "none", .Search, "No record found", "Try only a part of the name.") { _ => } }
+}
+
+priv fn select_page(s: State, mut v: native.View<Msg>) {
+    head(mut v, "Records", "")
+    rubro.select(mut v, "genre", "Genre", GENRES[s.genre], "Choose a genre", .Picking(true))
+    records(s, mut v)
+}
+
+priv fn stepper_page(s: State, mut v: native.View<Msg>) {
+    let t = rubro.theme(v.env.dark)
+    head(mut v, "Samba on Saturday", "R$$ 40 each, up to six for each person")
+    rubro.group(mut v, "buy", "") { v =>
+        rubro.stepper(mut v, "tickets", "Tickets", s.tickets, 1, 6, { n => .Tickets(n) })
+    }
+    v.text("total", "Total: R$$ ${s.tickets * 40}", native.Style { color: t.ink, tabular: true, ..HEAD })
+    rubro.button(mut v, "pay", "Buy", .Primary, .Keep)
+}
+
+priv fn tone_page(mut v: native.View<Msg>) {
+    head(mut v, "Tones", "The text of each one can be read on its background")
+    let names = ["Neutral", "Success", "Warning", "Danger"]
+    let tones: [rubro.Tone; 4] = [.Neutral, .Success, .Warning, .Danger]
+    for i in 0..names.len() {
+        let c = rubro.tone(tones[i], v.env.dark)
+        v.col("t$i", native.Style { background: c.back, radius: 16.0, padding: 20.0 }) { v =>
+            v.text("name", names[i], native.Style { color: c.ink, ..HEAD })
+        }
     }
 }

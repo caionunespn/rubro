@@ -52,6 +52,24 @@ test('add again changes nothing, also with Windows line ends', (t) => {
   assert.doesNotMatch(out, /added|replaced/)
 })
 
+test('add updates a file from an older version, and still stops at one you changed', (t) => {
+  const older = readFileSync(new URL('item-0.1.4.blood', import.meta.url), 'utf8').replaceAll('\r\n', '\n')
+  const app = newApp(t, { name: 'shop' })
+  const mine = older.replace('namespace app.rubro', 'namespace shop.rubro').replaceAll('\n', '\r\n')
+  app.write('src/ui/item.blood', mine)
+  assert.match(rubro('diff', 'item', '--project', app.root).out, /item: from an older version.*`rubro add item` updates it/)
+  const { code, out } = rubro('add', 'item', '--project', app.root)
+  assert.equal(code, 0)
+  assert.match(out, /updated +src\/ui\/item\.blood/)
+  assert.match(read(app, 'src/ui/item.blood'), /pub fn item_value</)
+
+  app.write('src/ui/item.blood', mine.replace('48.0', '56.0'))
+  const again = rubro('add', 'item', '--project', app.root)
+  assert.equal(again.code, 1)
+  assert.match(again.err, /Nothing was copied.*item/)
+  assert.doesNotMatch(rubro('diff', 'item', '--project', app.root).out, /older version/)
+})
+
 test('diff shows your line and the line of Rubro', (t) => {
   const app = newApp(t)
   rubro('add', 'card', '--project', app.root)

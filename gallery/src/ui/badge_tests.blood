@@ -1,0 +1,42 @@
+namespace app.rubro
+
+@derive(Eq)
+priv enum BadgeSent { Nothing }
+
+priv fn draw_badge(s: u64, mut v: native.View<BadgeSent>) {
+    v.col("page", native.Style {}) { v =>
+        badge(mut v, "paid", "Paid", .Success)
+        badge(mut v, "late", "Late", .Danger)
+        badge_count(mut v, "many", s, "$s new messages")
+        badge_count(mut v, "few", 3, "3 new messages")
+        badge_count(mut v, "none", 0, "No new messages")
+    }
+}
+
+priv fn on_badge(mut s: u64, move msg: BadgeSent, mut cmds: native.Cmds<BadgeSent>) {
+    let _ = cmds
+    match move msg { .Nothing => { s = 0 } }
+}
+
+priv fn badge_app(env: native.Env) -> native.Test<u64, BadgeSent> {
+    native.Test.open_in<u64, BadgeSent>(120, env, draw_badge, on_badge)
+}
+
+test "a badge shows its text in the color of its tone" {
+    let t = badge_app(native.Env {})
+    assert t.text("page/paid/text") == "Paid"
+    assert t.prop("page/paid", "backgroundColor") != t.prop("page/late", "backgroundColor")
+    assert t.prop("page/paid", "alignSelf") == "flex-start"
+}
+
+test "a count stops at 99 and hides at 0" {
+    let t = badge_app(native.Env {})
+    assert t.text("page/many/text") == "99+"
+    assert t.text("page/few/text") == "3"
+    assert !t.has("page/none")
+}
+
+test "a screen reader hears what is counted" {
+    let t = badge_app(native.Env {})
+    assert t.prop("page/many", "accessibilityLabel") == "120 new messages"
+}

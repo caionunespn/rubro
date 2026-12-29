@@ -1,0 +1,37 @@
+namespace app.rubro
+
+@derive(Eq)
+priv enum EmptySent { Retry }
+
+priv fn draw_empty(s: u64, mut v: native.View<EmptySent>) {
+    let _ = s
+    v.col("page", native.Style {}) { v =>
+        empty(mut v, "failed", .Error, "Could not load", "Check your connection.") { v => button(mut v, "retry", "Try again", .Soft, .Retry) }
+        empty(mut v, "none", .Search, "No records", "") { _ => }
+    }
+}
+
+priv fn on_empty(mut s: u64, move msg: EmptySent, mut cmds: native.Cmds<EmptySent>) {
+    let _ = cmds
+    match move msg { .Retry => { s += 1 } }
+}
+
+priv fn empty_app(env: native.Env) -> native.Test<u64, EmptySent> {
+    native.Test.open_in<u64, EmptySent>(0, env, draw_empty, on_empty)
+}
+
+test "an empty page says why, and what to do" {
+    let t = empty_app(native.Env {})
+    assert t.text("page/failed/words/title") == "Could not load"
+    assert t.text("page/failed/words/text") == "Check your connection."
+    t.tap("page/failed/retry")
+    assert t.app.state == 1
+    assert !t.has("page/none/words/text")
+}
+
+test "the title of an empty page is a heading" {
+    for platform in [native.Platform.Ios, native.Platform.Android] {
+        let t = empty_app(native.Env { platform })
+        assert t.prop("page/none/words/title", "accessibilityRole") == "header"
+    }
+}

@@ -1,0 +1,47 @@
+namespace app.rubro
+
+@derive(Eq)
+priv enum RadioSent { Pick(u64) }
+
+priv fn draw_radio(s: Option<u64>, mut v: native.View<RadioSent>) {
+    v.col("page", native.Style {}) { v =>
+        radio(mut v, "how", "Delivery", [RadioOption { title: "Post", detail: "Five days" }, RadioOption { title: "Pick up" }], s, { i => .Pick(i) })
+    }
+}
+
+priv fn on_radio(mut s: Option<u64>, move msg: RadioSent, mut cmds: native.Cmds<RadioSent>) {
+    let _ = cmds
+    match move msg { .Pick(i) => { s = .Some(i) } }
+}
+
+priv fn radio_app(env: native.Env) -> native.Test<Option<u64>, RadioSent> {
+    native.Test.open_in<Option<u64>, RadioSent>(.None, env, draw_radio, on_radio)
+}
+
+test "only the pressed option is chosen" {
+    let t = radio_app(native.Env {})
+    assert !t.has("page/how/0/ring/dot")
+    t.tap("page/how/0")
+    assert t.has("page/how/0/ring/dot")
+    t.tap("page/how/1")
+    assert !t.has("page/how/0/ring/dot")
+    assert t.has("page/how/1/ring/dot")
+}
+
+test "a screen reader hears a group of options and their states" {
+    let t = radio_app(native.Env {})
+    assert t.prop("page/how", "accessibilityRole") == "radiogroup"
+    assert t.prop("page/how/0", "accessibilityRole") == "radio"
+    assert t.prop("page/how/0", "accessibilityLabel") == "Post, Five days"
+    assert t.prop("page/how/1", "accessibilityLabel") == "Pick up"
+    t.tap("page/how/1")
+    assert t.prop("page/how/1", "accessibilityState").contains("true")
+    assert t.prop("page/how/0", "accessibilityState").contains("false")
+}
+
+test "an option without a detail leaves no empty text" {
+    let t = radio_app(native.Env {})
+    assert t.has("page/how/0/texts/detail")
+    assert !t.has("page/how/1/texts/detail")
+    assert t.prop("page/how/1", "minHeight") == "48.0"
+}

@@ -1,0 +1,36 @@
+namespace app.rubro
+
+@derive(Eq)
+priv enum AccordionSent { Toggle }
+
+priv fn draw_accordion(s: bool, mut v: native.View<AccordionSent>) {
+    v.col("page", native.Style {}) { v =>
+        accordion(mut v, "how", "How does it work?", s, .Toggle) { v => card_text(mut v, "text", "Like this.") }
+    }
+}
+
+priv fn on_accordion(mut s: bool, move msg: AccordionSent, mut cmds: native.Cmds<AccordionSent>) {
+    let _ = cmds
+    match move msg { .Toggle => { s = !s } }
+}
+
+priv fn accordion_app(env: native.Env) -> native.Test<bool, AccordionSent> {
+    native.Test.open_in<bool, AccordionSent>(false, env, draw_accordion, on_accordion)
+}
+
+test "a press shows the body and another one hides it" {
+    let t = accordion_app(native.Env {})
+    assert !t.has("page/how/body")
+    t.tap("page/how/head")
+    assert t.text("page/how/body/text") == "Like this."
+    t.tap("page/how/head")
+    assert !t.has("page/how/body")
+}
+
+test "a screen reader hears a button and if it is open" {
+    let t = accordion_app(native.Env {})
+    assert t.prop("page/how/head", "accessibilityRole") == "button"
+    assert t.prop("page/how/head", "accessibilityState").contains("\"expanded\":false")
+    t.tap("page/how/head")
+    assert t.prop("page/how/head", "accessibilityState").contains("\"expanded\":true")
+}

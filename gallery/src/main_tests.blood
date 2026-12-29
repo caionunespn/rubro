@@ -9,7 +9,7 @@ priv fn opened(url: str) -> native.Test<State, Msg> {
 test "every page opens from the list and goes back to it" {
     let t = native.Test.open<State, Msg>(State {}, draw, on)
     for page in PAGES {
-        t.tap("stack/home/page/list/${page.name}")
+        t.tap("stack/home/page/list/box/${page.name}")
         assert t.has("stack/page/page")
         assert t.app.state.page == page.name
         t.swipe_back("stack/page")
@@ -110,12 +110,12 @@ test "a browser shows nothing until it knows the page" {
 
 test "settings turn and change" {
     let t = opened("web://item")
-    t.tap("stack/page/page/sound/wifi")
+    t.tap("stack/page/page/sound/box/wifi")
     assert !t.app.state.wifi
-    t.tap("stack/page/page/news/news")
+    t.tap("stack/page/page/news/box/news")
     assert t.app.state.news
-    t.tap("stack/page/page/sound/quality")
-    assert t.text("stack/page/page/sound/quality/texts/detail") == "Normal"
+    t.tap("stack/page/page/sound/box/quality")
+    assert t.text("stack/page/page/sound/box/quality/texts/detail") == "Normal"
 }
 
 test "a friend without a picture has initials" {
@@ -143,9 +143,9 @@ test "a card counts how often it was played" {
 
 test "each thing is packed alone, and borrowing needs the terms" {
     let t = opened("web://checkbox")
-    t.tap("stack/page/page/things/t2")
-    assert t.has("stack/page/page/things/t2/box/mark")
-    assert !t.has("stack/page/page/things/t1/box/mark")
+    t.tap("stack/page/page/things/box/t2")
+    assert t.has("stack/page/page/things/box/t2/box/mark")
+    assert !t.has("stack/page/page/things/box/t1/box/mark")
     assert t.prop("stack/page/page/terms/send", "accessibilityState").contains("\"disabled\":true")
     t.tap("stack/page/page/terms/agree")
     assert t.prop("stack/page/page/terms/send", "accessibilityState").contains("\"disabled\":false")
@@ -170,4 +170,45 @@ test "tabs change what is below them" {
     t.tap("stack/page/page/view/1")
     assert !t.has("stack/page/page/songs")
     assert t.has("stack/page/page/about")
+}
+
+test "one question opens without closing another" {
+    let t = opened("web://accordion")
+    t.tap("stack/page/page/list/box/q1/head")
+    assert t.has("stack/page/page/list/box/q0/body")
+    assert t.has("stack/page/page/list/box/q1/body")
+}
+
+test "searching filters the records, and says when there is none" {
+    let t = opened("web://search")
+    t.type_text("stack/page/page/find/input", "TIM")
+    assert t.has("stack/page/page/list/r1")
+    assert !t.has("stack/page/page/list/r0")
+    assert !t.has("stack/page/page/none")
+    t.type_text("stack/page/page/find/input", "xyz")
+    assert t.has("stack/page/page/none")
+    t.tap("stack/page/page/find/end/clear")
+    assert t.has("stack/page/page/list/r0")
+}
+
+test "a genre chosen in the list filters the records and closes it" {
+    let t = opened("web://select")
+    t.tap("stack/page/page/genre")
+    t.tap("stack/options/page/options/2")
+    assert !t.has("stack/options")
+    assert t.text("stack/page/page/genre/box/value") == "Soul"
+    assert !t.has("stack/page/page/list/r0")
+}
+
+test "the total follows the tickets" {
+    let t = opened("web://stepper")
+    t.tap("stack/page/page/buy/box/tickets/control/more")
+    assert t.text("stack/page/page/total") == "Total: R$$ 120"
+}
+
+test "going on needs a delivery" {
+    let t = opened("web://radio")
+    assert t.prop("stack/page/page/send", "accessibilityState").contains("\"disabled\":true")
+    t.tap("stack/page/page/how/1")
+    assert t.prop("stack/page/page/send", "accessibilityState").contains("\"disabled\":false")
 }

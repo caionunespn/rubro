@@ -13,6 +13,8 @@ priv fn draw_item(s: ItemState, mut v: native.View<ItemMsg>) {
         item(mut v, "plain", "About", "", .Open)
         item(mut v, "open", "Language", "Opened ${s.opened} times", .Open)
         item_switch(mut v, "wifi", "Wi-Fi", "Only at home", s.wifi, { on => .Wifi(on) })
+        item_value(mut v, "value", "Theme", "Dark", .Open)
+        item_text(mut v, "version", "Version", "1.4")
         item_switch(mut v, "long", LONG, "", s.wifi, { on => .Wifi(on) })
     }
 }
@@ -105,4 +107,21 @@ test "an item follows dark mode" {
     for name in ["title", "detail"] {
         assert light.prop("page/open/texts/$name", "color") != dark.prop("page/open/texts/$name", "color")
     }
+}
+
+test "a value is at the end of its line, which opens" {
+    let t = item_app(native.Env {})
+    assert t.text("page/value/end/value") == "Dark"
+    assert t.has("page/value/chevron")
+    assert t.prop("page/value", "accessibilityLabel") == "Theme, Dark"
+    t.tap("page/value")
+    assert t.app.state.opened == 1
+}
+
+test "a line that only says something is not a button" {
+    let t = item_app(native.Env {})
+    assert t.text("page/version/end/value") == "1.4"
+    assert t.prop("page/version", "accessibilityLabel") == "Version, 1.4"
+    assert t.prop("page/version", "accessibilityRole") == ""
+    assert !t.has("page/version/chevron")
 }

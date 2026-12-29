@@ -1,0 +1,40 @@
+namespace app.rubro
+
+@derive(Eq)
+priv enum GroupSent { Open }
+
+priv fn draw_group(s: u64, mut v: native.View<GroupSent>) {
+    let _ = s
+    v.col("page", native.Style {}) { v =>
+        group(mut v, "sound", "Sound") { v =>
+            item(mut v, "a", "Quality", "", .Open)
+            divider(mut v, "line")
+            item(mut v, "b", "Volume", "", .Open)
+        }
+        group(mut v, "plain", "") { v => item(mut v, "a", "About", "", .Open) }
+    }
+}
+
+priv fn on_group(mut s: u64, move msg: GroupSent, mut cmds: native.Cmds<GroupSent>) {
+    let _ = cmds
+    match move msg { .Open => { s += 1 } }
+}
+
+priv fn group_app(env: native.Env) -> native.Test<u64, GroupSent> {
+    native.Test.open_in<u64, GroupSent>(0, env, draw_group, on_group)
+}
+
+test "a group has a heading and its lines" {
+    let t = group_app(native.Env {})
+    assert t.text("page/sound/title") == "Sound"
+    assert t.prop("page/sound/title", "accessibilityRole") == "header"
+    assert t.prop("page/sound/box/line", "height") == "1.0"
+    t.tap("page/sound/box/b")
+    assert t.app.state == 1
+}
+
+test "a group without a title is only the box" {
+    let t = group_app(native.Env {})
+    assert !t.has("page/plain/title")
+    assert t.has("page/plain/box/a")
+}

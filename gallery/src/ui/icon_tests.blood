@@ -1,0 +1,48 @@
+namespace app.rubro
+
+@derive(Eq)
+priv enum IconSent { Removed }
+
+priv fn draw_icon(s: u64, mut v: native.View<IconSent>) {
+    v.col("page", native.Style {}) { v =>
+        icon(mut v, "plain", .Heart, 32.0, theme(v.env.dark).accent)
+        icon_button(mut v, "remove", .Trash, "Remove $s", .Removed)
+    }
+}
+
+priv fn on_icon(mut s: u64, move msg: IconSent, mut cmds: native.Cmds<IconSent>) {
+    let _ = cmds
+    match move msg { .Removed => { s += 1 } }
+}
+
+priv fn icon_app(env: native.Env) -> native.Test<u64, IconSent> {
+    native.Test.open_in<u64, IconSent>(0, env, draw_icon, on_icon)
+}
+
+const ICONS: [Icon; 28] = [
+    .Bell, .Calendar, .Check, .Close, .Down, .Edit, .Error, .Eye, .EyeOff, .Heart, .Home, .Info, .Lock, .Menu
+    .Minus, .More, .Pause, .Play, .Plus, .Search, .Settings, .Share, .Star, .Success, .Trash, .Up, .User, .Warning
+]
+
+test "an icon has the size it was asked for" {
+    let t = icon_app(native.Env {})
+    assert t.prop("page/plain", "width") == "32.0"
+    assert t.prop("page/plain", "accessibilityLabel") == ""
+}
+
+test "every icon has a drawing of its own" {
+    for i in 0..ICONS.len() {
+        assert icon_lines(ICONS[i]).starts_with("M")
+        for k in 0..i { assert icon_lines(ICONS[i]) != icon_lines(ICONS[k]) }
+    }
+}
+
+test "an icon button has a name, 48 points and sends its message" {
+    let t = icon_app(native.Env {})
+    assert t.prop("page/remove", "accessibilityLabel") == "Remove 0"
+    assert t.prop("page/remove", "accessibilityRole") == "button"
+    assert t.prop("page/remove", "width") == "48.0"
+    assert t.prop("page/remove", "height") == "48.0"
+    t.tap("page/remove")
+    assert t.app.state == 1
+}

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.5 (29 December 2026)
+
+- New components: `accordion`, `badge`, `banner`, `empty`, `group`, `icon`, `radio`, `search`, `select` and `stepper`, and `tone`, the colors of a status
+- `icon` has 28 icons, drawn in the file, and `icon_button`
+- New rows in `item`: `item_value`, with a value at its end, and `item_text`, which only shows something
+- `rubro add` updates files that you never changed, without `--force`. It still stops at a file you changed.
+- `rubro diff` says when a file is only from an older version
+
 ## 0.1.4 (28 December 2026)
 
 - New components: `checkbox`, `dialog` and `tabs`

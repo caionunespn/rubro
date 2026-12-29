@@ -1,0 +1,25 @@
+namespace app
+
+@derive(Eq, std.Json)
+pub struct State { playing: bool = false }
+
+@derive(Eq)
+pub enum Msg { Play }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    cmds.haptic(.Select)
+    match move msg { .Play => { s.playing = !s.playing } }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.col("page", native.Style {
+        flex: 1.0
+        padding_x: 20.0
+        padding_top: v.env.top + 24.0
+        gap: 16.0
+        background: rubro.theme(v.env.dark).page
+    }) { v =>
+        rubro.icon(mut v, "heart", .Heart, 32.0, rubro.theme(v.env.dark).accent)
+        rubro.icon_button(mut v, "play", if s.playing { .Pause } else { .Play }, if s.playing { "Pause" } else { "Play" }, .Play)
+    }
+}

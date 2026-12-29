@@ -41,7 +41,7 @@ ${h.cmd('npx rubro add card')}
 
 <h2>Platform support</h2>
 ${h.table(h.platforms, ['Platform', 'Status'])}
-<p>On an Android emulator and an Android phone, every component was tested in light and dark mode and with the system text size at 200%.</p>
+<p>On an Android emulator and an Android phone, every component was tested in light and dark mode and with the system text size at 200%. The components that are new in 0.1.5 have only been tested in Chrome so far.</p>
 
 <h2>FAQ</h2>
 <h3>Can I use Rubro in a React Native app?</h3>
@@ -102,13 +102,14 @@ ${h.run('rubro add card --force', h.cli.force)}
 <h2>Updating</h2>
 <p>Compare your files with the latest version of Rubro:</p>
 ${h.cmd('npx rubro@latest diff')}
-<p>Lines with <code>-</code> are in your file. Lines with <code>+</code> are in Rubro. Copy the changes you want by hand. To replace a component you have not edited, run <code>npx rubro@latest add card --force</code>.</p>
+<p>Lines with <code>-</code> are in your file. Lines with <code>+</code> are in Rubro. Copy the changes you want by hand.</p>
+<p><code>npx rubro@latest add card</code> updates a component you have not edited. It recognizes the files of every earlier version of Rubro, so your changes are never replaced without <code>--force</code>.</p>
 <p>Without names, <code>rubro diff</code> compares every component in your app:</p>
 ${h.run('rubro diff', h.cli.diff, 'diff')}
 
 <h2>Commands</h2>
 ${h.table([
-    ['<code>rubro add &lt;name...&gt;</code>', 'Copies components and the files they need. Does not replace files you edited.'],
+    ['<code>rubro add &lt;name...&gt;</code>', 'Copies components and the files they need, and updates the ones you have not edited.'],
     ['<code>rubro add &lt;name...&gt; --force</code>', 'Also replaces the components you name if you edited them.'],
     ['<code>rubro diff [name...]</code>', 'Shows the differences between your files and this version of Rubro.'],
     ['<code>rubro list</code>', 'Lists all components.'],
@@ -200,8 +201,8 @@ ${h.cmd(`git clone ${h.repoUrl}\ncd rubro\nnpm ci --prefix gallery\nnpm --prefix
 <p class="note"><strong>Windows:</strong> use WSL, or follow the Windows steps in <code>CONTRIBUTING.md</code>.</p>
 
 <h2>Creating a component</h2>
-${h.cmd('npm run new badge')}
-<p>This creates <code>gallery/src/ui/badge.blood</code> and its test, and adds a line to <code>registry.json</code>. Write the component, then add it to <code>gallery/src/main.blood</code>.</p>
+${h.cmd('npm run new rating')}
+<p>This creates <code>gallery/src/ui/rating.blood</code> and its test, and adds a line to <code>registry.json</code>. Write the component, then add it to <code>gallery/src/main.blood</code>.</p>
 
 <h2>Requirements for components</h2>
 <ul>
