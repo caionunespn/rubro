@@ -35,5 +35,5 @@ test "a banner without a text leaves no empty line" {
 
 test "the icon of a banner says the status without the color" {
     let t = banner_app(native.Env {})
-    assert t.prop("page/offline/icon/lines", "d") != t.prop("page/saved/icon/lines", "d")
+    assert t.prop("page/offline/sign/icon/lines", "d") != t.prop("page/saved/sign/icon/lines", "d")
 }

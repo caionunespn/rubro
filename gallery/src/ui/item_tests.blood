@@ -93,7 +93,7 @@ test "an item is 48 points tall or more, and only its texts give way" {
     for path in ["page/plain", "page/long"] {
         assert t.prop(path, "minHeight") == "48.0"
         assert t.prop(path, "height") == ""
-        assert t.prop("$path/texts", "flex") == "1.0"
+        assert t.prop("$path/texts", "flex") == "3.0"
     }
     assert t.text("page/long/texts/title") == LONG
     assert t.prop("page/long/texts/title", "numberOfLines") == ""

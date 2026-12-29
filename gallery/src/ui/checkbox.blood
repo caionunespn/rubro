@@ -4,7 +4,7 @@ namespace app.rubro
 /// reader meets it as one checkbox: `rubro.checkbox(mut v, "terms", "I accept the terms", s.terms, { on => .Terms(on) })`.
 pub fn checkbox<Msg>(mut v: native.View<Msg>, key: str, label: str, on: bool, send: |bool| -> Msg) {
     let t = theme(v.env.dark)
-    // The box stays at the first line of a long text.
+    // The box stays in the middle of the first line, at any size of letters.
     let _ = v.begin(key, native.V_VIEW, native.Style { dir: .Row, align: .Start, gap: 12.0, min_height: 48.0, padding_y: 12.0, press_opacity: 0.6 })
     defer v.close()
     v.on_press(send(!on))
@@ -13,6 +13,7 @@ pub fn checkbox<Msg>(mut v: native.View<Msg>, key: str, label: str, on: bool, se
     v.set_json(v.parent(), native.K_ACCESSIBILITY_STATE, "{\"checked\":$on}")
     if v.skips() { return }
     let _ = v.begin("box", native.V_VIEW, native.Style {
+        margin_top: 12.0 * (v.env.font_scale - 1.0)
         width: 24.0
         height: 24.0
         shrink: 0.0

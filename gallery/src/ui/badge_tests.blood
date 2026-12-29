@@ -24,19 +24,19 @@ priv fn badge_app(env: native.Env) -> native.Test<u64, BadgeSent> {
 
 test "a badge shows its text in the color of its tone" {
     let t = badge_app(native.Env {})
-    assert t.text("page/paid/text") == "Paid"
-    assert t.prop("page/paid", "backgroundColor") != t.prop("page/late", "backgroundColor")
-    assert t.prop("page/paid", "alignSelf") == "flex-start"
+    assert t.text("page/paid/pill/text") == "Paid"
+    assert t.prop("page/paid/pill", "backgroundColor") != t.prop("page/late/pill", "backgroundColor")
+    assert t.prop("page/paid", "alignItems") == "flex-start"
 }
 
 test "a count stops at 99 and hides at 0" {
     let t = badge_app(native.Env {})
-    assert t.text("page/many/text") == "99+"
-    assert t.text("page/few/text") == "3"
+    assert t.text("page/many/pill/text") == "99+"
+    assert t.text("page/few/pill/text") == "3"
     assert !t.has("page/none")
 }
 
 test "a screen reader hears what is counted" {
     let t = badge_app(native.Env {})
-    assert t.prop("page/many", "accessibilityLabel") == "120 new messages"
+    assert t.prop("page/many/pill", "accessibilityLabel") == "120 new messages"
 }

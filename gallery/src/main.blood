@@ -106,6 +106,7 @@ pub enum Msg {
     Choose(bool)
     Loaded(bool)
     Keep
+    Say(str)
     ToastGone
     Wifi(bool)
     News(bool)
@@ -195,6 +196,10 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
         .Keep => {
             cmds.haptic(.Success)
             s.toast = "Saved for later"
+        }
+        .Say(text) => {
+            cmds.haptic(.Success)
+            s.toast = move text
         }
         .ToastGone => { s.toast = "" }
         .Wifi(on) => { s.wifi = on }
@@ -406,7 +411,7 @@ priv fn item_page(s: State, mut v: native.View<Msg>) {
     rubro.group(mut v, "news", "") { v =>
         rubro.item_switch(mut v, "news", "New records", "One email a month", s.news, { on => .News(on) })
         rubro.divider(mut v, "line")
-        rubro.item_value(mut v, "alarm", "Sound of the email", "Vinyl", .Keep)
+        rubro.item_value(mut v, "alarm", "Sound of the email", "Vinyl", .Say("Vinyl is the only sound"))
         rubro.divider(mut v, "line2")
         rubro.item_text(mut v, "version", "Version", "0.1.5")
     }
@@ -498,7 +503,7 @@ priv fn checkbox_page(s: State, mut v: native.View<Msg>) {
     }
     v.col("terms", native.Style { gap: 12.0 }) { v =>
         rubro.checkbox(mut v, "agree", "I bring back what I borrow, in the sleeve it came in", s.terms, { on => .Terms(on) })
-        rubro.button_with(mut v, "send", "Borrow", .Primary, if s.terms { .Ready } else { .Disabled }, .Keep)
+        rubro.button_with(mut v, "send", "Borrow", .Primary, if s.terms { .Ready } else { .Disabled }, .Say("Bring it back in a week"))
     }
 }
 
@@ -661,7 +666,7 @@ priv fn badge_page(s: State, mut v: native.View<Msg>) {
 priv fn banner_page(mut v: native.View<Msg>) {
     head(mut v, "Your orders", "")
     rubro.banner(mut v, "pay", .Warning, "Wave is waiting for payment", "We keep it for you until Friday.") { v =>
-        rubro.button(mut v, "pay", "Pay now", .Outline, .Keep)
+        rubro.button(mut v, "pay", "Pay now", .Outline, .Say("Wave is paid"))
     }
     rubro.banner(mut v, "failed", .Danger, "The card was refused", "Try another card, or ask your bank.") { _ => }
     rubro.banner(mut v, "done", .Success, "Cartola was delivered", "") { _ => }
@@ -691,7 +696,7 @@ priv fn group_page(s: State, mut v: native.View<Msg>) {
     rubro.group(mut v, "about", "About") { v =>
         rubro.item_text(mut v, "version", "Version", "0.1.5")
         rubro.divider(mut v, "line")
-        rubro.item(mut v, "license", "License", "", .Keep)
+        rubro.item(mut v, "license", "License", "", .Say("MIT-0"))
     }
 }
 
@@ -729,7 +734,7 @@ priv fn radio_page(s: State, mut v: native.View<Msg>) {
         rubro.RadioOption { title: "By motorcycle", detail: "Today, only in Fortaleza" }
         rubro.RadioOption { title: "I pick it up" }
     ], s.delivery, { i => .Delivery(i) })
-    rubro.button_with(mut v, "send", "Continue", .Primary, if s.delivery is .None { .Disabled } else { .Ready }, .Keep)
+    rubro.button_with(mut v, "send", "Continue", .Primary, if s.delivery is .None { .Disabled } else { .Ready }, .Say("Delivery chosen"))
 }
 
 priv fn search_page(s: State, mut v: native.View<Msg>) {
@@ -763,7 +768,7 @@ priv fn stepper_page(s: State, mut v: native.View<Msg>) {
         rubro.stepper(mut v, "tickets", "Tickets", s.tickets, 1, 6, { n => .Tickets(n) })
     }
     v.text("total", "Total: R$$ ${s.tickets * 40}", native.Style { color: t.ink, tabular: true, ..HEAD })
-    rubro.button(mut v, "pay", "Buy", .Primary, .Keep)
+    rubro.button(mut v, "pay", "Buy", .Primary, .Say("See you on Saturday"))
 }
 
 priv fn tone_page(mut v: native.View<Msg>) {

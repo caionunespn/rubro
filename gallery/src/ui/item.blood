@@ -64,7 +64,7 @@ pub fn item_switch<Msg>(mut v: native.View<Msg>, key: str, title: str, detail: s
 
 priv fn item_texts<Msg>(mut v: native.View<Msg>, title: str, detail: str) {
     let t = theme(v.env.dark)
-    let _ = v.begin("texts", native.V_VIEW, native.Style { flex: 1.0, gap: 2.0 })
+    let _ = v.begin("texts", native.V_VIEW, native.Style { flex: 3.0, gap: 2.0 })
     defer v.close()
     v.text("title", title, native.Style { font_size: 17.0, line_height: 23.0, color: t.ink })
     if !detail.is_empty() {
@@ -73,7 +73,8 @@ priv fn item_texts<Msg>(mut v: native.View<Msg>, title: str, detail: str) {
 }
 
 priv fn item_end<Msg>(mut v: native.View<Msg>, value: str) {
-    v.col("end", native.Style { flex: 1.0, align: .End }) { v =>
+    // Three parts for the title and two for the value, so neither can push the other out.
+    v.col("end", native.Style { flex: 2.0, align: .End }) { v =>
         v.text("value", value, native.Style { font_size: 17.0, line_height: 23.0, color: theme(v.env.dark).soft })
     }
 }

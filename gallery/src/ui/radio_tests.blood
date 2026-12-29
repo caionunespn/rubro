@@ -45,3 +45,7 @@ test "an option without a detail leaves no empty text" {
     assert !t.has("page/how/1/texts/detail")
     assert t.prop("page/how/1", "minHeight") == "48.0"
 }
+
+test "the ring stays in the middle of a line with large letters" {
+    assert radio_app(native.Env { font_scale: 2.0 }).prop("page/how/0/ring", "marginTop") == "12.0"
+}

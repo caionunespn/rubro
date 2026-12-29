@@ -24,7 +24,8 @@ pub fn radio<Msg>(mut v: native.View<Msg>, key: str, label: str, options: Vec<Ra
         v.set_str(one, native.K_ACCESSIBILITY_ROLE, "radio")
         v.label(if options[i].detail.is_empty() { options[i].title.clone() } else { "${options[i].title}, ${options[i].detail}" })
         v.set_json(one, native.K_ACCESSIBILITY_STATE, "{\"checked\":$on}")
-        let _ = v.begin("ring", native.V_VIEW, native.Style { width: 24.0, height: 24.0, shrink: 0.0, align: .Center, justify: .Center, radius: 12.0, border_width: 2.0, border_color: if on { t.accent } else { t.soft } })
+        // Large system letters make the first line taller, and the ring stays in its middle.
+        let _ = v.begin("ring", native.V_VIEW, native.Style { margin_top: 12.0 * (v.env.font_scale - 1.0), width: 24.0, height: 24.0, shrink: 0.0, align: .Center, justify: .Center, radius: 12.0, border_width: 2.0, border_color: if on { t.accent } else { t.soft } })
         if on { v.space("dot", native.Style { width: 12.0, height: 12.0, radius: 6.0, background: t.accent }) }
         v.close()
         let _ = v.begin("texts", native.V_VIEW, native.Style { flex: 1.0, gap: 2.0 })
