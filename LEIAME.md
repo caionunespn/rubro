@@ -34,6 +34,30 @@ Essas duas linhas são iguais nos dois kits. Em um app blood-web, a sua página 
 > [!WARNING]
 > O Rubro está em alpha inicial, assim como a base dele: o blood-web é um experimento, e os próprios autores avisam para não depender dele. Até o Rubro 1.0, nomes e parâmetros podem mudar entre versões menores. O [histórico](CHANGELOG.md) lista cada mudança.
 
+## Formas de instalar
+
+| | Blood Native | blood-web |
+| --- | --- | --- |
+| **`rubro`**, a melhor | `npx rubro add calendar` | `npx rubro add calendar` |
+| **shadcn**, pelo GitHub | `npx shadcn@latest add caionunespn/rubro/calendar` | `npx shadcn@latest add caionunespn/rubro/calendar-web` |
+| **shadcn**, como `@rubro` | `npx shadcn@latest add @rubro/calendar` | `npx shadcn@latest add @rubro/calendar-web` |
+| **À mão** | Copie de [`gallery/src/ui`](gallery/src/ui) | Copie de [`web/ui`](web/ui) |
+
+Todas entregam os mesmos arquivos. Só o `rubro` descobre qual kit o seu app usa, atualiza os arquivos que você não editou e mostra as novidades com `rubro diff`.
+
+Para usar `@rubro`, diga ao shadcn uma vez onde ele está. Isto adiciona uma linha ao seu `package.json`:
+
+```sh
+npx shadcn@latest registry add "@rubro=https://rubro-ui.pages.dev/r/{name}.json"
+```
+
+Sem um `package.json`, use o endereço completo: `npx shadcn@latest add https://rubro-ui.pages.dev/r/calendar-web.json`.
+
+Duas coisas a saber se você não usar o `rubro`:
+
+- Os arquivos começam com `namespace app.rubro`. Se o nome no seu `package.blood` não for `app`, troque essa linha em cada arquivo `.blood`, por exemplo para `namespace shop.rubro`.
+- O shadcn grava em `src/ui/` no Blood Native e em `ui/` no blood-web. Se o seu código fica em outra pasta, mova os arquivos. Se copiar à mão, copie também os arquivos de que o componente precisa, listados na página dele na [documentação](https://rubro-ui.pages.dev/pt/components/).
+
 ## Por que o Rubro
 
 - **O código é seu.** Não há um pacote Rubro como dependência. Mude qualquer linha, e o `rubro diff` mostra o que há de novo no original.

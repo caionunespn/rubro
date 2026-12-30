@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { components, kits, parts, source, untouched } from '../lib/registry.mjs'
+import { items, text } from '../scripts/shadcn.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const ui = new URL('../gallery/src/ui/', import.meta.url)
@@ -50,10 +51,21 @@ for (const name of web) {
   })
 }
 
+test('the list for shadcn is the one of now, and each file and need in it is there', () => {
+  assert.equal(readFileSync(new URL('../registry.json', import.meta.url), 'utf8').replaceAll('\r\n', '\n'), text, 'run `npm run released`')
+  const all = items((name) => name, true)
+  const ids = all.map((item) => item.name)
+  assert.equal(new Set(ids).size, ids.length)
+  for (const { name, files, registryDependencies = [] } of all) {
+    for (const need of registryDependencies) assert.ok(ids.includes(need), `${name} needs ${need}`)
+    for (const { path, content } of files) assert.equal(content, readFileSync(new URL(`../${path}`, import.meta.url), 'utf8').replaceAll('\r\n', '\n'))
+  }
+})
+
 // npm puts any README.* in the package and may show it instead of README.md, so the Portuguese one is LEIAME.md.
 test('the package holds the components, and no tests or gallery', () => {
   const pack = spawnSync('npm pack --dry-run --json', { cwd: root, encoding: 'utf8', shell: true })
   const files = [JSON.parse(pack.stdout)].flat()[0].files.map((file) => file.path).sort()
-  const code = ['LICENSE', 'gallery/src/ui/LICENSE', 'README.md', 'bin/rubro.mjs', 'lib/app.mjs', 'lib/cli.mjs', 'lib/registry.mjs', 'package.json', 'registry.json', 'released.json', 'web/registry.json', 'web/released.json', 'web/ui/LICENSE']
+  const code = ['LICENSE', 'gallery/src/ui/LICENSE', 'README.md', 'bin/rubro.mjs', 'lib/app.mjs', 'lib/cli.mjs', 'lib/registry.mjs', 'package.json', 'gallery/registry.json', 'released.json', 'web/registry.json', 'web/released.json', 'web/ui/LICENSE']
   assert.deepEqual(files, [...code, ...names.map((name) => `gallery/src/ui/${name}.blood`), ...web.flatMap((name) => parts(name, 'web')).map((part) => `web/ui/${part.includes('.') ? part : `${part}.blood`}`)].sort())
 })

@@ -1,40 +1,1552 @@
 {
-  "accordion": { "about": "A title that shows or hides what is below it", "needs": ["icon", "theme"] },
-  "avatar": { "about": "A person's picture, with their initials as a fallback", "needs": ["theme"] },
-  "badge": { "about": "A small label for a status or a count", "needs": ["theme", "tone"] },
-  "banner": { "about": "A message that stays on the page", "needs": ["icon", "theme", "tone"] },
-  "button": { "about": "A button for primary, secondary and destructive actions", "needs": ["theme"] },
-  "calendar": { "about": "A month to choose one day from", "needs": ["theme"] },
-  "card": { "about": "A box that groups related content and can be pressed", "needs": ["theme"] },
-  "checkbox": { "about": "A box to check with a text next to it", "needs": ["note", "theme"] },
-  "chip": { "about": "A compact button for selecting an option, such as a filter", "needs": ["theme"] },
-  "code": { "about": "The code of a text message, with one box for each digit", "needs": ["note", "theme"] },
-  "combobox": { "about": "A long list of options with a search", "needs": ["icon", "note", "search", "select", "sheet", "theme"] },
-  "dialog": { "about": "A question in the middle of the screen, such as before deleting", "needs": ["modal", "theme"] },
-  "editable": { "about": "A text that is edited where it stands", "needs": ["field", "icon", "note", "theme"] },
-  "empty": { "about": "What a page shows when it has no content", "needs": ["icon", "theme"] },
-  "field": { "about": "A text input with a label and a hint or error message", "needs": ["note", "theme"] },
-  "group": { "about": "A box for the lines of a list, with a title", "needs": ["theme"] },
-  "icon": { "about": "28 icons, and a button with only an icon", "needs": ["theme"] },
-  "item": { "about": "A list row that opens a page, shows a value or turns a setting on or off", "needs": ["theme"] },
-  "menu": { "about": "A list of actions for one thing, such as edit and delete", "needs": ["icon", "sheet", "theme"] },
-  "modal": { "about": "A window of your own over the page", "needs": ["theme"] },
-  "note": { "about": "Help and errors under an input", "needs": ["theme"] },
-  "password": { "about": "A password input with a button that shows the text", "needs": ["field", "icon", "note", "theme"] },
-  "progress": { "about": "A bar that shows how much of a task is complete", "needs": ["theme"] },
-  "radio": { "about": "A list to choose exactly one option", "needs": ["note", "theme"] },
-  "rating": { "about": "One to five stars", "needs": ["icon", "note", "theme"] },
-  "search": { "about": "A text input to search or filter a list", "needs": ["icon", "theme"] },
-  "select": { "about": "A field that opens a list of options", "needs": ["icon", "note", "sheet", "theme"] },
-  "sheet": { "about": "A panel that opens from the bottom of the screen", "needs": ["theme"] },
-  "skeleton": { "about": "A placeholder for content that is loading", "needs": ["theme"] },
-  "slider": { "about": "A value to choose by dragging or with two buttons", "needs": ["icon", "theme"] },
-  "sortable": { "about": "A list to put in order, with a finger or a screen reader", "needs": ["theme"] },
-  "stepper": { "about": "A small number to change one by one", "needs": ["icon", "theme"] },
-  "steps": { "about": "The current step of a process with several pages", "needs": ["theme"] },
-  "tabs": { "about": "Tabs to change between views of the same content", "needs": ["theme"] },
-  "textarea": { "about": "A text input for long texts, with a character count", "needs": ["field", "note", "theme"] },
-  "theme": { "about": "The colors of all components in light and dark mode", "needs": [] },
-  "toast": { "about": "A short message that closes after a few seconds", "needs": ["theme"] },
-  "tone": { "about": "The colors of a status in light and dark mode", "needs": ["theme"] }
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "rubro",
+  "homepage": "https://rubro-ui.pages.dev",
+  "items": [
+    {
+      "name": "accordion",
+      "type": "registry:item",
+      "title": "accordion (Blood Native)",
+      "description": "A title that shows or hides what is below it, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/icon",
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/accordion.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/accordion.blood"
+        }
+      ]
+    },
+    {
+      "name": "avatar",
+      "type": "registry:item",
+      "title": "avatar (Blood Native)",
+      "description": "A person's picture, with their initials as a fallback, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/avatar.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/avatar.blood"
+        }
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:item",
+      "title": "badge (Blood Native)",
+      "description": "A small label for a status or a count, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/theme",
+        "caionunespn/rubro/tone"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/badge.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/badge.blood"
+        }
+      ]
+    },
+    {
+      "name": "banner",
+      "type": "registry:item",
+      "title": "banner (Blood Native)",
+      "description": "A message that stays on the page, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/icon",
+        "caionunespn/rubro/theme",
+        "caionunespn/rubro/tone"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/banner.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/banner.blood"
+        }
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:item",
+      "title": "button (Blood Native)",
+      "description": "A button for primary, secondary and destructive actions, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/button.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/button.blood"
+        }
+      ]
+    },
+    {
+      "name": "calendar",
+      "type": "registry:item",
+      "title": "calendar (Blood Native)",
+      "description": "A month to choose one day from, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/calendar.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/calendar.blood"
+        }
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:item",
+      "title": "card (Blood Native)",
+      "description": "A box that groups related content and can be pressed, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/card.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/card.blood"
+        }
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:item",
+      "title": "checkbox (Blood Native)",
+      "description": "A box to check with a text next to it, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/note",
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/checkbox.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/checkbox.blood"
+        }
+      ]
+    },
+    {
+      "name": "chip",
+      "type": "registry:item",
+      "title": "chip (Blood Native)",
+      "description": "A compact button for selecting an option, such as a filter, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/chip.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/chip.blood"
+        }
+      ]
+    },
+    {
+      "name": "code",
+      "type": "registry:item",
+      "title": "code (Blood Native)",
+      "description": "The code of a text message, with one box for each digit, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/note",
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/code.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/code.blood"
+        }
+      ]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:item",
+      "title": "combobox (Blood Native)",
+      "description": "A long list of options with a search, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/icon",
+        "caionunespn/rubro/note",
+        "caionunespn/rubro/search",
+        "caionunespn/rubro/select",
+        "caionunespn/rubro/sheet",
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/combobox.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/combobox.blood"
+        }
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:item",
+      "title": "dialog (Blood Native)",
+      "description": "A question in the middle of the screen, such as before deleting, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/modal",
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/dialog.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/dialog.blood"
+        }
+      ]
+    },
+    {
+      "name": "editable",
+      "type": "registry:item",
+      "title": "editable (Blood Native)",
+      "description": "A text that is edited where it stands, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/field",
+        "caionunespn/rubro/icon",
+        "caionunespn/rubro/note",
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/editable.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/editable.blood"
+        }
+      ]
+    },
+    {
+      "name": "empty",
+      "type": "registry:item",
+      "title": "empty (Blood Native)",
+      "description": "What a page shows when it has no content, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/icon",
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/empty.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/empty.blood"
+        }
+      ]
+    },
+    {
+      "name": "field",
+      "type": "registry:item",
+      "title": "field (Blood Native)",
+      "description": "A text input with a label and a hint or error message, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/note",
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/field.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/field.blood"
+        }
+      ]
+    },
+    {
+      "name": "group",
+      "type": "registry:item",
+      "title": "group (Blood Native)",
+      "description": "A box for the lines of a list, with a title, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/group.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/group.blood"
+        }
+      ]
+    },
+    {
+      "name": "icon",
+      "type": "registry:item",
+      "title": "icon (Blood Native)",
+      "description": "28 icons, and a button with only an icon, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/icon.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/icon.blood"
+        }
+      ]
+    },
+    {
+      "name": "item",
+      "type": "registry:item",
+      "title": "item (Blood Native)",
+      "description": "A list row that opens a page, shows a value or turns a setting on or off, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/item.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/item.blood"
+        }
+      ]
+    },
+    {
+      "name": "menu",
+      "type": "registry:item",
+      "title": "menu (Blood Native)",
+      "description": "A list of actions for one thing, such as edit and delete, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/icon",
+        "caionunespn/rubro/sheet",
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/menu.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/menu.blood"
+        }
+      ]
+    },
+    {
+      "name": "modal",
+      "type": "registry:item",
+      "title": "modal (Blood Native)",
+      "description": "A window of your own over the page, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/modal.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/modal.blood"
+        }
+      ]
+    },
+    {
+      "name": "note",
+      "type": "registry:item",
+      "title": "note (Blood Native)",
+      "description": "Help and errors under an input, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/note.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/note.blood"
+        }
+      ]
+    },
+    {
+      "name": "password",
+      "type": "registry:item",
+      "title": "password (Blood Native)",
+      "description": "A password input with a button that shows the text, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/field",
+        "caionunespn/rubro/icon",
+        "caionunespn/rubro/note",
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/password.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/password.blood"
+        }
+      ]
+    },
+    {
+      "name": "progress",
+      "type": "registry:item",
+      "title": "progress (Blood Native)",
+      "description": "A bar that shows how much of a task is complete, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/progress.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/progress.blood"
+        }
+      ]
+    },
+    {
+      "name": "radio",
+      "type": "registry:item",
+      "title": "radio (Blood Native)",
+      "description": "A list to choose exactly one option, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/note",
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/radio.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/radio.blood"
+        }
+      ]
+    },
+    {
+      "name": "rating",
+      "type": "registry:item",
+      "title": "rating (Blood Native)",
+      "description": "One to five stars, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/icon",
+        "caionunespn/rubro/note",
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/rating.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/rating.blood"
+        }
+      ]
+    },
+    {
+      "name": "search",
+      "type": "registry:item",
+      "title": "search (Blood Native)",
+      "description": "A text input to search or filter a list, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/icon",
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/search.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/search.blood"
+        }
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:item",
+      "title": "select (Blood Native)",
+      "description": "A field that opens a list of options, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/icon",
+        "caionunespn/rubro/note",
+        "caionunespn/rubro/sheet",
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/select.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/select.blood"
+        }
+      ]
+    },
+    {
+      "name": "sheet",
+      "type": "registry:item",
+      "title": "sheet (Blood Native)",
+      "description": "A panel that opens from the bottom of the screen, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/sheet.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/sheet.blood"
+        }
+      ]
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:item",
+      "title": "skeleton (Blood Native)",
+      "description": "A placeholder for content that is loading, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/skeleton.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/skeleton.blood"
+        }
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:item",
+      "title": "slider (Blood Native)",
+      "description": "A value to choose by dragging or with two buttons, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/icon",
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/slider.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/slider.blood"
+        }
+      ]
+    },
+    {
+      "name": "sortable",
+      "type": "registry:item",
+      "title": "sortable (Blood Native)",
+      "description": "A list to put in order, with a finger or a screen reader, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/sortable.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/sortable.blood"
+        }
+      ]
+    },
+    {
+      "name": "stepper",
+      "type": "registry:item",
+      "title": "stepper (Blood Native)",
+      "description": "A small number to change one by one, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/icon",
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/stepper.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/stepper.blood"
+        }
+      ]
+    },
+    {
+      "name": "steps",
+      "type": "registry:item",
+      "title": "steps (Blood Native)",
+      "description": "The current step of a process with several pages, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/steps.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/steps.blood"
+        }
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:item",
+      "title": "tabs (Blood Native)",
+      "description": "Tabs to change between views of the same content, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/tabs.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/tabs.blood"
+        }
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:item",
+      "title": "textarea (Blood Native)",
+      "description": "A text input for long texts, with a character count, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/field",
+        "caionunespn/rubro/note",
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/textarea.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/textarea.blood"
+        }
+      ]
+    },
+    {
+      "name": "theme",
+      "type": "registry:item",
+      "title": "theme (Blood Native)",
+      "description": "The colors of all components in light and dark mode, for Blood Native",
+      "files": [
+        {
+          "path": "gallery/src/ui/theme.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/theme.blood"
+        }
+      ],
+      "docs": "If the name in your package.blood is not \"app\", put it in the first line of the new .blood files: `namespace <name>.rubro`."
+    },
+    {
+      "name": "toast",
+      "type": "registry:item",
+      "title": "toast (Blood Native)",
+      "description": "A short message that closes after a few seconds, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/toast.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/toast.blood"
+        }
+      ]
+    },
+    {
+      "name": "tone",
+      "type": "registry:item",
+      "title": "tone (Blood Native)",
+      "description": "The colors of a status in light and dark mode, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/tone.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/tone.blood"
+        }
+      ]
+    },
+    {
+      "name": "accordion-web",
+      "type": "registry:item",
+      "title": "accordion (blood-web)",
+      "description": "A title that shows or hides what is below it, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/icon-web",
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/accordion.blood",
+          "type": "registry:file",
+          "target": "~/ui/accordion.blood"
+        },
+        {
+          "path": "web/ui/accordion.css",
+          "type": "registry:file",
+          "target": "~/ui/accordion.css"
+        }
+      ],
+      "docs": "Load ui/accordion.css in your page."
+    },
+    {
+      "name": "arrows-web",
+      "type": "registry:item",
+      "title": "arrows (blood-web)",
+      "description": "The arrow keys inside tabs, a menu, a list or a month, for blood-web",
+      "files": [
+        {
+          "path": "web/ui/arrows.js",
+          "type": "registry:file",
+          "target": "~/ui/arrows.js"
+        }
+      ],
+      "docs": "Load ui/arrows.js in your page."
+    },
+    {
+      "name": "avatar-web",
+      "type": "registry:item",
+      "title": "avatar (blood-web)",
+      "description": "A person's picture, with their initials as a fallback, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/avatar.blood",
+          "type": "registry:file",
+          "target": "~/ui/avatar.blood"
+        },
+        {
+          "path": "web/ui/avatar.css",
+          "type": "registry:file",
+          "target": "~/ui/avatar.css"
+        }
+      ],
+      "docs": "Load ui/avatar.css in your page."
+    },
+    {
+      "name": "badge-web",
+      "type": "registry:item",
+      "title": "badge (blood-web)",
+      "description": "A small label for a status or a count, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/theme-web",
+        "caionunespn/rubro/tone-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/badge.blood",
+          "type": "registry:file",
+          "target": "~/ui/badge.blood"
+        },
+        {
+          "path": "web/ui/badge.css",
+          "type": "registry:file",
+          "target": "~/ui/badge.css"
+        }
+      ],
+      "docs": "Load ui/badge.css in your page."
+    },
+    {
+      "name": "banner-web",
+      "type": "registry:item",
+      "title": "banner (blood-web)",
+      "description": "A message that stays on the page, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/icon-web",
+        "caionunespn/rubro/theme-web",
+        "caionunespn/rubro/tone-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/banner.blood",
+          "type": "registry:file",
+          "target": "~/ui/banner.blood"
+        },
+        {
+          "path": "web/ui/banner.css",
+          "type": "registry:file",
+          "target": "~/ui/banner.css"
+        }
+      ],
+      "docs": "Load ui/banner.css in your page."
+    },
+    {
+      "name": "button-web",
+      "type": "registry:item",
+      "title": "button (blood-web)",
+      "description": "A button for primary, secondary and destructive actions, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/button.blood",
+          "type": "registry:file",
+          "target": "~/ui/button.blood"
+        },
+        {
+          "path": "web/ui/button.css",
+          "type": "registry:file",
+          "target": "~/ui/button.css"
+        }
+      ],
+      "docs": "Load ui/button.css in your page."
+    },
+    {
+      "name": "calendar-web",
+      "type": "registry:item",
+      "title": "calendar (blood-web)",
+      "description": "A month to choose one day from, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/arrows-web",
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/calendar.blood",
+          "type": "registry:file",
+          "target": "~/ui/calendar.blood"
+        },
+        {
+          "path": "web/ui/calendar.css",
+          "type": "registry:file",
+          "target": "~/ui/calendar.css"
+        },
+        {
+          "path": "web/ui/calendar.js",
+          "type": "registry:file",
+          "target": "~/ui/calendar.js"
+        }
+      ],
+      "docs": "Load ui/calendar.css and ui/calendar.js in your page."
+    },
+    {
+      "name": "card-web",
+      "type": "registry:item",
+      "title": "card (blood-web)",
+      "description": "A box that groups related content and can be pressed, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/card.blood",
+          "type": "registry:file",
+          "target": "~/ui/card.blood"
+        },
+        {
+          "path": "web/ui/card.css",
+          "type": "registry:file",
+          "target": "~/ui/card.css"
+        }
+      ],
+      "docs": "Load ui/card.css in your page."
+    },
+    {
+      "name": "checkbox-web",
+      "type": "registry:item",
+      "title": "checkbox (blood-web)",
+      "description": "A box to check with a text next to it, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/note-web",
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/checkbox.blood",
+          "type": "registry:file",
+          "target": "~/ui/checkbox.blood"
+        },
+        {
+          "path": "web/ui/checkbox.css",
+          "type": "registry:file",
+          "target": "~/ui/checkbox.css"
+        }
+      ],
+      "docs": "Load ui/checkbox.css in your page."
+    },
+    {
+      "name": "chip-web",
+      "type": "registry:item",
+      "title": "chip (blood-web)",
+      "description": "A compact button for selecting an option, such as a filter, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/chip.blood",
+          "type": "registry:file",
+          "target": "~/ui/chip.blood"
+        },
+        {
+          "path": "web/ui/chip.css",
+          "type": "registry:file",
+          "target": "~/ui/chip.css"
+        }
+      ],
+      "docs": "Load ui/chip.css in your page."
+    },
+    {
+      "name": "code-web",
+      "type": "registry:item",
+      "title": "code (blood-web)",
+      "description": "The code of a text message, with one box for each digit, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/field-web",
+        "caionunespn/rubro/note-web",
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/code.blood",
+          "type": "registry:file",
+          "target": "~/ui/code.blood"
+        },
+        {
+          "path": "web/ui/code.css",
+          "type": "registry:file",
+          "target": "~/ui/code.css"
+        },
+        {
+          "path": "web/ui/code.js",
+          "type": "registry:file",
+          "target": "~/ui/code.js"
+        }
+      ],
+      "docs": "Load ui/code.css and ui/code.js in your page."
+    },
+    {
+      "name": "combobox-web",
+      "type": "registry:item",
+      "title": "combobox (blood-web)",
+      "description": "A long list of options with a search, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/arrows-web",
+        "caionunespn/rubro/icon-web",
+        "caionunespn/rubro/search-web",
+        "caionunespn/rubro/sheet-web",
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/combobox.blood",
+          "type": "registry:file",
+          "target": "~/ui/combobox.blood"
+        },
+        {
+          "path": "web/ui/combobox.css",
+          "type": "registry:file",
+          "target": "~/ui/combobox.css"
+        }
+      ],
+      "docs": "Load ui/combobox.css in your page."
+    },
+    {
+      "name": "dialog-web",
+      "type": "registry:item",
+      "title": "dialog (blood-web)",
+      "description": "A question in the middle of the screen, such as before deleting, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/modal-web",
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/dialog.blood",
+          "type": "registry:file",
+          "target": "~/ui/dialog.blood"
+        },
+        {
+          "path": "web/ui/dialog.css",
+          "type": "registry:file",
+          "target": "~/ui/dialog.css"
+        }
+      ],
+      "docs": "Load ui/dialog.css in your page."
+    },
+    {
+      "name": "editable-web",
+      "type": "registry:item",
+      "title": "editable (blood-web)",
+      "description": "A text that is edited where it stands, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/note-web",
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/editable.blood",
+          "type": "registry:file",
+          "target": "~/ui/editable.blood"
+        },
+        {
+          "path": "web/ui/editable.css",
+          "type": "registry:file",
+          "target": "~/ui/editable.css"
+        },
+        {
+          "path": "web/ui/editable.js",
+          "type": "registry:file",
+          "target": "~/ui/editable.js"
+        }
+      ],
+      "docs": "Load ui/editable.css and ui/editable.js in your page."
+    },
+    {
+      "name": "empty-web",
+      "type": "registry:item",
+      "title": "empty (blood-web)",
+      "description": "What a page shows when it has no content, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/icon-web",
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/empty.blood",
+          "type": "registry:file",
+          "target": "~/ui/empty.blood"
+        },
+        {
+          "path": "web/ui/empty.css",
+          "type": "registry:file",
+          "target": "~/ui/empty.css"
+        }
+      ],
+      "docs": "Load ui/empty.css in your page."
+    },
+    {
+      "name": "field-web",
+      "type": "registry:item",
+      "title": "field (blood-web)",
+      "description": "A text input with a label and a hint or error message, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/note-web",
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/field.blood",
+          "type": "registry:file",
+          "target": "~/ui/field.blood"
+        },
+        {
+          "path": "web/ui/field.css",
+          "type": "registry:file",
+          "target": "~/ui/field.css"
+        }
+      ],
+      "docs": "Load ui/field.css in your page."
+    },
+    {
+      "name": "group-web",
+      "type": "registry:item",
+      "title": "group (blood-web)",
+      "description": "A box for the lines of a list, with a title, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/group.blood",
+          "type": "registry:file",
+          "target": "~/ui/group.blood"
+        },
+        {
+          "path": "web/ui/group.css",
+          "type": "registry:file",
+          "target": "~/ui/group.css"
+        }
+      ],
+      "docs": "Load ui/group.css in your page."
+    },
+    {
+      "name": "icon-web",
+      "type": "registry:item",
+      "title": "icon (blood-web)",
+      "description": "28 icons, and a button with only an icon, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/icon.blood",
+          "type": "registry:file",
+          "target": "~/ui/icon.blood"
+        },
+        {
+          "path": "web/ui/icon.css",
+          "type": "registry:file",
+          "target": "~/ui/icon.css"
+        }
+      ],
+      "docs": "Load ui/icon.css in your page."
+    },
+    {
+      "name": "item-web",
+      "type": "registry:item",
+      "title": "item (blood-web)",
+      "description": "A list row that opens a page, shows a value or turns a setting on or off, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/item.blood",
+          "type": "registry:file",
+          "target": "~/ui/item.blood"
+        },
+        {
+          "path": "web/ui/item.css",
+          "type": "registry:file",
+          "target": "~/ui/item.css"
+        }
+      ],
+      "docs": "Load ui/item.css in your page."
+    },
+    {
+      "name": "menu-web",
+      "type": "registry:item",
+      "title": "menu (blood-web)",
+      "description": "A list of actions for one thing, such as edit and delete, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/arrows-web",
+        "caionunespn/rubro/icon-web",
+        "caionunespn/rubro/sheet-web",
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/menu.blood",
+          "type": "registry:file",
+          "target": "~/ui/menu.blood"
+        },
+        {
+          "path": "web/ui/menu.css",
+          "type": "registry:file",
+          "target": "~/ui/menu.css"
+        }
+      ],
+      "docs": "Load ui/menu.css in your page."
+    },
+    {
+      "name": "modal-web",
+      "type": "registry:item",
+      "title": "modal (blood-web)",
+      "description": "A window of your own over the page, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/modal.blood",
+          "type": "registry:file",
+          "target": "~/ui/modal.blood"
+        },
+        {
+          "path": "web/ui/modal.css",
+          "type": "registry:file",
+          "target": "~/ui/modal.css"
+        },
+        {
+          "path": "web/ui/modal.js",
+          "type": "registry:file",
+          "target": "~/ui/modal.js"
+        }
+      ],
+      "docs": "Load ui/modal.css and ui/modal.js in your page."
+    },
+    {
+      "name": "note-web",
+      "type": "registry:item",
+      "title": "note (blood-web)",
+      "description": "Help and errors under an input, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/note.blood",
+          "type": "registry:file",
+          "target": "~/ui/note.blood"
+        },
+        {
+          "path": "web/ui/note.css",
+          "type": "registry:file",
+          "target": "~/ui/note.css"
+        }
+      ],
+      "docs": "Load ui/note.css in your page."
+    },
+    {
+      "name": "password-web",
+      "type": "registry:item",
+      "title": "password (blood-web)",
+      "description": "A password input with a button that shows the text, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/field-web",
+        "caionunespn/rubro/icon-web",
+        "caionunespn/rubro/note-web",
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/password.blood",
+          "type": "registry:file",
+          "target": "~/ui/password.blood"
+        },
+        {
+          "path": "web/ui/password.css",
+          "type": "registry:file",
+          "target": "~/ui/password.css"
+        }
+      ],
+      "docs": "Load ui/password.css in your page."
+    },
+    {
+      "name": "progress-web",
+      "type": "registry:item",
+      "title": "progress (blood-web)",
+      "description": "A bar that shows how much of a task is complete, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/progress.blood",
+          "type": "registry:file",
+          "target": "~/ui/progress.blood"
+        },
+        {
+          "path": "web/ui/progress.css",
+          "type": "registry:file",
+          "target": "~/ui/progress.css"
+        }
+      ],
+      "docs": "Load ui/progress.css in your page."
+    },
+    {
+      "name": "radio-web",
+      "type": "registry:item",
+      "title": "radio (blood-web)",
+      "description": "A list to choose exactly one option, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/note-web",
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/radio.blood",
+          "type": "registry:file",
+          "target": "~/ui/radio.blood"
+        },
+        {
+          "path": "web/ui/radio.css",
+          "type": "registry:file",
+          "target": "~/ui/radio.css"
+        }
+      ],
+      "docs": "Load ui/radio.css in your page."
+    },
+    {
+      "name": "rating-web",
+      "type": "registry:item",
+      "title": "rating (blood-web)",
+      "description": "One to five stars, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/icon-web",
+        "caionunespn/rubro/note-web",
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/rating.blood",
+          "type": "registry:file",
+          "target": "~/ui/rating.blood"
+        },
+        {
+          "path": "web/ui/rating.css",
+          "type": "registry:file",
+          "target": "~/ui/rating.css"
+        }
+      ],
+      "docs": "Load ui/rating.css in your page."
+    },
+    {
+      "name": "search-web",
+      "type": "registry:item",
+      "title": "search (blood-web)",
+      "description": "A text input to search or filter a list, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/icon-web",
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/search.blood",
+          "type": "registry:file",
+          "target": "~/ui/search.blood"
+        },
+        {
+          "path": "web/ui/search.css",
+          "type": "registry:file",
+          "target": "~/ui/search.css"
+        },
+        {
+          "path": "web/ui/search.js",
+          "type": "registry:file",
+          "target": "~/ui/search.js"
+        }
+      ],
+      "docs": "Load ui/search.css and ui/search.js in your page."
+    },
+    {
+      "name": "select-web",
+      "type": "registry:item",
+      "title": "select (blood-web)",
+      "description": "A field with a list of options, or that opens one of yours, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/field-web",
+        "caionunespn/rubro/icon-web",
+        "caionunespn/rubro/note-web",
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/select.blood",
+          "type": "registry:file",
+          "target": "~/ui/select.blood"
+        },
+        {
+          "path": "web/ui/select.css",
+          "type": "registry:file",
+          "target": "~/ui/select.css"
+        }
+      ],
+      "docs": "Load ui/select.css in your page."
+    },
+    {
+      "name": "sheet-web",
+      "type": "registry:item",
+      "title": "sheet (blood-web)",
+      "description": "A panel that opens from the bottom of the screen, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/modal-web",
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/sheet.blood",
+          "type": "registry:file",
+          "target": "~/ui/sheet.blood"
+        },
+        {
+          "path": "web/ui/sheet.css",
+          "type": "registry:file",
+          "target": "~/ui/sheet.css"
+        }
+      ],
+      "docs": "Load ui/sheet.css in your page."
+    },
+    {
+      "name": "skeleton-web",
+      "type": "registry:item",
+      "title": "skeleton (blood-web)",
+      "description": "A placeholder for content that is loading, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/skeleton.blood",
+          "type": "registry:file",
+          "target": "~/ui/skeleton.blood"
+        },
+        {
+          "path": "web/ui/skeleton.css",
+          "type": "registry:file",
+          "target": "~/ui/skeleton.css"
+        }
+      ],
+      "docs": "Load ui/skeleton.css in your page."
+    },
+    {
+      "name": "slider-web",
+      "type": "registry:item",
+      "title": "slider (blood-web)",
+      "description": "A value to choose by dragging or with the arrow keys, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/slider.blood",
+          "type": "registry:file",
+          "target": "~/ui/slider.blood"
+        },
+        {
+          "path": "web/ui/slider.css",
+          "type": "registry:file",
+          "target": "~/ui/slider.css"
+        }
+      ],
+      "docs": "Load ui/slider.css in your page."
+    },
+    {
+      "name": "sortable-web",
+      "type": "registry:item",
+      "title": "sortable (blood-web)",
+      "description": "A list to put in order, with a finger, a mouse or the keyboard, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/sortable.blood",
+          "type": "registry:file",
+          "target": "~/ui/sortable.blood"
+        },
+        {
+          "path": "web/ui/sortable.css",
+          "type": "registry:file",
+          "target": "~/ui/sortable.css"
+        },
+        {
+          "path": "web/ui/sortable.js",
+          "type": "registry:file",
+          "target": "~/ui/sortable.js"
+        }
+      ],
+      "docs": "Load ui/sortable.css and ui/sortable.js in your page."
+    },
+    {
+      "name": "stepper-web",
+      "type": "registry:item",
+      "title": "stepper (blood-web)",
+      "description": "A small number to change one by one, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/icon-web",
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/stepper.blood",
+          "type": "registry:file",
+          "target": "~/ui/stepper.blood"
+        },
+        {
+          "path": "web/ui/stepper.css",
+          "type": "registry:file",
+          "target": "~/ui/stepper.css"
+        }
+      ],
+      "docs": "Load ui/stepper.css in your page."
+    },
+    {
+      "name": "steps-web",
+      "type": "registry:item",
+      "title": "steps (blood-web)",
+      "description": "The current step of a process with several pages, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/steps.blood",
+          "type": "registry:file",
+          "target": "~/ui/steps.blood"
+        },
+        {
+          "path": "web/ui/steps.css",
+          "type": "registry:file",
+          "target": "~/ui/steps.css"
+        }
+      ],
+      "docs": "Load ui/steps.css in your page."
+    },
+    {
+      "name": "tabs-web",
+      "type": "registry:item",
+      "title": "tabs (blood-web)",
+      "description": "Tabs to change between views of the same content, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/arrows-web",
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/tabs.blood",
+          "type": "registry:file",
+          "target": "~/ui/tabs.blood"
+        },
+        {
+          "path": "web/ui/tabs.css",
+          "type": "registry:file",
+          "target": "~/ui/tabs.css"
+        }
+      ],
+      "docs": "Load ui/tabs.css in your page."
+    },
+    {
+      "name": "textarea-web",
+      "type": "registry:item",
+      "title": "textarea (blood-web)",
+      "description": "A text input for long texts, with a character count, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/field-web",
+        "caionunespn/rubro/note-web",
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/textarea.blood",
+          "type": "registry:file",
+          "target": "~/ui/textarea.blood"
+        },
+        {
+          "path": "web/ui/textarea.css",
+          "type": "registry:file",
+          "target": "~/ui/textarea.css"
+        }
+      ],
+      "docs": "Load ui/textarea.css in your page."
+    },
+    {
+      "name": "theme-web",
+      "type": "registry:item",
+      "title": "theme (blood-web)",
+      "description": "The colors of all components, for blood-web",
+      "files": [
+        {
+          "path": "web/ui/theme.css",
+          "type": "registry:file",
+          "target": "~/ui/theme.css"
+        }
+      ],
+      "docs": "Load ui/theme.css in your page. If the name in your package.blood is not \"app\", put it in the first line of the new .blood files: `namespace <name>.rubro`."
+    },
+    {
+      "name": "toast-web",
+      "type": "registry:item",
+      "title": "toast (blood-web)",
+      "description": "A short message that closes after a few seconds, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/toast.blood",
+          "type": "registry:file",
+          "target": "~/ui/toast.blood"
+        },
+        {
+          "path": "web/ui/toast.css",
+          "type": "registry:file",
+          "target": "~/ui/toast.css"
+        }
+      ],
+      "docs": "Load ui/toast.css in your page."
+    },
+    {
+      "name": "tone-web",
+      "type": "registry:item",
+      "title": "tone (blood-web)",
+      "description": "The colors of a status in light and dark mode, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/tone.blood",
+          "type": "registry:file",
+          "target": "~/ui/tone.blood"
+        },
+        {
+          "path": "web/ui/tone.css",
+          "type": "registry:file",
+          "target": "~/ui/tone.css"
+        }
+      ],
+      "docs": "Load ui/tone.css in your page."
+    }
+  ]
 }

@@ -9,7 +9,7 @@
   "bugs": "https://github.com/caionunespn/rubro/issues",
   "type": "module",
   "bin": { "rubro": "bin/rubro.mjs" },
-  "files": ["bin", "lib", "registry.json", "released.json", "gallery/src/ui/*.blood", "!gallery/src/ui/*_tests.blood", "gallery/src/ui/LICENSE", "web/registry.json", "web/released.json", "web/ui", "!web/ui/*_tests.blood"],
+  "files": ["bin", "lib", "released.json", "gallery/registry.json", "gallery/src/ui/*.blood", "!gallery/src/ui/*_tests.blood", "gallery/src/ui/LICENSE", "web/registry.json", "web/released.json", "web/ui", "!web/ui/*_tests.blood"],
   "engines": { "node": ">=22.13" },
   "scripts": {
     "test": "node --test \"test/*.test.mjs\"",
@@ -21,7 +21,7 @@
     "web": "npm --prefix gallery run web",
     "gallery:web": "node scripts/web.mjs",
     "new": "node scripts/new.mjs",
-    "released": "node scripts/released.mjs"
+    "released": "node scripts/released.mjs && node scripts/shadcn.mjs"
   },
   "keywords": ["blood", "blood-lang", "blood-native", "blood-web", "components", "ui", "expo"]
 }

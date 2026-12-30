@@ -1,5 +1,5 @@
 // What the source can't say about each component. A component without an entry
-// still gets a page, made from its source and registry.json.
+// still gets a page, made from its source and gallery/registry.json.
 export const notes = {
   accordion: {
     en: {

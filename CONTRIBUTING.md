@@ -41,7 +41,7 @@ npm run gallery:web
 | --- | --- |
 | `gallery/src/ui/` | The Blood Native components and their tests. These files are what people copy |
 | `gallery/src/main.blood` | The app that shows them |
-| `registry.json` | The list of components, and what each one needs |
+| `gallery/registry.json` | The list of components, and what each one needs |
 | `web/` | The same for blood-web: `web/ui/`, with a `.css` file for each component and a `.js` file for a few, `web/main.blood` and `web/registry.json` |
 | `lib/`, `bin/` | The `rubro` command |
 | `site/` | The website. `build.mjs` collects texts and demos, and `app/` draws the pages with blood-web |
@@ -52,7 +52,7 @@ npm run gallery:web
 npm run new countdown
 ```
 
-This makes `countdown.blood`, its test and its line in `registry.json`. Write it, show it in the gallery, and it is ready when:
+This makes `countdown.blood`, its test and its line in `gallery/registry.json`. Write it, show it in the gallery, and it is ready when:
 
 - people would otherwise write it again in each app
 - it works with the released Blood Native, so it uses nothing that only `main` has
@@ -81,4 +81,4 @@ Say on which platforms you looked at it, and add a picture if the look changed.
 
 Every change people will notice gets a line in `CHANGELOG.md`. A changed signature is a breaking change, even though nobody's copy breaks: it raises the minor version until 1.0. The version is in `package.json` and `gallery/src/package.blood`, and `npm test` compares the two.
 
-Run `npm run released` last, when the components are final. It adds them to `released.json` and `web/released.json`, which tell `rubro add` whether a file in an app is an old version or was edited.
+Run `npm run released` last, when the components are final. It adds them to `released.json` and `web/released.json`, which tell `rubro add` whether a file in an app is an old version or was edited, and writes `registry.json`, the list for shadcn.
