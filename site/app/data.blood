@@ -62,6 +62,7 @@ pub struct Words {
     pub apart: str
     pub repo: str
     pub repo_url: str
+    pub x_url: str
     pub native_url: str
     pub web_url: str
     pub groups: Vec<Group>

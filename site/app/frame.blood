@@ -65,6 +65,7 @@ priv fn frame(d: Data, l: Language, about: About, files: Files, body: (mut web.V
     ]
     for (name, content) in cards { more.push(property(name, content)) }
     more.push(web.Head.Tag.meta("twitter:card", "summary_large_image"))
+    more.push(web.Head.Tag.meta("twitter:site", "@rubroui"))
     more.push(web.Head.Tag { kind: "script", attrs: [("type", "application/ld+json")], body: about.facts.clone() })
     web.page(web.Head { title: about.title, description: about.description, lang: w.lang, more: move more }) { v =>
         v.div(class: about.look) { v =>
@@ -135,6 +136,7 @@ priv fn foot(d: Data, l: Language, mut v: web.View<()>) {
             v.li { v => v.link(w.native_url) { v => v.text("Blood Native") } }
             v.li { v => v.link(w.web_url) { v => v.text("blood-web") } }
             v.li { v => v.link(w.repo_url) { v => v.text(w.repo) } }
+            v.li { v => v.link(w.x_url) { v => v.text("X") } }
         }
     }
 }

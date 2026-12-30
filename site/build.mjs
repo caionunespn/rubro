@@ -202,7 +202,7 @@ function facts(lang, path, title, description) {
     { '@type': 'BreadcrumbList', itemListElement: way.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) },
   ] : [
     { '@type': 'WebSite', name: 'Rubro', url: home, description, inLanguage: t.lang, author: person },
-    { '@type': 'SoftwareSourceCode', name: 'Rubro', url: home, description, programmingLanguage: 'Blood', runtimePlatform: ['Blood Native', 'blood-web'], license: 'https://spdx.org/licenses/MIT-0.html', author: person, codeRepository: site.repo },
+    { '@type': 'SoftwareSourceCode', name: 'Rubro', url: home, description, programmingLanguage: 'Blood', runtimePlatform: ['Blood Native', 'blood-web'], license: 'https://spdx.org/licenses/MIT-0.html', author: person, codeRepository: site.repo, sameAs: site.x },
   ]
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c')
 }
@@ -361,7 +361,7 @@ const languages = [['en', en], ['pt', pt]].map(([lang, pages]) => {
       copy: t.copy, copied: t.copied, failed: t.failed, previous: t.prev, next: t.next, on_page: t.onPage,
       live: t.live, live_native: t.liveNative, live_web: t.liveWeb, no_script: t.noScript,
       fresh: `${t.fresh} ${latest.split(' ')[0]}`, footer: t.footer, apart: t.apart,
-      repo: t.repo, repo_url: site.repo, native_url: site.bloodNative, web_url: site.bloodWeb, groups: groups(t),
+      repo: t.repo, repo_url: site.repo, x_url: site.x, native_url: site.bloodNative, web_url: site.bloodWeb, groups: groups(t),
     },
     components: ready.map((name) => ({ name, title: shown(name), about: translate(lang, aboutOf(name)), fresh: fresh.has(name) })),
     pages: [
