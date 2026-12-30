@@ -95,7 +95,7 @@ test('every class of a web component has its style in it or in what it needs', (
     if (!parts(name, 'web').includes(name)) continue
     const styles = withNeeds([name], 'web').flatMap((need) => parts(need, 'web')).filter((part) => part.endsWith('.css')).map((part) => read('web', part)).join('')
     const code = read('web', `${name}.blood`).replace(/^\s*\/\/.*$/gm, '')
-    for (const [, classes] of code.matchAll(/"((?:rubro-[a-z-]+ ?)+)[" ]/g)) {
+    for (const [, classes] of code.matchAll(/"(rubro-[a-z-]+(?: rubro-[a-z-]+)*)[" ]/g)) {
       for (const one of classes.trim().split(' ')) assert.ok(styles.includes(`.${one}`) || code.includes(`v.el("${one}"`), `${name} uses ${one}, which has no style`)
     }
   }

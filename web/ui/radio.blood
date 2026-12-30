@@ -9,7 +9,8 @@ pub struct RadioOption {
 
 /// Choose exactly one of a few options, all in sight. `picked` is the place of the
 /// chosen one, from 0, or `.None` before there is one. For short options, `chip`
-/// takes less room. For many, use `select`.
+/// takes less room. For many, use `select`. The arrow keys choose the next one, for
+/// which `arrows.js` has to be on the page.
 pub fn radio<Msg: std.Storable>(mut v: web.View<Msg>, key: str, label: str, options: Vec<RadioOption>, picked: Option<u64>, send: |u64| -> Msg) {
     radio_with(mut v, key, label, options, picked, .Ready, send)
 }
@@ -17,16 +18,12 @@ pub fn radio<Msg: std.Storable>(mut v: web.View<Msg>, key: str, label: str, opti
 /// A radio that can also be disabled or wrong. An error is above the options, so
 /// a screen reader meets it before them.
 pub fn radio_with<Msg: std.Storable>(mut v: web.View<Msg>, key: str, label: str, options: Vec<RadioOption>, picked: Option<u64>, state: InputState, send: |u64| -> Msg) {
-    choice(mut v, key, "rubro-radio", label, state) { v, name =>
+    let stop = choice_stop(options.len(), picked, { i => options[i].disabled })
+    choice(mut v, key, "rubro-radio", label, state) { v =>
         for i in 0..options.len() {
             let place = "$i"
             v.label(key: place, class: "rubro-radio-line") { v =>
-                v.el("input", key: "input", class: "rubro-radio-ring", disabled: options[i].disabled) { v =>
-                    v.attr("type", "radio")
-                    v.attr("name", name)
-                    v.core.set_bool_prop("checked", picked == .Some(i))
-                    v.on(web.CHANGE) { _ => .Some(send(i)) }
-                }
+                choice_button(mut v, "rubro-radio-ring", "", picked == .Some(i), stop == i, options[i].disabled) { => send(i) }
                 v.span(class: "rubro-radio-texts") { v =>
                     v.span { v => v.text(options[i].title) }
                     if !options[i].detail.is_empty() { v.span(class: "rubro-radio-detail") { v => v.text(options[i].detail) } }

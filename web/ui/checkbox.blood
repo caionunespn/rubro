@@ -16,12 +16,12 @@ pub fn checkbox_with<Msg: std.Storable>(mut v: web.View<Msg>, key: str, label: s
     v.div(key: key, class: "rubro-checkbox") { v =>
         let error = v.child_id("error")
         v.label(class: "rubro-checkbox-line") { v =>
-            v.el("input", key: "input", class: "rubro-checkbox-box", disabled: state is .Disabled) { v =>
-                v.attr("type", "checkbox")
+            // A button, as blood-web has no way to say from outside that an input is checked.
+            v.el("button", key: "input", class: "rubro-checkbox-box", role: "checkbox", disabled: state is .Disabled) { v =>
+                v.attr("type", "button")
+                v.attr("aria-checked", match check { .Off => "false", .On => "true", .Part => "mixed" })
                 input_state(mut v, state, error)
-                v.core.set_bool_prop("checked", check is .On)
-                v.core.set_bool_prop("indeterminate", check is .Part)
-                v.on(web.CHANGE) { ev => .Some(send(ev.checked)) }
+                v.on(web.CLICK) { _ => .Some(send(!(check is .On))) }
             }
             v.span { v => v.text(label) }
         }

@@ -1,42 +1,75 @@
 namespace app.rubro
 
 // What the tests of all components share. Any message of theirs counts.
-@derive(Eq, Show)
+@derive(Eq, Show, web.Wire)
 priv enum Sent { Sent, On(bool), At(u64), To(i64), Text(str), Moved(u64, u64) }
 
-priv fn html_of(draw: |mut web.View<Sent>| -> ()) -> str {
-    let v = web.View.from_core<Sent>(web.ViewCore.new_ssr(1024))
-    draw(mut v)
-    let web.View { core, routed: _ } = v
-    core.into_ssr_html()
-}
+priv fn html_of(draw: |mut web.View<Sent>| -> ()) -> str { web.render_view<Sent>(draw) }
 
 /// What is sent when each thing that listens is pressed, in their order on the page.
-priv fn sent_by(draw: |mut web.View<Sent>| -> ()) -> Vec<Sent> { sent_with("", false, draw) }
+priv fn sent_by(draw: fn((), mut web.View<Sent>) -> ()) -> Vec<Sent> { sent_with("", draw) }
 
-/// The same, for inputs that then have that `value`, or are `checked`.
-priv fn sent_with(value: str, checked: bool, draw: |mut web.View<Sent>| -> ()) -> Vec<Sent> {
-    let page = web.View.from_core<Sent>(web.ViewCore.new_render(web.Store.new(), false))
-    draw(mut page)
-    let web.View { core: drawn, routed: _ } = page
+/// The same, for inputs that then have that `value`. It speaks to an app of blood-web as
+/// `blood-boot.js` does, and the app says what it was sent with the address that it opens.
+priv fn sent_with(value: str, draw: fn((), mut web.View<Sent>) -> ()) -> Vec<Sent> {
+    let app = web.App.new<(), Sent>("bench", draw, { mut _s, move msg, mut cmds => cmds.load("/sent-${web.hex_encode(web.encode(msg))}-") })
+    let none: Vec<u8> = []
+    let unused: Vec<u8> = []
+    let page = web.host.dispatch_prod(app, web.internal.HOST_INIT, 0, 0, none, mut unused)
+    let open = web.WireOut.new()
+    open.str("bench")
+    open.bool(false)
+    open.bytes([])
+    let _ = asked(app, web.internal.HOST_OPEN, page, open.into_vec())
+    let drawn = asked(app, web.internal.HOST_COMMIT, page, [])
+
     let out: Vec<Sent> = []
-    for h in drawn.tree.handlers {
-        let event = web.WireOut.new()
-        if h.ev_code == web.EV_INPUT || h.ev_code == web.EV_CHANGE {
-            event.str(value)
-            event.u8(if checked { 1 } else { 0 })
-            event.u8(0)
-        } else {
-            event.u8(0)
-            event.f32(0.0)
-            event.f32(0.0)
+    // Each `SET_HANDLERS` has a node, a count, and then an event, its flags and an id for each.
+    // An id that is not one, from bytes that only look like it, reaches nothing.
+    for i in 24..drawn.len() {
+        if drawn[i] != web.internal.OP_SET_HANDLERS || i + 7 > drawn.len() || drawn[i + 6] != 0 { continue }
+        for n in 0..drawn[i + 5].to_u64() {
+            let at = i + 7 + 10 * n
+            if at + 10 > drawn.len() { break }
+            let kind = drawn[at]
+            let event = web.WireOut.new()
+            if kind == web.EV_INPUT || kind == web.EV_CHANGE {
+                event.str(value)
+                event.bool(false)
+                event.bool(false)
+            } else {
+                event.u8(0)
+                event.f32(0.0)
+                event.f32(0.0)
+            }
+            let input = web.WireOut.new()
+            input.u8(web.internal.IN_DOM)
+            input.u32(0)
+            input.u8(kind)
+            input.raw(drawn[at + 2..at + 10])
+            input.bytes(event.into_vec())
+            let done = asked(app, web.internal.HOST_EVENT, page, input.into_vec())
+            let after = asked(app, web.internal.HOST_COMMIT, page, [])
+            for told in [done, after] {
+                let parts = std.text.from_utf8_lossy(told).split("/sent-")
+                for p in 1..parts.len() {
+                    if web.hex_decode(parts[p].split("-")[0]) is .Some(bytes) {
+                        if (try { web.decode<Sent>(bytes)? }) is .Ok(msg) { out.push(msg) }
+                    }
+                }
+            }
         }
-        let v = web.View.from_core<Sent>(web.ViewCore.new_route(web.Store.new(), .Dom { handler_id: h.id, ev_code: h.ev_code }, event.into_vec()))
-        draw(mut v)
-        let web.View { core: _, routed } = v
-        for msg in move routed { out.push(move msg) }
     }
     out
+}
+
+// What the app answers to one call.
+priv fn asked(app: web.App<(), Sent>, op: u32, page: u64, input: Vec<u8>) -> Vec<u8> {
+    let out = Vec.filled<u8>(262144, 0)
+    let size = web.host.dispatch_prod(app, op, page, 1, input, mut out)
+    let answer: Vec<u8> = []
+    for i in 0..size { answer.push(out[i]) }
+    answer
 }
 
 priv fn times(html: str, piece: str) -> u64 { html.split(piece).len() - 1 }

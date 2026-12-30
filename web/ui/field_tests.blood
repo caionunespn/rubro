@@ -6,7 +6,7 @@ test "a field has a label, its text and what you add to the input" {
     let html = field_html(.None)
     assert names(html, "for") && html.contains("value=\"a@b.c\"") && html.contains("type=\"email\"")
     assert !html.contains("aria-describedby") && !html.contains("aria-invalid")
-    assert sent_with("tim", false, { v => field(mut v, "email", "Email", "", .None, web.FieldOptions {}, { move text => .Text(text) }) }) == [.Text("tim")]
+    assert sent_with("tim", { _, v => field(mut v, "email", "Email", "", .None, web.FieldOptions {}, { move text => .Text(text) }) }) == [.Text("tim")]
 }
 
 test "a note belongs to the input, and an error is said at once" {

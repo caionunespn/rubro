@@ -323,7 +323,7 @@ pub fn on(mut s: State, move msg: Msg, mut _cmds: web.Cmds<Msg>) {
 }
 
 pub fn draw(s: State, mut v: web.View<Msg>) {
-    v.main_el { v => if s.page == "" { home(mut v) } else { page(s, mut v) } }
+    v.main { v => if s.page == "" { home(mut v) } else { page(s, mut v) } }
     if s.page == "sheet" && s.choosing {
         rubro.sheet(mut v, "genres", "Genre", .Choose(false)) { v =>
             rubro.chips(mut v, "chips") { v => genres(s, mut v) }
@@ -497,7 +497,6 @@ priv fn item_page(s: State, mut v: web.View<Msg>) {
 }
 
 priv fn button_page(s: State, mut v: web.View<Msg>) {
-    if s.saving { v.after("saving", std.time.millis(1400), .Saved) }
     record_head(mut v, 0, "Cartola", "Cartola, 1976. Samba.")
     box(mut v, "stack") { v =>
         let state: rubro.ButtonState = if s.saving { .Busy } else if s.saved { .Disabled } else { .Ready }
@@ -621,7 +620,6 @@ priv fn tabs_page(s: State, mut v: web.View<Msg>) {
 }
 
 priv fn progress_page(s: State, mut v: web.View<Msg>) {
-    if s.loading { v.after("song-${s.songs}", std.time.millis(500), .Song) }
     record_head(mut v, 2, "Wave", "Tom Jobim, 1967. Bossa nova.")
     box(mut v, "stack") { v =>
         rubro.progress(mut v, "bar", "Download", s.songs.to_f32() / SONGS.to_f32())
@@ -648,7 +646,6 @@ priv fn skeleton_page(s: State, mut v: web.View<Msg>) {
         rubro.button(mut v, "again", "Load again", .Soft, .Again)
         return
     }
-    v.after("loading", std.time.millis(2600), .Loaded)
     rubro.skeletons(mut v, "wait", "Loading records") { v =>
         for i in 0..4 {
             rubro.card(mut v, "r$i") { v =>
@@ -962,8 +959,13 @@ priv fn editable_page(s: State, mut v: web.View<Msg>) {
     }
 }
 
-priv fn islands(mut b: web.Bundle) { b.add(web.Part.from("gallery", start, draw, on)) }
+priv fn listen(s: State, mut sub: web.Subs<Msg>) {
+    if s.saving { sub.after("saving", std.time.millis(1400), .Saved) }
+    if s.loading { sub.after("song-${s.songs}", std.time.millis(500), .Song) }
+    if s.page == "skeleton" && !s.loaded { sub.after("loading", std.time.millis(2600), .Loaded) }
+    rubro.toast_time(mut sub, "toast", s.toast, .ToastGone)
+}
 
 /// What `blood-boot.js` of blood-web calls.
 @export("bw_call")
-pub fn bw_call(op: u32, h: u64, arg: u32, input: [u8], mut out: [u8]) -> u64 { web.abi.serve(islands, op, h, arg, input, mut out) }
+pub fn bw_call(op: u32, h: u64, arg: u32, input: [u8], mut out: [u8]) -> u64 { web.host.dispatch(web.App.from("gallery", start, draw, on).listen(listen), op, h, arg, input, mut out) }

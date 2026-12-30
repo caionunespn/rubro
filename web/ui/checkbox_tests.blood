@@ -4,14 +4,14 @@ priv fn check_html(check: Check, state: InputState) -> str { html_of({ v => chec
 
 test "the whole line is the label of the box" {
     let html = check_html(.Off, .Ready)
-    assert html.contains("<label") && html.contains("type=\"checkbox\"") && html.contains("Terms") && !html.contains(" checked")
-    assert check_html(.On, .Ready).contains(" checked")
+    assert html.contains("<label") && html.contains("role=\"checkbox\"") && html.contains("Terms") && html.contains("aria-checked=\"false\"")
+    assert check_html(.On, .Ready).contains("aria-checked=\"true\"") && check_html(.Part, .Ready).contains("aria-checked=\"mixed\"")
 }
 
-priv fn check_sent(check: Check, on: bool) -> Vec<Sent> { sent_with("", on, { v => checkbox_with(mut v, "a", "Terms", check, .Ready, { on => .On(on) }) }) }
-
 test "a press sends the new state of the box" {
-    assert check_sent(.Off, true) == [.On(true)] && check_sent(.Part, true) == [.On(true)] && check_sent(.On, false) == [.On(false)]
+    assert sent_by({ _, v => checkbox_with(mut v, "a", "Terms", .Off, .Ready, { on => .On(on) }) }) == [.On(true)]
+    assert sent_by({ _, v => checkbox_with(mut v, "a", "Terms", .Part, .Ready, { on => .On(on) }) }) == [.On(true)]
+    assert sent_by({ _, v => checkbox_with(mut v, "a", "Terms", .On, .Ready, { on => .On(on) }) }) == [.On(false)]
 }
 
 test "an error belongs to the box" {

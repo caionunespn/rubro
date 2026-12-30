@@ -12,8 +12,8 @@ test "every row has a named grip, and the script has its texts" {
 }
 
 test "a move is sent with both places, and one that is not in the list is not" {
-    assert sent_with("2,0", false, { v => tasks(mut v) }) == [.Moved(2, 0)]
-    for move_text in ["", "1", "a,b", "3,0", "0,3", "-1,0", "0,1,2"] { assert sent_with(move_text, false, { v => tasks(mut v) }).is_empty() }
+    assert sent_with("2,0", { _, v => tasks(mut v) }) == [.Moved(2, 0)]
+    for move_text in ["", "1", "a,b", "3,0", "0,3", "-1,0", "0,1,2"] { assert sent_with(move_text, { _, v => tasks(mut v) }).is_empty() }
 }
 
 test "a row goes to its new place, and a wrong place changes nothing" {

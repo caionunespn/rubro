@@ -13,15 +13,16 @@ pub fn on(mut s: State, move msg: Msg, mut _cmds: web.Cmds<Msg>) {
 }
 
 pub fn draw(s: State, mut v: web.View<Msg>) {
-    v.main_el { v =>
-        // The key is new for each song, so the time starts again.
-        if s.songs < SONGS { v.after("song-${s.songs}", std.time.millis(500), .Song) }
+    v.main { v =>
         rubro.progress(mut v, "bar", "Download", s.songs.to_f32() / SONGS.to_f32())
         v.p { v => v.text("${s.songs} of $SONGS songs") }
     }
 }
 
-priv fn islands(mut b: web.Bundle) { b.add(web.Part.new("app", draw, on)) }
+pub fn listen(s: State, mut sub: web.Subs<Msg>) {
+    // The key is new for each song, so the time starts again.
+    if s.songs < SONGS { sub.after("song-${s.songs}", std.time.millis(500), .Song) }
+}
 
 @export("bw_call")
-pub fn bw_call(op: u32, h: u64, arg: u32, input: [u8], mut out: [u8]) -> u64 { web.abi.serve(islands, op, h, arg, input, mut out) }
+pub fn bw_call(op: u32, h: u64, arg: u32, input: [u8], mut out: [u8]) -> u64 { web.host.dispatch(web.App.new("app", draw, on).listen(listen), op, h, arg, input, mut out) }

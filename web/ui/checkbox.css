@@ -17,6 +17,7 @@
    it the height of that line. */
 .rubro-checkbox-box {
   appearance: none;
+  padding: 0;
   font: inherit;
   flex: none;
   display: grid;
@@ -29,8 +30,8 @@
   background: transparent;
   cursor: inherit;
 }
-.rubro-checkbox-box:is(:checked, :indeterminate) { border-color: var(--rubro-accent); background: var(--rubro-accent); }
-.rubro-checkbox-box:checked::before {
+.rubro-checkbox-box:not([aria-checked="false"]) { border-color: var(--rubro-accent); background: var(--rubro-accent); }
+.rubro-checkbox-box[aria-checked="true"]::before {
   content: "";
   width: 6px;
   height: 12px;
@@ -39,7 +40,10 @@
   border-width: 0 2.5px 2.5px 0;
   rotate: 45deg;
 }
-.rubro-checkbox-box:indeterminate::before { content: ""; width: 10px; height: 2.5px; border-radius: 2px; background: var(--rubro-on-accent); }
+.rubro-checkbox-box[aria-checked="mixed"]::before { content: ""; width: 10px; height: 2.5px; border-radius: 2px; background: var(--rubro-on-accent); }
 .rubro-checkbox-box[aria-invalid="true"] { border-color: var(--rubro-danger); }
 .rubro-checkbox-box:disabled { opacity: 0.5; }
-@media (forced-colors: active) { .rubro-checkbox-box { appearance: auto; } .rubro-checkbox-box::before { content: none !important; } }
+@media (forced-colors: active) {
+  .rubro-checkbox-box { --rubro-soft: ButtonText; --rubro-accent: Highlight; --rubro-on-accent: HighlightText; forced-color-adjust: none; }
+  .rubro-checkbox-box:disabled { --rubro-soft: GrayText; --rubro-accent: GrayText; --rubro-on-accent: Canvas; opacity: 1; }
+}

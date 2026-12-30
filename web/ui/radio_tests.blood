@@ -6,9 +6,9 @@ priv fn radio_html(picked: Option<u64>, state: InputState) -> str { html_of({ v 
 
 test "a radio is one group of options with a name" {
     let html = radio_html(.Some(0), .Ready)
-    assert html.contains("role=\"radiogroup\"") && html.contains("<legend") && times(html, "type=\"radio\"") == 2 && times(html, " name=\"") == 2
-    assert times(html, " checked") == 1 && html.contains("Free") && !radio_html(.None, .Ready).contains(" checked")
-    assert sent_by({ v => radio(mut v, "how", "Delivery", ways(), .None, { i => .At(i) }) }) == [.At(0), .At(1)]
+    assert html.contains("role=\"radiogroup\"") && html.contains("<legend") && times(html, "role=\"radio\"") == 2 && times(html, "tabindex=\"0\"") == 1
+    assert times(html, "aria-checked=\"true\"") == 1 && html.contains("Free") && !radio_html(.None, .Ready).contains("aria-checked=\"true\"")
+    assert sent_by({ _, v => radio(mut v, "how", "Delivery", ways(), .None, { i => .At(i) }) }) == [.At(0), .At(1)]
 }
 
 test "one option or all of them can be disabled" {

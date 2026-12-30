@@ -8,7 +8,7 @@ priv fn march() -> CalendarPage {
 
 priv fn march_html(page: CalendarPage) -> str { html_of({ v => calendar(mut v, "c", page, { d => d.weekday() != 0 }, { d => .At(d.month.to_u64()) }, { d => .At(d.day.to_u64()) }) }) }
 
-priv fn today_sent(text: str) -> Vec<Sent> { sent_with(text, false, { v => today(mut v, "today", { day => .Text(day_text(day)) }) }) }
+priv fn today_sent(text: str) -> Vec<Sent> { sent_with(text, { _, v => today(mut v, "today", { day => .Text(day_text(day)) }) }) }
 
 test "the browser says the day, and anything else is no day" {
     assert today_sent("2026-12-9") == [.Text("Wednesday, December 9, 2026")]
@@ -50,11 +50,9 @@ test "a screen reader hears whole dates, the chosen one and today" {
     assert html.contains("Next month, April 2026") && html.contains("aria-label=\"Monday\"")
 }
 
-priv fn messages(page: CalendarPage) -> u64 { sent_by({ v => calendar(mut v, "c", page, { _ => true }, { d => .To(d.month) }, { _ => .Sent }) }).len() }
-
 test "an arrow at the last month stays, and sends nothing" {
     // One message for each day that is drawn, and one for each arrow that works.
-    assert messages(march()) == 31 + 1
-    assert messages(CalendarPage { month: a_day(2026, 4, 1), ..march() }) == 30 + 1
+    assert sent_by({ _, v => calendar(mut v, "c", march(), { _ => true }, { d => .To(d.month) }, { _ => .Sent }) }).len() == 31 + 1
+    assert sent_by({ _, v => calendar(mut v, "c", CalendarPage { month: a_day(2026, 4, 1), ..march() }, { _ => true }, { d => .To(d.month) }, { _ => .Sent }) }).len() == 30 + 1
     assert march_html(march()).contains("aria-disabled=\"true\"")
 }

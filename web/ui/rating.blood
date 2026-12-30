@@ -8,20 +8,17 @@ const STARS_UNIT: str = "stars"
 
 /// Give one to five stars. `stars` is 0 before there is an answer:
 /// `rubro.rating(mut v, "stars", "How was it?", s.stars, .Ready, { n => .Stars(n) })`.
-/// A screen reader meets one choice of five, as in `radio`.
+/// A screen reader meets one choice of five, as in `radio`. The arrow keys choose too,
+/// for which `arrows.js` has to be on the page.
 pub fn rating<Msg: std.Storable>(mut v: web.View<Msg>, key: str, label: str, stars: u64, state: InputState, send: |u64| -> Msg) {
-    choice(mut v, key, "rubro-rating", label, state) { v, group =>
+    let stop = if stars == 0 { 1 } else { stars }
+    choice(mut v, key, "rubro-rating", label, state) { v =>
         v.div(class: "rubro-rating-stars") { v =>
             for n in 1..STARS + 1 {
                 let place = "$n"
                 v.label(key: place, class: if n <= stars { "rubro-rating-star rubro-rating-on" } else { "rubro-rating-star" }) { v =>
                     let name = "$n $STARS_OF $STARS $STARS_UNIT"
-                    v.el("input", key: "input", class: "rubro-rating-input", label: name) { v =>
-                        v.attr("type", "radio")
-                        v.attr("name", group)
-                        v.core.set_bool_prop("checked", n == stars)
-                        v.on(web.CHANGE) { _ => .Some(send(n)) }
-                    }
+                    choice_button(mut v, "rubro-rating-input", name, n == stars, n == stop, false) { => send(n) }
                     icon(mut v, "star", .Star, 32.0)
                 }
             }

@@ -12,6 +12,6 @@ test "an open one names its body" {
 }
 
 test "a press sends the message, and a disabled one says so" {
-    assert sent_by({ v => accordion(mut v, "a", "Why?", false, .Sent) { _ => } }) == [.Sent]
+    assert sent_by({ _, v => accordion(mut v, "a", "Why?", false, .Sent) { _ => } }) == [.Sent]
     assert html_of({ v => accordion_with(mut v, "a", "Why?", false, true, .Sent) { _ => } }).contains(" disabled")
 }

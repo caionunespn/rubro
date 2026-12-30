@@ -11,7 +11,7 @@ test "searching needs no accents and no capital letters" {
 }
 
 test "a found option keeps its place among all" {
-    let sent = sent_by({ v => combobox(mut v, "c", "City", ["Belém", "Maceió", "São Luís"], .None, "sao", .Sent, { move text => .Text(text) }, { i => .At(i) }) })
+    let sent = sent_by({ _, v => combobox(mut v, "c", "City", ["Belém", "Maceió", "São Luís"], .None, "sao", .Sent, { move text => .Text(text) }, { i => .At(i) }) })
     assert sent.contains(.At(2)) && !sent.contains(.At(0))
 }
 

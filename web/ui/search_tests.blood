@@ -9,5 +9,5 @@ test "the clear button is there only with a text" {
 }
 
 test "typing sends the text, and the button an empty one" {
-    assert sent_with("tom", false, { v => search(mut v, "find", "Artist", "tim", { move text => .Text(text) }) }) == [.Text("tom"), .Text("")]
+    assert sent_with("tom", { _, v => search(mut v, "find", "Artist", "tim", { move text => .Text(text) }) }) == [.Text("tom"), .Text("")]
 }

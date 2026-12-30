@@ -19,6 +19,7 @@
    it the height of that line. */
 .rubro-radio-ring {
   appearance: none;
+  padding: 0;
   font: inherit;
   flex: none;
   display: grid;
@@ -32,7 +33,10 @@
   cursor: inherit;
 }
 .rubro-radio[aria-invalid="true"] .rubro-radio-ring:enabled { border-color: var(--rubro-danger); }
-.rubro-radio-ring:checked { border-color: var(--rubro-accent); }
-.rubro-radio-ring:checked::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--rubro-accent); }
+.rubro-radio-ring[aria-checked="true"] { border-color: var(--rubro-accent); }
+.rubro-radio-ring[aria-checked="true"]::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--rubro-accent); }
 .rubro-radio-ring:disabled { opacity: 0.5; }
-@media (forced-colors: active) { .rubro-radio-ring { appearance: auto; } .rubro-radio-ring::before { content: none !important; } }
+@media (forced-colors: active) {
+  .rubro-radio-ring { --rubro-soft: ButtonText; --rubro-accent: Highlight; forced-color-adjust: none; }
+  .rubro-radio-ring:disabled { --rubro-soft: GrayText; --rubro-accent: GrayText; opacity: 1; }
+}

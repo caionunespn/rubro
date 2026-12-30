@@ -9,6 +9,6 @@ test "the title of a card is a heading, and an empty text leaves only it" {
 test "a card that is a button is one button with one name" {
     let html = html_of({ v => card_button(mut v, "c", "Play Wave", .Sent) { v => card_title(mut v, "title", "Wave") } })
     assert html.starts_with("<button") && html.contains("aria-label=\"Play Wave\"") && html.contains("type=\"button\"")
-    assert sent_by({ v => card_button(mut v, "c", "Play Wave", .Sent) { _ => } }) == [.Sent]
+    assert sent_by({ _, v => card_button(mut v, "c", "Play Wave", .Sent) { _ => } }) == [.Sent]
     assert html_of({ v => card_button_with(mut v, "c", "Play Wave", true, .Sent) { _ => } }).contains(" disabled")
 }

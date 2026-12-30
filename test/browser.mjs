@@ -118,6 +118,39 @@ test('the arrow keys open tabs, in the direction of the language', async () => {
   assert.equal(await desktop.focus(), 'Songs')
 })
 
+test('the arrow keys choose in a radio and a rating, which are one stop for the Tab key', async () => {
+  const chosen = `document.querySelector('main [role="radio"][aria-checked="true"]')`
+  await desktop.show('radio')
+  assert.equal(await desktop.read(`document.querySelectorAll('main [role="radio"][tabindex="0"]').length`), 1)
+  await desktop.read(`document.querySelector('main [role="radio"][tabindex="0"]').focus()`)
+  await desktop.key('Space')
+  const first = await desktop.read(`${chosen}.closest('label').textContent`)
+  await desktop.key('ArrowDown')
+  assert.notEqual(await desktop.read(`${chosen}.closest('label').textContent`), first)
+  assert.equal(await desktop.read(`document.activeElement === ${chosen}`), true)
+  await desktop.key('ArrowUp')
+  assert.equal(await desktop.read(`${chosen}.closest('label').textContent`), first)
+
+  await desktop.show('rating')
+  await desktop.read(`document.querySelector('main [role="radio"][tabindex="0"]').focus()`)
+  await desktop.key('ArrowRight', 'ArrowRight')
+  assert.equal(await desktop.focus(), '3 of 5 stars')
+  assert.equal(await desktop.read(`${chosen} === document.activeElement`), true)
+})
+
+test('Space turns a checkbox and a switch, and so does a press on their text', async () => {
+  for (const [name, role] of [['checkbox', 'checkbox'], ['item', 'switch']]) {
+    await phone.show(name)
+    const box = `document.querySelector('main [role="${role}"]:enabled')`
+    const before = await phone.read(`${box}.ariaChecked`)
+    await phone.read(`${box}.focus()`)
+    await phone.key('Space')
+    assert.notEqual(await phone.read(`${box}.ariaChecked`), before, name)
+    await phone.read(`${box}.closest('label').querySelector('span').click()`)
+    assert.equal(await phone.read(`${box}.ariaChecked`), before, name)
+  }
+})
+
 test('the arrow keys of a calendar go by days and weeks, and stop at its end', async () => {
   await desktop.show('calendar')
   await desktop.click('Next month')
@@ -184,6 +217,8 @@ test('a text is edited where it stands: Enter keeps it, Escape does not, and an 
 
 test('a toast goes away by itself, and a new one gets its own time', async () => {
   await phone.show('toast')
+  // The clock of the page goes ten times faster.
+  await phone.read(`void (window.setTimeout = ((real) => (then, time, ...more) => real(then, time / 10, ...more))(setTimeout))`)
   await phone.click('Save for later')
   const toast = `document.querySelector('.rubro-toasts').textContent`
   assert.equal(await phone.read(toast), 'Saved for later')
@@ -230,6 +265,25 @@ test('every page looks the same with the styles in the opposite order', async ()
       assert.equal(turned, there, name)
     }
   }))
+})
+
+// Each of these has to say what it is, or a screen reader only says "button".
+const NAMED = ['button', 'link', 'checkbox', 'switch', 'radio', 'textbox', 'searchbox', 'combobox', 'slider', 'spinbutton', 'tab', 'menuitem', 'dialog', 'radiogroup']
+
+test('a screen reader hears a name for everything that can be used, on every page', async () => {
+  const heard = {}
+  await Promise.all([phone, desktop].map(async (page, half) => {
+    for (const name of pages.filter((_, i) => i % 2 === half)) {
+      await page.show(name)
+      if (WINDOWS[name]) await page.click(WINDOWS[name])
+      heard[name] = await page.heard()
+      for (const { role, name: said } of heard[name]) assert.ok(said || !NAMED.includes(role), `a ${role} without a name in ${name}`)
+    }
+  }))
+  const states = (page, role) => heard[page].filter((one) => one.role === role).map(({ checked }) => checked)
+  assert.deepEqual([...new Set(states('checkbox', 'checkbox'))].sort(), ['false', 'true'])
+  assert.ok(states('item', 'switch').includes('true'))
+  assert.deepEqual(states('rating', 'radio'), Array(5).fill('false'))
 })
 
 test('nothing on any page failed', () => assert.deepEqual([...phone.errors, ...desktop.errors], []))

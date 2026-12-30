@@ -1,9 +1,10 @@
 // The arrow keys inside something that is one stop for the Tab key: tabs, a menu, a list
-// of options or the days of a month. `data-way` says how its buttons stand, and each one
+// of options, a `radio` or the days of a month. `data-way` says how its buttons stand, and each one
 // that counts has `data-stop`.
 const WAYS = {
   row: { ArrowLeft: -1, ArrowRight: 1 },
   column: { ArrowUp: -1, ArrowDown: 1 },
+  choice: { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1, ArrowDown: 1 },
   week: { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 },
 }
 

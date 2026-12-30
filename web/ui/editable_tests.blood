@@ -9,7 +9,7 @@ test "it is an input with a name, and the script knows the text that is stored" 
 }
 
 test "a new text is sent without the spaces around it" {
-    assert sent_with("  New ", false, { v => editable(mut v, "a", "Title", "Old", "", { move text => .Text(text) }) }) == [.Text("New")]
+    assert sent_with("  New ", { _, v => editable(mut v, "a", "Title", "Old", "", { move text => .Text(text) }) }) == [.Text("New")]
 }
 
 test "an error belongs to the input" {

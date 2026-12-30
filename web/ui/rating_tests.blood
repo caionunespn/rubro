@@ -4,9 +4,9 @@ priv fn stars_html(stars: u64, state: InputState) -> str { html_of({ v => rating
 
 test "a rating is one choice of five, and the stars up to it are full" {
     let html = stars_html(3, .Ready)
-    assert times(html, "type=\"radio\"") == 5 && times(html, "rubro-rating-on") == 3 && times(html, " checked") == 1 && html.contains("3 of 5 stars")
-    assert !stars_html(0, .Ready).contains(" checked")
-    assert sent_by({ v => rating(mut v, "r", "How was it?", 0, .Ready, { n => .At(n) }) }) == [.At(1), .At(2), .At(3), .At(4), .At(5)]
+    assert times(html, "role=\"radio\"") == 5 && times(html, "rubro-rating-on") == 3 && times(html, "aria-checked=\"true\"") == 1 && html.contains("3 of 5 stars")
+    assert !stars_html(0, .Ready).contains("aria-checked=\"true\"")
+    assert sent_by({ _, v => rating(mut v, "r", "How was it?", 0, .Ready, { n => .At(n) }) }) == [.At(1), .At(2), .At(3), .At(4), .At(5)]
 }
 
 test "a rating can be disabled or wrong" {

@@ -17,6 +17,7 @@
     "test:compiles": "node --test test/compiles.mjs",
     "test:web": "cd web && blood test",
     "test:browser": "node --test test/browser.mjs",
+    "test:keys": "node --test --test-name-pattern=\"key|focus|Escape|Enter|Space|reader\" test/browser.mjs",
     "web": "npm --prefix gallery run web",
     "gallery:web": "node scripts/web.mjs",
     "new": "node scripts/new.mjs",

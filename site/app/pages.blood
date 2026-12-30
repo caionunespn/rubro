@@ -15,7 +15,7 @@ pub fn doc_page(d: Data, l: Language, at: u64, files: Files) -> str {
     frame(d, l, About { path: "${p.path}/", title: p.title.clone(), name: p.name.clone(), description: p.description.clone(), card: p.card.clone(), facts: p.facts.clone(), look }, files) { v =>
         v.div(class: "shell") { v =>
             menu(d, w, p.path, mut v)
-            v.main_el(id: "content", tab: .Skip) { v =>
+            v.main(id: "content", tab: .Skip) { v =>
                 v.div(class: "intro") { v =>
                     v.h1 { v => v.text(p.name) }
                     if !p.lead.is_empty() { v.p(class: "lead") { v => raw(mut v, p.lead) } }
@@ -162,7 +162,7 @@ pub fn home_page(d: Data, l: Language, files: Files) -> str {
         for c in l.components { if c.name == pick.path { few.push(c.clone()) } }
     }
     frame(d, l, About { path: "", title: h.title.clone(), name: "Rubro", description: h.description.clone(), card: h.card.clone(), facts: h.facts.clone(), look: "home" }, files) { v =>
-        v.main_el(id: "content", tab: .Skip) { v =>
+        v.main(id: "content", tab: .Skip) { v =>
             v.section(class: "hero") { v =>
                 v.div(class: "words") { v =>
                     v.h1 { v => v.text(h.h1) }

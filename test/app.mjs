@@ -32,7 +32,7 @@ export function newWebApp(t, { name = 'app' } = {}) {
     name: "${name}"
     src: "."
     entry: "${name}.bw_call"
-    deps: [Dep { name: "web", source: .Git { url: "https://github.com/anomalyco/blood-web.git", rev: "84b98590412bd3a321cf437b4eb7f6838eec04ff", path: "pkg/web" }, caps: [] }]
+    deps: [Dep { name: "web", source: .Git { url: "https://github.com/anomalyco/blood-web.git", rev: "e93683628cf707a47264ca13e3ffe94f2727557e", path: "pkg/web" }, caps: [] }]
     ffi: Ffi { symbols: ["bw_call"] }
 }
 `)

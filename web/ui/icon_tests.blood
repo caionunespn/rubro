@@ -3,7 +3,7 @@ namespace app.rubro
 test "an icon is hidden from a screen reader, and its button has a name" {
     let html = html_of({ v => icon_button(mut v, "like", .Heart, "Like", .Sent) })
     assert html.contains("aria-label=\"Like\"") && html.contains("title=\"Like\"") && html.contains("aria-hidden=\"true\"")
-    assert sent_by({ v => icon_button(mut v, "like", .Heart, "Like", .Sent) }) == [.Sent]
+    assert sent_by({ _, v => icon_button(mut v, "like", .Heart, "Like", .Sent) }) == [.Sent]
     assert html_of({ v => icon_button_with(mut v, "like", .Heart, "Like", true, .Sent) }).contains(" disabled")
 }
 

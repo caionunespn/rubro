@@ -16,5 +16,5 @@ test "a scale without room or without a step does not break" {
 }
 
 test "a drag sends the new value" {
-    assert sent_with("-4", false, { v => slider(mut v, "s", "Volume", "9", 9, SliderScale { low: -9 }, { n => .To(n) }) }) == [.To(-4)]
+    assert sent_with("-4", { _, v => slider(mut v, "s", "Volume", "9", 9, SliderScale { low: -9 }, { n => .To(n) }) }) == [.To(-4)]
 }

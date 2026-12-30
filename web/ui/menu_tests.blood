@@ -8,6 +8,6 @@ test "a menu has its actions, and a disabled one says so" {
     let html = html_of({ v => wave_menu(mut v) })
     assert html.contains("role=\"menu\"") && times(html, "role=\"menuitem\"") == 3 && times(html, "data-stop") == 3
     assert times(html, " disabled") == 1 && times(html, "rubro-menu-danger") == 1 && times(html, "data-icon") == 1
-    let sent = sent_by({ v => wave_menu(mut v) })
+    let sent = sent_by({ _, v => wave_menu(mut v) })
     assert sent.contains(.At(0)) && sent.contains(.At(2))
 }

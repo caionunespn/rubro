@@ -10,11 +10,16 @@ namespace app.rubro
 pub fn toast<Msg: std.Clone + std.Storable>(mut v: web.View<Msg>, key: str, text: str, move gone: Msg) {
     v.div(key: key, class: "rubro-toasts", role: "status") { v =>
         if text == "" { return }
-        // The text is in the name of the time, so a new one starts it again. A long one gets more.
-        v.after("$key $text", std.time.millis(4000 + 50 * text.len().to_i64()), gone.clone())
         v.div(key: text, class: "rubro-toast") { v =>
             v.on_click(gone.clone())
             v.text(text)
         }
     }
+}
+
+/// The time of a toast, for the `App.listen` of your app. Give it the same `key`, `text` and
+/// `gone`: `rubro.toast_time(mut sub, "toast", s.toast, .ToastGone)`.
+pub fn toast_time<Msg>(mut sub: web.Subs<Msg>, key: str, text: str, move gone: Msg) {
+    // The text is in the name of the time, so a new one starts it again. A long one gets more.
+    if text != "" { sub.after("$key $text", std.time.millis(4000 + 50 * text.len().to_i64()), move gone) }
 }

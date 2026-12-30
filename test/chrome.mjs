@@ -14,7 +14,8 @@ function serve(folder) {
   const server = createServer((request, response) => {
     const file = join(folder, new URL(request.url, 'http://localhost').pathname.replace(/\/$/, '/index.html'))
     if (!existsSync(file)) return response.writeHead(404).end()
-    response.writeHead(200, { 'content-type': TYPES[extname(file)] }).end(readFileSync(file))
+    // Kept by the browser, which opens the page again for each test: the files are the same.
+    response.writeHead(200, { 'content-type': TYPES[extname(file)], 'cache-control': 'max-age=3600' }).end(readFileSync(file))
   })
   return new Promise((done) => server.listen(0, '127.0.0.1', () => done(server)))
 }
@@ -45,7 +46,10 @@ export async function openChrome(folder, width) {
   const errors = []
   socket.addEventListener('message', ({ data }) => {
     const { id, result, error, method, params } = JSON.parse(data)
-    if (id) waiting.get(id)(error ? Promise.reject(new Error(error.message)) : result)
+    if (id) {
+      const done = waiting.get(id)
+      if (typeof done === 'function') done(error ? Promise.reject(new Error(error.message)) : result)
+    }
     else if (method === 'Runtime.exceptionThrown') errors.push(params.exceptionDetails.exception?.description ?? params.exceptionDetails.text)
   })
   const send = (method, params = {}) => new Promise((done) => {
@@ -57,13 +61,16 @@ export async function openChrome(folder, width) {
     if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text)
     return result.value
   }
+  // Two frames: one draws what an event changed, and the next one is after that.
+  const drawn = () => read('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())))')
   await send('Runtime.enable')
+  await send('Emulation.setFocusEmulationEnabled', { enabled: true })
   await send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false })
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
 
   const press = async (x, y) => {
     for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 })
-    await pause(50)
+    await drawn()
   }
   return {
     errors,
@@ -72,8 +79,8 @@ export async function openChrome(folder, width) {
     async show(name) {
       await send('Page.navigate', { url: 'about:blank' })
       await send('Page.navigate', { url: `http://127.0.0.1:${server.address().port}/#/${name}` })
-      for (let i = 0; i < 100 && !await read(`!!document.querySelector('main')?.children.length`); i++) await pause(50)
-      await pause(50)
+      for (let i = 0; i < 500 && !await read(`!!document.querySelector('main')?.children.length`); i++) await pause(10)
+      await drawn()
     },
     // Presses the first thing on top with a name that starts like this.
     async click(name) {
@@ -99,11 +106,11 @@ export async function openChrome(folder, width) {
       await pause(300)
     },
     async wait(expression, time) {
-      for (const end = Date.now() + time; !await read(expression); await pause(100)) if (Date.now() > end) throw new Error(`It did not happen: ${expression}`)
+      for (const end = Date.now() + time; !await read(expression); await pause(20)) if (Date.now() > end) throw new Error(`It did not happen: ${expression}`)
     },
     async type(text) {
       await send('Input.insertText', { text })
-      await pause(50)
+      await drawn()
     },
     async key(...keys) {
       for (const key of keys) {
@@ -111,8 +118,17 @@ export async function openChrome(folder, width) {
         const text = { Enter: '\r', Space: ' ' }[key]
         await send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', key: text === ' ' ? ' ' : key, code: key, windowsVirtualKeyCode, text })
         await send('Input.dispatchKeyEvent', { type: 'keyUp', key: text === ' ' ? ' ' : key, code: key, windowsVirtualKeyCode })
-        await pause(50)
+        await drawn()
       }
+    },
+    // What a screen reader meets on the page: the role, the name and the state of each thing.
+    async heard() {
+      const { nodes } = await send('Accessibility.getFullAXTree')
+      return nodes.filter(({ ignored }) => !ignored).map(({ role, name, properties = [] }) => ({
+        role: role.value,
+        name: (name?.value ?? '').trim(),
+        ...Object.fromEntries(properties.map(({ name, value }) => [name, value.value])),
+      }))
     },
     focus: () => read(`document.activeElement === document.body ? 'nothing' : document.activeElement.ariaLabel ?? document.activeElement.textContent.trim()`),
     async close() {

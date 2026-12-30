@@ -10,6 +10,6 @@ test "the open tab is the only stop of the Tab key, and names its panel" {
 }
 
 test "a press opens a tab, and a disabled one says so" {
-    assert sent_by({ v => tabs(mut v, "view", ["Songs", "About"], 0, { i => .At(i) }) }) == [.At(0), .At(1)]
+    assert sent_by({ _, v => tabs(mut v, "view", ["Songs", "About"], 0, { i => .At(i) }) }) == [.At(0), .At(1)]
     assert times(html_of({ v => tabs_with(mut v, "view", ["Songs", "About"], 0, [1], { i => .At(i) }) }), " disabled") == 1
 }

@@ -7,8 +7,8 @@ test "a select has its options, and the hint only before a choice" {
     assert names(html, "for") && times(html, "<option") == 2 && times(html, " selected") == 1 && !html.contains("Choose a genre")
     let empty = genre_html(.None, .Ready)
     assert times(empty, "<option") == 3 && empty.contains("Choose a genre") && empty.contains("data-empty")
-    assert sent_with("4", false, { v => select(mut v, "g", "Genre", ["Samba"], .None, "Choose", { i => .At(i) }) }) == [.At(4)]
-    assert sent_with("", false, { v => select(mut v, "g", "Genre", ["Samba"], .None, "Choose", { i => .At(i) }) }).is_empty()
+    assert sent_with("4", { _, v => select(mut v, "g", "Genre", ["Samba"], .None, "Choose", { i => .At(i) }) }) == [.At(4)]
+    assert sent_with("", { _, v => select(mut v, "g", "Genre", ["Samba"], .None, "Choose", { i => .At(i) }) }).is_empty()
 }
 
 test "a select can be disabled or wrong" {

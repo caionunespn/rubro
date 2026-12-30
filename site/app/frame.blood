@@ -144,7 +144,7 @@ pub fn missing_page(d: Data, files: Files) -> str {
     let title = "${d.missing.title} · Rubro"
     web.page(web.Head { title, description: d.missing.parts[0].lead, noindex: true, more: head_tags(d, files) }) { v =>
         v.div(class: "missing") { v =>
-            v.main_el { v =>
+            v.main { v =>
                 v.link(d.base, class: "brand") { v => raw(mut v, d.wordmark) }
                 for i in 0..d.missing.parts.len() {
                     let part = d.missing.parts[i]

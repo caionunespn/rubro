@@ -42,6 +42,7 @@
 
 .rubro-item-switch {
   appearance: none;
+  padding: 0;
   flex: none;
   position: relative;
   width: 48px;
@@ -64,11 +65,14 @@
   background: var(--rubro-soft);
   transition: inset-inline-start 0.16s, scale 0.16s, background-color 0.16s;
 }
-.rubro-item-switch:checked { border-color: var(--rubro-accent); background: var(--rubro-accent); }
-.rubro-item-switch:checked::before { inset-inline-start: 24px; background: var(--rubro-on-accent); scale: 1.25; }
+.rubro-item-switch[aria-checked="true"] { border-color: var(--rubro-accent); background: var(--rubro-accent); }
+.rubro-item-switch[aria-checked="true"]::before { inset-inline-start: 24px; background: var(--rubro-on-accent); scale: 1.25; }
 .rubro-item-switch:disabled { opacity: 0.5; }
 @media (prefers-reduced-motion: reduce) {
   .rubro-item-switch,
   .rubro-item-switch::before { transition: none; }
 }
-@media (forced-colors: active) { .rubro-item-arrow { forced-color-adjust: none; background: ButtonText; } .rubro-item-switch { appearance: auto; } .rubro-item-switch::before { content: none; } }
+@media (forced-colors: active) { .rubro-item-arrow { forced-color-adjust: none; background: ButtonText; }
+  .rubro-item-switch { --rubro-soft: ButtonText; --rubro-accent: Highlight; --rubro-on-accent: HighlightText; forced-color-adjust: none; }
+  .rubro-item-switch:disabled { --rubro-soft: GrayText; --rubro-accent: GrayText; --rubro-on-accent: Canvas; opacity: 1; }
+}

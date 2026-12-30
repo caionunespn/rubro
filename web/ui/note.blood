@@ -31,9 +31,8 @@ priv fn input_state<Msg: std.Storable>(mut v: web.View<Msg>, state: InputState, 
     }
 }
 
-// Inputs of which one can be chosen, such as in a `radio`. `look` is their class, and
-// `body` gets the name that makes them belong together.
-priv fn choice<Msg: std.Storable>(mut v: web.View<Msg>, key: str, look: str, label: str, state: InputState, body: |mut web.View<Msg>, str| -> ()) {
+// Buttons of which one can be chosen, such as in a `radio`. `look` is their class.
+priv fn choice<Msg: std.Storable>(mut v: web.View<Msg>, key: str, look: str, label: str, state: InputState, body: |mut web.View<Msg>| -> ()) {
     v.el("fieldset", key: key, class: look, role: "radiogroup", disabled: state is .Disabled) { v =>
         let error = v.child_id("error")
         input_state(mut v, state, error)
@@ -42,6 +41,27 @@ priv fn choice<Msg: std.Storable>(mut v: web.View<Msg>, key: str, look: str, lab
             v.text(label)
         }
         if state is .Error(text) { note_error(mut v, "error", text) }
-        body(mut v, "bw-${v.scope_id().raw()}")
+        v.el("rubro-arrows", class: "rubro-choice") { v =>
+            v.attr("data-way", "choice")
+            v.attr("data-press", "")
+            body(mut v)
+        }
+    }
+}
+
+// The one that the Tab key goes to: the picked one, or else the first that can be chosen.
+priv fn choice_stop(count: u64, picked: Option<u64>, disabled: |u64| -> bool) -> u64 {
+    if picked is .Some(i) { if i < count && !disabled(i) { return i } }
+    for i in 0..count { if !disabled(i) { return i } }
+    0
+}
+
+// One of a `choice`. The label around it names it, or `label` when that has no text.
+priv fn choice_button<Msg: std.Storable>(mut v: web.View<Msg>, look: str, label: str, picked: bool, stop: bool, disabled: bool, send: || -> Msg) {
+    v.el("button", key: "input", class: look, role: "radio", label: label, tab: if stop { .Yes } else { .Skip }, disabled: disabled) { v =>
+        v.attr("type", "button")
+        v.attr("data-stop", "")
+        v.aria(.Checked(picked))
+        v.on(web.CLICK) { _ => .Some(send()) }
     }
 }

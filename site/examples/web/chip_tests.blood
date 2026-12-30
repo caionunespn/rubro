@@ -1,10 +1,8 @@
 namespace app
 
 test "the chosen genre is pressed" {
-    let v = web.View.from_core<Msg>(web.ViewCore.new_ssr(256))
-    draw(State { genre: .Soul }, mut v)
-    let web.View { core, routed: _ } = v
-    assert core.into_ssr_html().split("aria-pressed=\"true\"").len() == 2
+    let html = web.render_view<Msg> { v => draw(State { genre: .Soul }, mut v) }
+    assert html.split("aria-pressed=\"true\"").len() == 2
 }
 
 test "a press changes the genre" {

@@ -278,7 +278,7 @@ ${h.code(short, calls(text, name) || kit === 'native' ? undefined : 'src/app.css
   return pageOf(lang, `components/${name}`, {
     title: `${shown(name)} ${t.component}`,
     name: shown(name),
-    description: `${words.replace(/<[^>]+>/g, '')}. ${t.tagline}.`,
+    description: `${words}. ${t.tagline}.`,
     lead: `${words}.`,
     demo: name,
     html: `

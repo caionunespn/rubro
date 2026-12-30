@@ -3,5 +3,5 @@ namespace app.rubro
 test "a sheet has a title, a button that closes it and your content" {
     let html = html_of({ v => sheet(mut v, "s", "Genre", .Sent) { v => v.text("Samba") } })
     assert html.contains("<dialog") && names(html, "aria-labelledby") && html.contains(CLOSE_LABEL) && html.contains("Samba") && !html.contains("data-near")
-    assert sent_by({ v => sheet(mut v, "s", "Genre", .Sent) { _ => } }) == [.Sent, .Sent]
+    assert sent_by({ _, v => sheet(mut v, "s", "Genre", .Sent) { _ => } }) == [.Sent, .Sent]
 }

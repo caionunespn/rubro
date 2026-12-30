@@ -7,6 +7,6 @@ test "the place of a toast is always there, so that a screen reader says a new o
 }
 
 test "a press closes it, and an empty one waits for nothing" {
-    assert sent_by({ v => toast(mut v, "t", "Saved", .Sent) }) == [.Sent]
-    assert sent_by({ v => toast(mut v, "t", "", .Sent) }).is_empty()
+    assert sent_by({ _, v => toast(mut v, "t", "Saved", .Sent) }) == [.Sent]
+    assert sent_by({ _, v => toast(mut v, "t", "", .Sent) }).is_empty()
 }

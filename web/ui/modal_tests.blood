@@ -13,5 +13,5 @@ test "a window is a dialog with the title you give it" {
 test "it is open without the script, which closes it with a button nobody sees" {
     let html = window()
     assert html.contains(" open") && html.contains("data-close") && html.contains(" hidden")
-    assert sent_by({ v => modal(mut v, "m", "mine", .Sent) { _ => } }) == [.Sent]
+    assert sent_by({ _, v => modal(mut v, "m", "mine", .Sent) { _ => } }) == [.Sent]
 }

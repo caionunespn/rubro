@@ -43,10 +43,10 @@ pub fn item_switch<Msg: std.Storable>(mut v: web.View<Msg>, key: str, title: str
 pub fn item_switch_with<Msg: std.Storable>(mut v: web.View<Msg>, key: str, title: str, detail: str, on: bool, disabled: bool, send: |bool| -> Msg) {
     v.label(key: key, class: "rubro-item rubro-item-press") { v =>
         item_texts(mut v, title, detail)
-        v.el("input", key: "input", class: "rubro-item-switch", role: "switch", disabled: disabled) { v =>
-            v.attr("type", "checkbox")
-            v.core.set_bool_prop("checked", on)
-            v.on(web.CHANGE) { ev => .Some(send(ev.checked)) }
+        v.el("button", key: "input", class: "rubro-item-switch", role: "switch", disabled: disabled) { v =>
+            v.attr("type", "button")
+            v.aria(.Checked(on))
+            v.on(web.CLICK) { _ => .Some(send(!on)) }
         }
     }
 }
