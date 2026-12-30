@@ -46,6 +46,17 @@ test('every link goes somewhere', { skip: !pages.length && 'build the site first
   assert.deepEqual(missing, [])
 })
 
+test('the registry for shadcn has every item it names', { skip: !pages.length && 'build the site first' }, () => {
+  const json = (name) => JSON.parse(readFileSync(join(dist, `r/${name}.json`), 'utf8'))
+  const { items } = json('registry')
+  assert.equal(items.length, Object.values(kits).flatMap((kit) => Object.keys(kit.components)).length)
+  for (const { name, files, registryDependencies = [] } of items) {
+    assert.ok(files.every((file) => !file.content), `${name} has its code in the list`)
+    assert.ok(json(name).files.every((file) => file.content), `${name} has no code`)
+    for (const need of registryDependencies) assert.ok(need.startsWith(`${site.url}r/`) && existsSync(join(dist, need.slice(site.url.length))), `${name} needs ${need}`)
+  }
+})
+
 test('search engines and social cards get what they need', { skip: !pages.length && 'build the site first' }, () => {
   const seen = { title: new Map(), description: new Map() }
   const sitemap = readFileSync(join(dist, 'sitemap.xml'), 'utf8')

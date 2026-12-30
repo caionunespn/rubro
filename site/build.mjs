@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { run } from '../lib/cli.mjs'
 import { kits, parts, withNeeds } from '../lib/registry.mjs'
+import { items, list } from '../scripts/shadcn.mjs'
 import { buildWeb } from '../scripts/web.mjs'
 import { calls, escape, highlight, highlightDiff, members, publicItems } from './blood.mjs'
 import { site } from './config.mjs'
@@ -407,6 +408,11 @@ execFileSync('blood', ['run', 'docs.main', '--', 'data.json', dist], { cwd: app,
 cpSync(at('src/fonts'), join(dist, 'fonts'), { recursive: true })
 cpSync(at('src/public'), dist, { recursive: true })
 for (const name of ready) for (const mode of ['light', 'dark']) cpSync(at(`../.github/assets/${name}-${mode}.png`), join(dist, 'shots', `${name}-${mode}.png`))
+// The registry for `npx shadcn add @rubro/calendar`. The list has no code, as shadcn asks.
+const inRegistry = (name) => `${site.url}r/${name}.json`
+mkdirSync(join(dist, 'r'))
+writeFileSync(join(dist, 'r/registry.json'), JSON.stringify(list(inRegistry), null, 2))
+for (const item of items(inRegistry, true)) writeFileSync(join(dist, `r/${item.name}.json`), JSON.stringify({ $schema: 'https://ui.shadcn.com/schema/registry-item.json', ...item }, null, 2))
 const all = ['', ...paths.map((path) => `${path}/`)]
 const alternates = (path) => [['en', path], ['pt-BR', `pt/${path}`], ['x-default', path]].map(([lang, to]) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${site.url}${to}"/>`).join('')
 writeFileSync(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${all.flatMap((path) => [path, `pt/${path}`].map((to) => `<url><loc>${site.url}${to}</loc>${alternates(path)}</url>`)).join('\n')}\n</urlset>\n`)
