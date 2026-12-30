@@ -126,6 +126,27 @@ ${h.run('rubro add card', h.cli.native.blocked)}
 ${h.only('native', h.run('rubro add card --force', h.cli.native.force))}
 ${h.only('web', h.run('rubro add card --force', h.cli.web.force))}
 
+<h2>Other ways to install</h2>
+<p><code>rubro</code> is the best way: it finds out which kit your app uses, updates the files you have not edited, and shows what is new. These ways give you the same files, without that.</p>
+<h3>shadcn, from GitHub</h3>
+${h.only('native', h.cmd('npx shadcn@latest add caionunespn/rubro/card'))}
+${h.only('web', `${h.cmd('npx shadcn@latest add caionunespn/rubro/card-web')}
+<p>The names of the blood-web components end in <code>-web</code>.</p>`)}
+<h3>shadcn, as @rubro</h3>
+<p>Tell shadcn once where Rubro is. This adds a line to your <code>package.json</code>:</p>
+${h.cmd('npx shadcn@latest registry add "@rubro=https://rubro-ui.pages.dev/r/{name}.json"')}
+${h.only('native', h.cmd('npx shadcn@latest add @rubro/card'))}
+${h.only('web', `${h.cmd('npx shadcn@latest add @rubro/card-web')}
+<p>Without a <code>package.json</code>, use the full address:</p>
+${h.cmd('npx shadcn@latest add https://rubro-ui.pages.dev/r/card-web.json')}`)}
+<h3>By hand</h3>
+<p>Copy the files from the end of each component page, and the ones it says it also copies.</p>
+<h3>After you install without rubro</h3>
+<ul>
+<li>The files start with <code>namespace app.rubro</code>. If the name in your <code>package.blood</code> is not <code>app</code>, change that line in each <code>.blood</code> file, for example to <code>namespace shop.rubro</code>.</li>
+<li>shadcn writes to <code>src/ui/</code> for Blood Native and to <code>ui/</code> for blood-web. If your code is in another folder, move the files.</li>
+</ul>
+
 <h2>Updating</h2>
 <p>Compare your files with the latest version of Rubro:</p>
 ${h.cmd('npx rubro@latest diff')}
@@ -249,7 +270,7 @@ ${h.note('Windows', '<p>Use WSL, or follow the Windows steps in <code>CONTRIBUTI
 
 <h2>Creating a component</h2>
 ${h.cmd('npm run new countdown')}
-<p>This creates <code>gallery/src/ui/countdown.blood</code> and its test, and adds a line to <code>registry.json</code>. Write the component, then add it to <code>gallery/src/main.blood</code>.</p>
+<p>This creates <code>gallery/src/ui/countdown.blood</code> and its test, and adds a line to <code>gallery/registry.json</code>. Write the component, then add it to <code>gallery/src/main.blood</code>.</p>
 <p>The version for blood-web is in <code>web/ui/</code>, with its styles in a <code>.css</code> file, and its gallery is <code>web/main.blood</code>. Both versions have the same names and parameters, unless their platforms do not allow it, and <code>npm test</code> compares them.</p>
 
 <h2>Requirements for components</h2>

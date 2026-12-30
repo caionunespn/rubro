@@ -126,6 +126,27 @@ ${h.run('rubro add card', h.cli.native.blocked)}
 ${h.only('native', h.run('rubro add card --force', h.cli.native.force))}
 ${h.only('web', h.run('rubro add card --force', h.cli.web.force))}
 
+<h2>Outras formas de instalar</h2>
+<p>O <code>rubro</code> é a melhor forma: ele descobre qual kit o seu app usa, atualiza os arquivos que você não editou e mostra as novidades. Estas formas entregam os mesmos arquivos, sem isso.</p>
+<h3>shadcn, pelo GitHub</h3>
+${h.only('native', h.cmd('npx shadcn@latest add caionunespn/rubro/card'))}
+${h.only('web', `${h.cmd('npx shadcn@latest add caionunespn/rubro/card-web')}
+<p>Os nomes dos componentes do blood-web terminam em <code>-web</code>.</p>`)}
+<h3>shadcn, como @rubro</h3>
+<p>Diga ao shadcn uma vez onde o Rubro está. Isto adiciona uma linha ao seu <code>package.json</code>:</p>
+${h.cmd('npx shadcn@latest registry add "@rubro=https://rubro-ui.pages.dev/r/{name}.json"')}
+${h.only('native', h.cmd('npx shadcn@latest add @rubro/card'))}
+${h.only('web', `${h.cmd('npx shadcn@latest add @rubro/card-web')}
+<p>Sem um <code>package.json</code>, use o endereço completo:</p>
+${h.cmd('npx shadcn@latest add https://rubro-ui.pages.dev/r/card-web.json')}`)}
+<h3>À mão</h3>
+<p>Copie os arquivos do fim da página de cada componente e os que ela diz que também são copiados.</p>
+<h3>Depois de instalar sem o rubro</h3>
+<ul>
+<li>Os arquivos começam com <code>namespace app.rubro</code>. Se o nome no seu <code>package.blood</code> não for <code>app</code>, troque essa linha em cada arquivo <code>.blood</code>, por exemplo para <code>namespace shop.rubro</code>.</li>
+<li>O shadcn grava em <code>src/ui/</code> no Blood Native e em <code>ui/</code> no blood-web. Se o seu código fica em outra pasta, mova os arquivos.</li>
+</ul>
+
 <h2>Atualização</h2>
 <p>Compare os seus arquivos com a versão mais recente do Rubro:</p>
 ${h.cmd('npx rubro@latest diff')}
@@ -249,7 +270,7 @@ ${h.note('Windows', '<p>Use o WSL ou siga os passos para Windows do <code>CONTRI
 
 <h2>Criar um componente</h2>
 ${h.cmd('npm run new countdown')}
-<p>O comando cria <code>gallery/src/ui/countdown.blood</code> e o teste dele, e adiciona uma linha ao <code>registry.json</code>. Escreva o componente e inclua-o em <code>gallery/src/main.blood</code>.</p>
+<p>O comando cria <code>gallery/src/ui/countdown.blood</code> e o teste dele, e adiciona uma linha ao <code>gallery/registry.json</code>. Escreva o componente e inclua-o em <code>gallery/src/main.blood</code>.</p>
 <p>A versão para blood-web fica em <code>web/ui/</code>, com os estilos em um arquivo <code>.css</code>, e a galeria dela é <code>web/main.blood</code>. As duas versões têm os mesmos nomes e parâmetros, a menos que a plataforma não permita, e o <code>npm test</code> compara as duas.</p>
 
 <h2>Requisitos para componentes</h2>

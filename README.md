@@ -34,6 +34,30 @@ These two lines are the same in both kits. In a blood-web app, your page also lo
 > [!WARNING]
 > Rubro is an early alpha, and so is what it is made for: blood-web is an experiment that its authors say not to rely on. Until Rubro 1.0, names and parameters can change between minor versions. The [changelog](CHANGELOG.md) lists every change.
 
+## Ways to install
+
+| | Blood Native | blood-web |
+| --- | --- | --- |
+| **`rubro`**, the best one | `npx rubro add calendar` | `npx rubro add calendar` |
+| **shadcn**, from GitHub | `npx shadcn@latest add caionunespn/rubro/calendar` | `npx shadcn@latest add caionunespn/rubro/calendar-web` |
+| **shadcn**, as `@rubro` | `npx shadcn@latest add @rubro/calendar` | `npx shadcn@latest add @rubro/calendar-web` |
+| **By hand** | Copy from [`gallery/src/ui`](gallery/src/ui) | Copy from [`web/ui`](web/ui) |
+
+All of them give you the same files. Only `rubro` finds out which kit your app uses, updates the files you have not edited, and shows what is new with `rubro diff`.
+
+For `@rubro`, tell shadcn once where it is. This adds a line to your `package.json`:
+
+```sh
+npx shadcn@latest registry add "@rubro=https://rubro-ui.pages.dev/r/{name}.json"
+```
+
+Without a `package.json`, use the full address: `npx shadcn@latest add https://rubro-ui.pages.dev/r/calendar-web.json`.
+
+Two things to know if you do not use `rubro`:
+
+- The files start with `namespace app.rubro`. If the name in your `package.blood` is not `app`, change that line in each `.blood` file, for example to `namespace shop.rubro`.
+- shadcn writes to `src/ui/` for Blood Native and to `ui/` for blood-web. If your code is in another folder, move them. If you copy by hand, also copy the files that the component needs, listed on its page in [the documentation](https://rubro-ui.pages.dev/components/).
+
 ## Why Rubro
 
 - **The code is yours.** There is no Rubro package to depend on. Change any line, and `rubro diff` shows what is new in the original.
