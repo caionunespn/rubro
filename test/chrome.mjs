@@ -25,7 +25,9 @@ export async function openChrome(folder, width) {
   if (!path) throw new Error('Chrome was not found. Set CHROME_PATH to where it is.')
   const server = await serve(folder)
   const profile = mkdtempSync(join(tmpdir(), 'rubro-chrome-'))
-  const chrome = spawn(path, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'])
+  // A computer without a mouse, such as the one of GitHub, would count as a phone: 4 is a fine pointer.
+  const mouse = '--blink-settings=primaryPointerType=4,availablePointerTypes=4'
+  const chrome = spawn(path, ['--headless=new', mouse, '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'])
   const address = await new Promise((done, fail) => {
     let text = ''
     chrome.on('error', fail).on('exit', () => fail(new Error(`Chrome ended: ${text}`)))
