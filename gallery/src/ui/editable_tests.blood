@@ -1,0 +1,92 @@
+namespace app.rubro
+
+@derive(Eq)
+priv enum EditMsg { Title(Edit) }
+
+@derive(Eq)
+priv struct Titled { title: Edit, wrong: bool = false, sent: u64 = 0 }
+
+priv fn draw_editable(s: Titled, mut v: native.View<EditMsg>) {
+    v.col("page", native.Style {}) { v =>
+        editable(mut v, "title", "Title", s.title, if s.wrong { "Write a title." } else { "" }, { move edit => .Title(move edit) })
+    }
+}
+
+// An empty title is not taken: it stays as the draft.
+priv fn on_editable(mut s: Titled, move msg: EditMsg, mut cmds: native.Cmds<EditMsg>) {
+    let _ = cmds
+    match move msg {
+        .Title(edit) => {
+            if edit.draft is .None && edit.text != s.title.text { s.sent += 1 }
+            s.wrong = edit.text == ""
+            s.title = if s.wrong { Edit { text: s.title.text.clone(), draft: .Some("") } } else { move edit }
+        }
+    }
+}
+
+priv fn editable_app(env: native.Env) -> native.Test<Titled, EditMsg> {
+    native.Test.open_in<Titled, EditMsg>(Titled { title: Edit { text: "Side A" } }, env, draw_editable, on_editable)
+}
+
+test "the done key takes the text without the spaces around it" {
+    let t = editable_app(native.Env {})
+    t.focus("page/title/line/input")
+    t.type_text("page/title/line/input", " Side B ")
+    assert t.app.state.title.text == "Side A"
+    t.submit("page/title/line/input")
+    assert t.app.state.title == Edit { text: "Side B" }
+    assert !t.has("page/title/line/undo")
+}
+
+test "leaving the input takes the text once" {
+    let t = editable_app(native.Env {})
+    t.focus("page/title/line/input")
+    t.type_text("page/title/line/input", "Side B")
+    t.blur("page/title/line/input")
+    t.wait(10.0)
+    assert t.app.state.title == Edit { text: "Side B" }
+    t.wait(100.0)
+    assert t.app.state.sent == 1
+}
+
+test "a button goes back to the old text" {
+    let t = editable_app(native.Env {})
+    assert !t.has("page/title/line/undo")
+    t.focus("page/title/line/input")
+    t.type_text("page/title/line/input", "Side B")
+    assert t.prop("page/title/line/undo", "accessibilityLabel") == "Undo, Title"
+    t.tap("page/title/line/undo")
+    assert t.app.state.title == Edit { text: "Side A" }
+    assert t.prop("page/title/line/input", "text") == "Side A"
+}
+
+test "a text that was not taken stays, with what is wrong" {
+    let t = editable_app(native.Env {})
+    t.focus("page/title/line/input")
+    t.type_text("page/title/line/input", "")
+    t.submit("page/title/line/input")
+    t.blur("page/title/line/input")
+    t.wait(100.0)
+    assert t.app.state.title == Edit { text: "Side A", draft: .Some("") }
+    assert t.text("page/title/note/error/text") == "Write a title."
+    assert t.prop("page/title/line/input", "accessibilityHint") == "Write a title."
+    t.tap("page/title/line/undo")
+    assert !t.has("page/title/note")
+}
+
+test "it looks like a text until it is pressed" {
+    let t = editable_app(native.Env {})
+    assert t.prop("page/title/line/rim", "borderWidth") == "0.0"
+    assert t.prop("page/title/line/input", "minHeight") == "48.0"
+    t.focus("page/title/line/input")
+    assert t.prop("page/title/line/rim", "borderWidth") == "1.0"
+}
+
+test "a screen reader hears the label of an editable" {
+    let ios = editable_app(native.Env {})
+    assert ios.prop("page/title/line/input", "accessibilityLabel") == "Title"
+    let android = editable_app(native.Env { platform: .Android })
+    assert android.prop("page/title/line/input", "accessibilityHint") == "Title"
+    assert android.prop("page/title/line/input", "multiline") == "true"
+    assert android.prop("page/title/line/input", "submitBehavior") == "blurAndSubmit"
+}

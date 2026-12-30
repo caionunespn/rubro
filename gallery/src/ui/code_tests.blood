@@ -1,0 +1,74 @@
+namespace app.rubro
+
+@derive(Eq)
+priv enum CodeSent { Typed(str) }
+
+priv fn draw_code(s: str, mut v: native.View<CodeSent>) {
+    v.col("page", native.Style {}) { v =>
+        code(mut v, "code", "Code", s, 6, if s == "000000" { .Error("Wrong code.") } else { .Ready }, { move text => .Typed(move text) })
+        code(mut v, "off", "Code", "12", 4, .Disabled, { move text => .Typed(move text) })
+    }
+}
+
+priv fn on_code(mut s: str, move msg: CodeSent, mut cmds: native.Cmds<CodeSent>) {
+    let _ = cmds
+    match move msg { .Typed(text) => { s = move text } }
+}
+
+priv fn code_app(env: native.Env) -> native.Test<str, CodeSent> { native.Test.open_in<str, CodeSent>("", env, draw_code, on_code) }
+
+test "each digit has its box" {
+    let t = code_app(native.Env {})
+    t.type_text("page/code/line/input", "12")
+    assert t.text("page/code/line/boxes/0/digit") == "1"
+    assert t.text("page/code/line/boxes/1/digit") == "2"
+    assert !t.has("page/code/line/boxes/2/digit")
+    assert t.has("page/code/line/boxes/5")
+    assert !t.has("page/code/line/boxes/6")
+}
+
+test "a pasted code loses its spaces, dashes and letters" {
+    for text in ["123 456", "123-456", "Code: 123456.", "1234567"] {
+        let t = code_app(native.Env {})
+        t.type_text("page/code/line/input", text)
+        assert t.app.state == "123456"
+    }
+}
+
+test "the next box shows where typing goes" {
+    let t = code_app(native.Env {})
+    assert t.prop("page/code/line/boxes/0", "borderWidth") == "1.0"
+    t.focus("page/code/line/input")
+    assert t.prop("page/code/line/boxes/0", "borderWidth") == "2.0"
+    t.type_text("page/code/line/input", "12")
+    assert t.prop("page/code/line/boxes/0", "borderWidth") == "1.0"
+    assert t.prop("page/code/line/boxes/2", "borderWidth") == "2.0"
+    t.type_text("page/code/line/input", "123456")
+    assert t.prop("page/code/line/boxes/5", "borderWidth") == "2.0"
+}
+
+test "the phone offers the code of a message" {
+    assert code_app(native.Env {}).prop("page/code/line/input", "textContentType") == "oneTimeCode"
+    assert code_app(native.Env { platform: .Android }).prop("page/code/line/input", "autoComplete") == "sms-otp"
+    assert code_app(native.Env {}).prop("page/code/line/input", "keyboardType") == "number-pad"
+}
+
+test "a screen reader meets one input, and the error" {
+    let t = code_app(native.Env { platform: .Android })
+    assert t.prop("page/code/line/input", "accessibilityLabel") == "Code, 6 digits"
+    assert t.prop("page/code/line/boxes", "importantForAccessibility") == "no-hide-descendants"
+    assert t.prop("page/code/line/boxes", "accessibilityElementsHidden") == "true"
+    t.type_text("page/code/line/input", "000000")
+    assert t.prop("page/code/line/input", "accessibilityHint") == "Code, 6 digits, Wrong code."
+    assert t.has("page/code/error")
+}
+
+test "digits go from left to right in every language" {
+    assert code_app(native.Env {}).prop("page/code/line", "direction") == "ltr"
+}
+
+test "a disabled code cannot be typed in" {
+    let t = code_app(native.Env {})
+    assert t.prop("page/off/line/input", "editable") == "false"
+    assert t.prop("page/off/line/input", "accessibilityState").contains("true")
+}

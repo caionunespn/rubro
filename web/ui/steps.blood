@@ -1,0 +1,21 @@
+namespace app.rubro
+
+// "Step 2 of 4". Change it for an app in another language.
+const STEPS_WORD: str = "Step"
+const STEPS_OF: str = "of"
+
+/// How far somebody is in a few pages that follow each other, such as signing up or
+/// paying. `now` is the place of the open page, from 0:
+/// `rubro.steps(mut v, "steps", ["Address", "Payment", "Review"], s.step)`.
+/// It only shows: go on and back with buttons.
+pub fn steps<Msg: std.Storable>(mut v: web.View<Msg>, key: str, titles: Vec<str>, now: u64) {
+    if titles.is_empty() { return }
+    let at = std.num.min(now, titles.len() - 1)
+    v.div(key: key, class: "rubro-steps", role: "status") { v =>
+        v.p(class: "rubro-steps-place") { v => v.text("$STEPS_WORD ${at + 1} $STEPS_OF ${titles.len()}") }
+        v.p(class: "rubro-steps-title") { v => v.text(titles[at]) }
+        v.div(class: "rubro-steps-bar", decorative: true) { v =>
+            for i in 0..titles.len() { v.leaf("span", class: if i <= at { "rubro-steps-done" } else { "rubro-steps-next" }) }
+        }
+    }
+}

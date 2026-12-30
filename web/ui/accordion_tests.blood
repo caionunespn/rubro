@@ -1,0 +1,17 @@
+namespace app.rubro
+
+test "a closed accordion is a heading with a button, and its body is not on the page" {
+    let html = html_of({ v => accordion(mut v, "a", "Why?", false, .Sent) { v => v.text("Because") } })
+    assert html.contains("<h3") && html.contains("<button") && html.contains("aria-expanded=\"false\"")
+    assert !html.contains("Because") && !html.contains("aria-controls")
+}
+
+test "an open one names its body" {
+    let html = html_of({ v => accordion(mut v, "a", "Why?", true, .Sent) { v => v.text("Because") } })
+    assert html.contains("aria-expanded=\"true\"") && names(html, "aria-controls") && html.contains("Because")
+}
+
+test "a press sends the message, and a disabled one says so" {
+    assert sent_by({ v => accordion(mut v, "a", "Why?", false, .Sent) { _ => } }) == [.Sent]
+    assert html_of({ v => accordion_with(mut v, "a", "Why?", false, true, .Sent) { _ => } }).contains(" disabled")
+}

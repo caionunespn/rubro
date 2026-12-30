@@ -1,0 +1,26 @@
+.rubro-tabs { display: flex; flex-wrap: wrap; }
+.rubro-tab {
+  flex: 1 0 auto;
+  min-height: 48px;
+  max-width: 100%;
+  margin: 0;
+  padding: 12px 12px 10px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: linear-gradient(var(--rubro-line), var(--rubro-line)) bottom / 100% 1px no-repeat border-box;
+  color: var(--rubro-soft);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.375;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.rubro-tab[aria-selected="true"] { border-bottom-color: var(--rubro-accent); color: var(--rubro-ink); }
+/* A phone keeps the hover on the last thing that was touched. */
+@media (hover: hover) { .rubro-tab:hover { color: var(--rubro-ink); } }
+.rubro-tab:active { opacity: 0.6; }
+.rubro-tab:disabled { color: var(--rubro-soft); cursor: default; opacity: 0.5; }
+.rubro-tab:focus-visible { outline-offset: -2px; border-radius: 6px; }
+.rubro-tabs-panel { min-width: 0; padding-top: 16px; }
+@media (forced-colors: active) { .rubro-tab:not([aria-selected="true"]) { border-bottom-color: Canvas; } .rubro-tab[aria-selected="true"] { border-bottom-color: Highlight; } }

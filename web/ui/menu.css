@@ -1,0 +1,32 @@
+.rubro-menu { display: flex; flex-direction: column; }
+.rubro-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--rubro-line);
+  background: transparent;
+  color: var(--rubro-ink);
+  font: inherit;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.rubro-menu-item:last-child { border-bottom: 0; }
+.rubro-menu-item > :not(.rubro-icon) { flex: 1; min-width: 0; }
+.rubro-menu-danger { color: var(--rubro-danger); }
+.rubro-menu-item:active { opacity: 0.6; }
+.rubro-menu-item:disabled { color: var(--rubro-soft); cursor: default; opacity: 1; }
+.rubro-menu-item:focus-visible { outline-offset: -2px; }
+
+@media (min-width: 640px) {
+  .rubro-sheet[data-placed] .rubro-menu { margin: 0 -8px; }
+  .rubro-sheet[data-placed] .rubro-menu-item { min-height: 40px; padding: 8px; border: 0; border-radius: 10px; font-size: 1rem; }
+  .rubro-sheet[data-placed] .rubro-menu-item:enabled:is(:hover, :focus) { background: var(--rubro-fill); }
+}

@@ -1,0 +1,79 @@
+namespace app.rubro
+
+// How many options are drawn at once. More make the list slow to open, and nobody
+// reads them: a few letters find the right one.
+const COMBOBOX_MOST: u64 = 60
+
+// The texts of the list. Change them for an app in another language.
+const COMBOBOX_FIND: str = "Search"
+const COMBOBOX_NONE: str = "Nothing found"
+const COMBOBOX_REST: str = "Search to see the others"
+
+/// A list with a search above it, for more options than anybody wants to scroll
+/// through, such as cities. Open it with a `select_button`: it hangs from that button,
+/// and on a phone it is a `sheet`. Draw it last on the page, for as long as it is open.
+/// `find` is the text of the search, which `typed` changes. Capital letters and accents
+/// make no difference.
+///
+/// `send` gets the place of the pressed option in `options`, from 0: close the list
+/// and empty `find` in the same step of your `on`.
+pub fn combobox<Msg: std.Clone + std.Storable>(mut v: web.View<Msg>, key: str, title: str, options: Vec<str>, picked: Option<u64>, find: str, move close: Msg, typed: |move str| -> Msg, send: |u64| -> Msg) {
+    sheet_of(mut v, key, title, true, move close) { v =>
+        let name = v.child_id("title")
+        v.el("rubro-arrows", class: "rubro-combobox") { v =>
+            v.attr("data-way", "column")
+            search(mut v, "find", COMBOBOX_FIND, find, typed)
+            let want = plain_letters(find)
+            let found = 0u64
+            v.div(key: "options", class: "rubro-combobox-options", role: "listbox") { v =>
+                v.aria(.LabelledBy(name))
+                for i in 0..options.len() {
+                    if want != "" && !plain_letters(options[i]).contains(want) { continue }
+                    found += 1
+                    if found > COMBOBOX_MOST { break }
+                    combobox_option(mut v, "$i", options[i], picked == .Some(i), send(i))
+                }
+            }
+            // Always there, because a screen reader only says a status that changes.
+            v.p(key: "end", class: "rubro-combobox-end", role: "status") { v =>
+                v.text(if found == 0 { COMBOBOX_NONE } else if found > COMBOBOX_MOST { COMBOBOX_REST } else { "" })
+            }
+        }
+    }
+}
+
+priv fn combobox_option<Msg: std.Clone + std.Storable>(mut v: web.View<Msg>, key: str, title: str, on: bool, move msg: Msg) {
+    v.el("button", key: key, class: "rubro-combobox-option", role: "option", tab: .Skip) { v =>
+        v.attr("type", "button")
+        v.attr("data-stop", "")
+        v.aria(.Selected(on))
+        v.on_click(msg.clone())
+        v.span { v => v.text(title) }
+        if on { icon(mut v, "check", .Check, 22.0) }
+    }
+}
+
+// The letters of the languages of Europe that have an accent, and what people type for them.
+const ACCENTS: [[str; 2]; 18] = [
+    ["a", "àáâãäåāăą"], ["ae", "æ"], ["c", "çćĉċč"], ["d", "ďđð"], ["e", "èéêëēĕėęě"], ["g", "ĝğġģ"]
+    ["i", "ìíîïĩīĭįı"], ["l", "ĺļľł"], ["n", "ñńņň"], ["o", "òóôõöøōŏő"], ["oe", "œ"], ["r", "ŕŗř"]
+    ["s", "śŝşšș"], ["ss", "ß"], ["t", "ţťț"], ["u", "ùúûüũūŭůűų"], ["y", "ýÿ"], ["z", "źżž"]
+]
+
+// "São Paulo" is "sao paulo", so both find it.
+priv fn plain_letters(text: str) -> str {
+    let plain = ""
+    for c in std.text.lower(text).chars() {
+        // An accent can also be a character of its own.
+        if c >= 0x300 && c <= 0x36F { continue }
+        if c < 0x80 { std.text.push_scalar(mut plain, c) } else { plain.push(plain_letter(std.text.from_scalar(c))) }
+    }
+    plain
+}
+
+priv fn plain_letter(letter: str) -> str {
+    for pair in ACCENTS {
+        if pair[1].contains(letter) { return pair[0].clone() }
+    }
+    letter.clone()
+}

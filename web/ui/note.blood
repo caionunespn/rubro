@@ -1,0 +1,47 @@
+namespace app.rubro
+
+/// If an input can be used, and what is wrong with it, such as `.Error("Choose one.")`.
+@derive(Eq)
+pub enum InputState { Ready, Disabled, Error(str) }
+
+/// Some help under an input. The input names it, so that a screen reader reads both:
+/// `v.aria(.DescribedBy(v.child_id("hint")))`, from the place where the note is drawn.
+pub fn note<Msg: std.Storable>(mut v: web.View<Msg>, key: str, text: str) {
+    v.p(key: key, class: "rubro-note") { v =>
+        v.attr("id", "bw-${v.scope_id().raw()}")
+        v.text(text)
+    }
+}
+
+/// What is wrong with an input. The mark says so without the color, and a screen
+/// reader reads it when it comes, and again with the input that names it.
+pub fn note_error<Msg: std.Storable>(mut v: web.View<Msg>, key: str, text: str) {
+    v.p(key: key, class: "rubro-note rubro-note-error", role: "alert") { v =>
+        v.attr("id", "bw-${v.scope_id().raw()}")
+        v.span(class: "rubro-note-mark", decorative: true) { v => v.text("!") }
+        v.span { v => v.text(text) }
+    }
+}
+
+// What an input says about its `state`. `error` is the `note_error` that is with it.
+priv fn input_state<Msg: std.Storable>(mut v: web.View<Msg>, state: InputState, error: web.Id) {
+    if state is .Error(_) {
+        v.aria(.Invalid(true))
+        v.aria(.DescribedBy(error))
+    }
+}
+
+// Inputs of which one can be chosen, such as in a `radio`. `look` is their class, and
+// `body` gets the name that makes them belong together.
+priv fn choice<Msg: std.Storable>(mut v: web.View<Msg>, key: str, look: str, label: str, state: InputState, body: |mut web.View<Msg>, str| -> ()) {
+    v.el("fieldset", key: key, class: look, role: "radiogroup", disabled: state is .Disabled) { v =>
+        let error = v.child_id("error")
+        input_state(mut v, state, error)
+        v.el("legend") { v =>
+            v.class("$look-label")
+            v.text(label)
+        }
+        if state is .Error(text) { note_error(mut v, "error", text) }
+        body(mut v, "bw-${v.scope_id().raw()}")
+    }
+}

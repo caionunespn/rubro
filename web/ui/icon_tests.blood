@@ -1,0 +1,13 @@
+namespace app.rubro
+
+test "an icon is hidden from a screen reader, and its button has a name" {
+    let html = html_of({ v => icon_button(mut v, "like", .Heart, "Like", .Sent) })
+    assert html.contains("aria-label=\"Like\"") && html.contains("title=\"Like\"") && html.contains("aria-hidden=\"true\"")
+    assert sent_by({ v => icon_button(mut v, "like", .Heart, "Like", .Sent) }) == [.Sent]
+    assert html_of({ v => icon_button_with(mut v, "like", .Heart, "Like", true, .Sent) }).contains(" disabled")
+}
+
+test "an icon has the size it is given" {
+    let html = html_of({ v => icon(mut v, "i", .Plus, 20.0) })
+    assert html.contains("data-icon=\"Plus\"") && html.contains("width: 20.0px; height: 20.0px")
+}

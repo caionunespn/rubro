@@ -1,0 +1,8 @@
+namespace app.rubro
+
+test "a share outside of 0 to 1 counts as the nearest one" {
+    let shares: [(f32, str); 5] = [(0.424, "42"), (-1.0, "0"), (2.0, "100"), (0.0 / 0.0, "0"), (1.0, "100")]
+    for (share, percent) in shares {
+        assert html_of({ v => progress(mut v, "p", "Download", share) }).contains("aria-label=\"Download\" max=\"100\" value=\"$percent\"")
+    }
+}

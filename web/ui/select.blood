@@ -1,0 +1,71 @@
+namespace app.rubro
+
+/// The browser's own list of options, for more of them than `radio` has room for.
+/// `picked` is the place of the chosen one, from 0. Before there is one, `hint` shows,
+/// such as "Choose a genre". `send` gets the place of the new one:
+/// `rubro.select(mut v, "genre", "Genre", genres(), s.genre, "Choose a genre", { i => .Genre(i) })`.
+pub fn select<Msg: std.Storable>(mut v: web.View<Msg>, key: str, label: str, options: Vec<str>, picked: Option<u64>, hint: str, send: |u64| -> Msg) {
+    select_with(mut v, key, label, options, picked, hint, .Ready, send)
+}
+
+/// A select that can also be disabled or wrong.
+pub fn select_with<Msg: std.Storable>(mut v: web.View<Msg>, key: str, label: str, options: Vec<str>, picked: Option<u64>, hint: str, state: InputState, send: |u64| -> Msg) {
+    v.div(key: key, class: "rubro-field") { v =>
+        let error = v.child_id("error")
+        field_label(mut v, label)
+        v.div(class: "rubro-select") { v =>
+            v.el("select", key: "input", class: "rubro-field-input rubro-select-box", disabled: state is .Disabled) { v =>
+                v.attr("id", "bw-${v.scope_id().raw()}")
+                if picked is .None { v.attr("data-empty", "") }
+                input_state(mut v, state, error)
+                v.value(if picked is .Some(i) { "$i" } else { "" })
+                v.on(web.CHANGE) { ev =>
+                    let place = std.num.parse_u64(ev.value) catch { _ => return .None }
+                    .Some(send(place))
+                }
+                if picked is .None {
+                    v.el("option", key: "hint", disabled: true, hidden: true) { v =>
+                        v.attr("value", "")
+                        v.text(hint)
+                    }
+                }
+                for i in 0..options.len() {
+                    let place = "$i"
+                    v.el("option", key: place) { v =>
+                        v.attr("value", "$i")
+                        v.text(options[i])
+                    }
+                }
+            }
+            icon(mut v, "icon", .Down, 20.0)
+        }
+        if state is .Error(text) { note_error(mut v, "error", text) }
+    }
+}
+
+/// Looks like a `select`, and opens something of yours that chooses, such as a
+/// `combobox` or a `calendar` in a `sheet`. `value` is the chosen thing in words, and
+/// if it is empty `hint` shows.
+pub fn select_button<Msg: std.Clone + std.Storable>(mut v: web.View<Msg>, key: str, label: str, value: str, hint: str, state: InputState, move msg: Msg) {
+    v.div(key: key, class: "rubro-field") { v =>
+        let error = v.child_id("error")
+        let name = v.child_id("label")
+        v.span(class: "rubro-field-label") { v =>
+            v.attr("id", "bw-${name.raw()}")
+            v.text(label)
+        }
+        v.el("button", key: "input", class: "rubro-field-input rubro-select-box rubro-select", disabled: state is .Disabled) { v =>
+            let id = "bw-${v.scope_id().raw()}"
+            v.attr("type", "button")
+            v.attr("id", id)
+            v.attr("aria-haspopup", "dialog")
+            v.attr("aria-labelledby", "bw-${name.raw()} $id")
+            if value.is_empty() { v.attr("data-empty", "") }
+            input_state(mut v, state, error)
+            v.on_click(msg.clone())
+            v.span { v => v.text(if value.is_empty() { hint } else { value }) }
+            icon(mut v, "icon", .Down, 20.0)
+        }
+        if state is .Error(text) { note_error(mut v, "error", text) }
+    }
+}

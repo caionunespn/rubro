@@ -1,0 +1,22 @@
+namespace app
+
+@derive(Default, web.Wire)
+pub struct State { city: Option<u64> = .None }
+
+@derive(Eq)
+pub enum Msg { Pick(u64) }
+
+pub fn on(mut s: State, move msg: Msg, mut _cmds: web.Cmds<Msg>) {
+    match move msg { .Pick(i) => { s.city = .Some(i) } }
+}
+
+pub fn draw(s: State, mut v: web.View<Msg>) {
+    v.main_el { v =>
+        rubro.select(mut v, "city", "City", ["Fortaleza", "Recife", "Salvador"], s.city, "Choose a city", { i => .Pick(i) })
+    }
+}
+
+priv fn islands(mut b: web.Bundle) { b.add(web.Part.new("app", draw, on)) }
+
+@export("bw_call")
+pub fn bw_call(op: u32, h: u64, arg: u32, input: [u8], mut out: [u8]) -> u64 { web.abi.serve(islands, op, h, arg, input, mut out) }

@@ -1,0 +1,42 @@
+namespace app
+
+const NOT_EMAIL: str = "Enter a valid email address."
+
+@derive(Default, web.Wire)
+pub struct State {
+    email: str = ""
+    wrong: bool = false
+}
+
+@derive(Eq)
+pub enum Msg {
+    Email(str)
+    Send
+}
+
+pub fn on(mut s: State, move msg: Msg, mut _cmds: web.Cmds<Msg>) {
+    match move msg {
+        .Email(text) => {
+            s.email = move text
+            s.wrong = false
+        }
+        .Send => { s.wrong = !s.email.contains("@") }
+    }
+}
+
+pub fn draw(s: State, mut v: web.View<Msg>) {
+    let note: rubro.FieldNote = if s.wrong { .Error(NOT_EMAIL.clone()) } else { .Hint("One email a month.") }
+    v.main_el { v =>
+        // The form also sends with Enter. `novalidate` leaves the check to this app.
+        v.form("form", "#", { move _ => .Send }) { v =>
+            v.attr("novalidate", "")
+            rubro.field(mut v, "email", "Email", s.email, note, web.FieldOptions { kind: .Email, autocomplete: "email", placeholder: "you@example.com" }) { move text => .Email(move text) }
+            rubro.button_submit(mut v, "send", "Sign up", .Primary, .Ready)
+        }
+    }
+}
+
+priv fn islands(mut b: web.Bundle) { b.add(web.Part.new("app", draw, on)) }
+
+@export("bw_call")
+pub fn bw_call(op: u32, h: u64, arg: u32, input: [u8], mut out: [u8]) -> u64 { web.abi.serve(islands, op, h, arg, input, mut out) }

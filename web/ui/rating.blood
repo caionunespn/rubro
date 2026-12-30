@@ -1,0 +1,30 @@
+namespace app.rubro
+
+const STARS: u64 = 5
+
+// What a screen reader says for each star: "3 of 5 stars". Change it for an app in another language.
+const STARS_OF: str = "of"
+const STARS_UNIT: str = "stars"
+
+/// Give one to five stars. `stars` is 0 before there is an answer:
+/// `rubro.rating(mut v, "stars", "How was it?", s.stars, .Ready, { n => .Stars(n) })`.
+/// A screen reader meets one choice of five, as in `radio`.
+pub fn rating<Msg: std.Storable>(mut v: web.View<Msg>, key: str, label: str, stars: u64, state: InputState, send: |u64| -> Msg) {
+    choice(mut v, key, "rubro-rating", label, state) { v, group =>
+        v.div(class: "rubro-rating-stars") { v =>
+            for n in 1..STARS + 1 {
+                let place = "$n"
+                v.label(key: place, class: if n <= stars { "rubro-rating-star rubro-rating-on" } else { "rubro-rating-star" }) { v =>
+                    let name = "$n $STARS_OF $STARS $STARS_UNIT"
+                    v.el("input", key: "input", class: "rubro-rating-input", label: name) { v =>
+                        v.attr("type", "radio")
+                        v.attr("name", group)
+                        v.core.set_bool_prop("checked", n == stars)
+                        v.on(web.CHANGE) { _ => .Some(send(n)) }
+                    }
+                    icon(mut v, "star", .Star, 32.0)
+                }
+            }
+        }
+    }
+}

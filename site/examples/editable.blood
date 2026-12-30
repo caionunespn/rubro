@@ -1,0 +1,33 @@
+namespace app
+
+@derive(Eq, std.Json)
+pub struct State {
+    title: rubro.Edit = rubro.Edit { text: "Side A" }
+    wrong: bool = false
+}
+
+@derive(Eq)
+pub enum Msg { Title(rubro.Edit) }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    let _ = cmds
+    match move msg {
+        .Title(title) => {
+            // An empty title is not taken: it stays as the draft, with the old text.
+            s.wrong = title.draft is .None && title.text == ""
+            s.title = if s.wrong { rubro.Edit { text: s.title.text.clone(), draft: .Some("") } } else { move title }
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.col("page", native.Style {
+        flex: 1.0
+        padding_x: 20.0
+        padding_top: v.env.top + 24.0
+        gap: 16.0
+        background: rubro.theme(v.env.dark).page
+    }) { v =>
+        rubro.editable(mut v, "title", "Title", s.title, if s.wrong { "Write a title." } else { "" }, { move title => .Title(move title) })
+    }
+}

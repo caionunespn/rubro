@@ -1,0 +1,17 @@
+namespace app.rubro
+
+/// What a status is about. `Success` went well, `Warning` needs attention soon
+/// and `Danger` is an error. `Neutral` says none of these.
+@derive(Copy, Eq)
+pub enum Tone { Neutral, Success, Warning, Danger }
+
+/// The class with the colors of a status: `v.class(rubro.tone(.Success))`. Inside
+/// it, `--rubro-tone-ink` is for text and icons on `--rubro-tone-back`.
+pub fn tone(kind: Tone) -> str {
+    match kind {
+        .Neutral => "rubro-tone-neutral"
+        .Success => "rubro-tone-success"
+        .Warning => "rubro-tone-warning"
+        .Danger => "rubro-tone-danger"
+    }
+}

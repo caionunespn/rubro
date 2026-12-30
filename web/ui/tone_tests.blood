@@ -1,0 +1,8 @@
+namespace app.rubro
+
+test "each status has colors of its own" {
+    let all: [Tone; 4] = [.Neutral, .Success, .Warning, .Danger]
+    for i in 0..all.len() {
+        for j in 0..i { assert tone(all[i]) != tone(all[j]) }
+    }
+}

@@ -1,0 +1,38 @@
+.rubro-radio { min-width: 0; margin: 0; padding: 0; border: 0; }
+.rubro-radio-label { padding: 0; color: var(--rubro-ink); font-size: 0.9375rem; font-weight: 500; line-height: 1.4; }
+.rubro-radio-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  color: var(--rubro-ink);
+  font-size: 1.0625rem;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.rubro-radio-line:has(:disabled) { color: var(--rubro-soft); cursor: default; }
+.rubro-radio-texts { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rubro-radio-detail { color: var(--rubro-soft); font-size: 0.9375rem; line-height: 1.4; }
+
+/* The ring stays in the middle of the first line, at any size of letters: `font` gives
+   it the height of that line. */
+.rubro-radio-ring {
+  appearance: none;
+  font: inherit;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: calc((1lh - 24px) / 2) 0 0;
+  border: 2px solid var(--rubro-soft);
+  border-radius: 50%;
+  background: transparent;
+  cursor: inherit;
+}
+.rubro-radio[aria-invalid="true"] .rubro-radio-ring:enabled { border-color: var(--rubro-danger); }
+.rubro-radio-ring:checked { border-color: var(--rubro-accent); }
+.rubro-radio-ring:checked::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--rubro-accent); }
+.rubro-radio-ring:disabled { opacity: 0.5; }
+@media (forced-colors: active) { .rubro-radio-ring { appearance: auto; } .rubro-radio-ring::before { content: none !important; } }

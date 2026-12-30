@@ -1,0 +1,83 @@
+namespace app.rubro
+
+const SCALE: SliderScale = SliderScale { low: 0, high: 100, step: 5, width: 324.0 }
+
+@derive(Eq)
+priv enum SliderSent { To(Slide) }
+
+// 324 points leave 200 for the knob to move, so one step is 10 points. A drag
+// begins after 8, so these go 8 further.
+priv fn draw_slider(s: Slide, mut v: native.View<SliderSent>) {
+    v.col("page", native.Style {}) { v =>
+        slider(mut v, "volume", "Volume", "${s.value}%", s, SCALE, { to => .To(to) })
+        slider(mut v, "off", "Volume", "${s.value}%", s, SliderScale { disabled: true, ..SCALE }, { to => .To(to) })
+    }
+}
+
+priv fn on_slider(mut s: Slide, move msg: SliderSent, mut cmds: native.Cmds<SliderSent>) {
+    let _ = cmds
+    match move msg { .To(to) => { s = to } }
+}
+
+priv fn slider_app() -> native.Test<Slide, SliderSent> { native.Test.open<Slide, SliderSent>(Slide { value: 40 }, draw_slider, on_slider) }
+
+test "a finger moves the value by whole steps" {
+    let t = slider_app()
+    t.drag("page/volume/line/track", 60.0, 0.0, 200.0)
+    assert t.app.state.value == 65
+    assert t.text("page/volume/words/value") == "65%"
+    t.drag("page/volume/line/track", -38.0, 0.0, 200.0)
+    assert t.app.state.value == 50
+}
+
+test "a slider stops at its ends" {
+    let t = slider_app()
+    t.drag("page/volume/line/track", 900.0, 0.0, 200.0)
+    assert t.app.state.value == 100
+    assert t.prop("page/volume/line/more", "accessibilityState").contains("true")
+    t.drag("page/volume/line/track", -900.0, 0.0, 200.0)
+    assert t.app.state.value == 0
+    assert t.prop("page/volume/line/less", "accessibilityState").contains("true")
+}
+
+test "scrolling the page changes nothing" {
+    let t = slider_app()
+    t.press("page/volume/line/track")
+    t.move_by("page/volume/line/track", 58.0, 0.0, 100.0)
+    assert t.app.state.value == 65
+    t.cancel("page/volume/line/track")
+    assert t.app.state.value == 40
+}
+
+test "the buttons do the same without a drag, and say the value" {
+    let t = slider_app()
+    t.tap("page/volume/line/more")
+    assert t.app.state.value == 45
+    t.tap("page/volume/line/less")
+    t.tap("page/volume/line/less")
+    assert t.app.state.value == 35
+    assert t.prop("page/volume/line/less", "accessibilityLabel") == "Decrease, Volume, 35%"
+    assert t.prop("page/volume/line/less", "width") == "48.0"
+}
+
+test "a disabled slider stays" {
+    let t = slider_app()
+    t.drag("page/off/line/track", 50.0, 0.0, 200.0)
+    t.tap("page/off/line/more")
+    assert t.app.state.value == 40
+    assert t.prop("page/off/line/more", "accessibilityState").contains("true")
+}
+
+test "a scale that its step does not fit still reaches its end" {
+    let scale = SliderScale { low: 10, high: 25, step: 10, width: 324.0 }
+    let end = scale.follow(Slide { value: 10, from: 10 }, native.Drag { phase: .Move, x: 200.0 }, 200.0)
+    assert end.value == 25
+    assert scale.go(20, 10).value == 25
+    assert scale.go(10, -10).value == 10
+}
+
+test "a scale without room does not break" {
+    let none = SliderScale { low: 5, high: 5, step: 0, width: 0.0 }
+    assert none.share(5) == 0.0
+    assert none.follow(Slide { value: 5 }, native.Drag { phase: .Start, x: 9.0 }, 1.0).value == 5
+}

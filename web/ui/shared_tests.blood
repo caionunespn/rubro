@@ -1,0 +1,53 @@
+namespace app.rubro
+
+// What the tests of all components share. Any message of theirs counts.
+@derive(Eq, Show)
+priv enum Sent { Sent, On(bool), At(u64), To(i64), Text(str), Moved(u64, u64) }
+
+priv fn html_of(draw: |mut web.View<Sent>| -> ()) -> str {
+    let v = web.View.from_core<Sent>(web.ViewCore.new_ssr(1024))
+    draw(mut v)
+    let web.View { core, routed: _ } = v
+    core.into_ssr_html()
+}
+
+/// What is sent when each thing that listens is pressed, in their order on the page.
+priv fn sent_by(draw: |mut web.View<Sent>| -> ()) -> Vec<Sent> { sent_with("", false, draw) }
+
+/// The same, for inputs that then have that `value`, or are `checked`.
+priv fn sent_with(value: str, checked: bool, draw: |mut web.View<Sent>| -> ()) -> Vec<Sent> {
+    let page = web.View.from_core<Sent>(web.ViewCore.new_render(web.Store.new(), false))
+    draw(mut page)
+    let web.View { core: drawn, routed: _ } = page
+    let out: Vec<Sent> = []
+    for h in drawn.tree.handlers {
+        let event = web.WireOut.new()
+        if h.ev_code == web.EV_INPUT || h.ev_code == web.EV_CHANGE {
+            event.str(value)
+            event.u8(if checked { 1 } else { 0 })
+            event.u8(0)
+        } else {
+            event.u8(0)
+            event.f32(0.0)
+            event.f32(0.0)
+        }
+        let v = web.View.from_core<Sent>(web.ViewCore.new_route(web.Store.new(), .Dom { handler_id: h.id, ev_code: h.ev_code }, event.into_vec()))
+        draw(mut v)
+        let web.View { core: _, routed } = v
+        for msg in move routed { out.push(move msg) }
+    }
+    out
+}
+
+priv fn times(html: str, piece: str) -> u64 { html.split(piece).len() - 1 }
+
+/// If an attribute such as `aria-describedby` is there, and names only things that are too.
+priv fn names(html: str, attribute: str) -> bool {
+    let parts = html.split(" $attribute=\"")
+    for i in 1..parts.len() {
+        for id in parts[i].split("\"")[0].split(" ") {
+            if !html.contains(" id=\"$id\"") { return false }
+        }
+    }
+    parts.len() > 1
+}

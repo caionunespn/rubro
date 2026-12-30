@@ -1,0 +1,26 @@
+/* The look of each window wins over this one, in whatever order the styles load. */
+:where(.rubro-modal) {
+  position: fixed;
+  inset: 0 0 var(--rubro-hidden, 0px);
+  z-index: 10;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: var(--rubro-card);
+  color: var(--rubro-ink);
+  overscroll-behavior: contain;
+}
+.rubro-modal:focus { outline: none; }
+.rubro-modal::backdrop { background: light-dark(rgb(0 0 0 / 0.4), rgb(0 0 0 / 0.6)); }
+@media (forced-colors: active) { .rubro-modal { border: 1px solid; } }
+
+/* The page behind stays where it is, and keeps the room of its scrollbar if it had one. */
+:root:has(.rubro-modal:modal) { overflow: hidden; }
+:root:has(.rubro-modal[data-scrollbar]:modal) { scrollbar-gutter: stable; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .rubro-modal { animation: rubro-modal-in 0.2s ease-out; }
+  .rubro-modal::backdrop { animation: rubro-modal-dim 0.2s ease-out; }
+}
+@keyframes rubro-modal-in { from { translate: 0 16px; opacity: 0; } }
+@keyframes rubro-modal-dim { from { opacity: 0; } }

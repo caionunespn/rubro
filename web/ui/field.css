@@ -1,0 +1,22 @@
+.rubro-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.rubro-field-label { color: var(--rubro-ink); font-size: 0.9375rem; font-weight: 500; line-height: 1.4; }
+
+/* A phone zooms into an input with letters below 16 pixels. */
+.rubro-field-input {
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 11px 15px;
+  border: 1px solid var(--rubro-rim);
+  border-radius: 14px;
+  background: var(--rubro-card);
+  color: var(--rubro-ink);
+  font: inherit;
+  font-size: max(1rem, 16px);
+  line-height: 1.5;
+}
+.rubro-field-input::placeholder { color: var(--rubro-soft); opacity: 1; }
+.rubro-field-input:focus-visible { border-color: var(--rubro-ink); outline: 1px solid var(--rubro-ink); outline-offset: 0; }
+.rubro-field-input[aria-invalid="true"] { border-color: var(--rubro-danger); }
+.rubro-field-input[aria-invalid="true"]:focus-visible { outline-color: var(--rubro-danger); }
+.rubro-field-input:disabled { border-color: var(--rubro-line); background: var(--rubro-page); color: var(--rubro-soft); opacity: 1; }

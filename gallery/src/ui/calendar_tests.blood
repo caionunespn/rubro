@@ -1,0 +1,99 @@
+namespace app.rubro
+
+@derive(Copy, Eq, std.Json)
+priv struct CalendarState { month: Day = Day { year: 2027, month: 1, day: 1 }, picked: Option<Day> = .None }
+
+@derive(Eq)
+priv enum CalendarSent { Turn(Day), Pick(Day) }
+
+// From January 10 to February 20 of 2027, without Sundays.
+priv fn draw_calendar(s: CalendarState, mut v: native.View<CalendarSent>) {
+    let page = CalendarPage { month: s.month, picked: s.picked, first: Day { year: 2027, month: 1, day: 10 }, last: Day { year: 2027, month: 2, day: 20 } }
+    v.col("page", native.Style {}) { v => calendar(mut v, "day", page, { d => d.weekday() != 0 }, { d => .Turn(d) }, { d => .Pick(d) }) }
+}
+
+priv fn on_calendar(mut s: CalendarState, move msg: CalendarSent, mut cmds: native.Cmds<CalendarSent>) {
+    let _ = cmds
+    match move msg {
+        .Turn(month) => { s.month = month }
+        .Pick(day) => { s.picked = .Some(day) }
+    }
+}
+
+priv fn calendar_app() -> native.Test<CalendarState, CalendarSent> { native.Test.open<CalendarState, CalendarSent>(CalendarState {}, draw_calendar, on_calendar) }
+
+test "days know their weekday, in leap years and at the turn of a century" {
+    assert (Day { year: 2026, month: 12, day: 29 }).weekday() == 2
+    assert (Day { year: 2024, month: 2, day: 29 }).weekday() == 4
+    assert (Day { year: 2000, month: 1, day: 1 }).weekday() == 6
+    assert (Day { year: 1900, month: 3, day: 1 }).weekday() == 4
+}
+
+test "months have their days" {
+    assert (Day { year: 2024, month: 2, day: 1 }).length() == 29
+    assert (Day { year: 2100, month: 2, day: 1 }).length() == 28
+    assert (Day { year: 2000, month: 2, day: 1 }).length() == 29
+    assert (Day { year: 2026, month: 4, day: 1 }).length() == 30
+    assert (Day { year: 2026, month: 12, day: 31 }).months(1) == Day { year: 2027, month: 1, day: 1 }
+    assert (Day { year: 2027, month: 1, day: 5 }).months(-1) == Day { year: 2026, month: 12, day: 1 }
+}
+
+test "a month starts under its weekday and has all its days" {
+    let t = calendar_app()
+    assert t.text("page/day/head/title") == "January 2027"
+    // The first of January of 2027 is a Friday.
+    assert t.has("page/day/w0/b4")
+    assert t.has("page/day/w0/d1")
+    assert !t.has("page/day/w0/d3")
+    assert t.has("page/day/w5/d31")
+    assert !t.has("page/day/w6")
+}
+
+test "a pressed day is chosen" {
+    let t = calendar_app()
+    t.tap("page/day/w2/d12")
+    assert t.app.state.picked == .Some(Day { year: 2027, month: 1, day: 12 })
+    assert t.prop("page/day/w2/d12", "accessibilityState").contains("\"selected\":true")
+    assert t.prop("page/day/w2/d13", "accessibilityState").contains("\"selected\":false")
+}
+
+test "days outside the limits and closed ones cannot be chosen" {
+    let t = calendar_app()
+    for path in ["w1/d9", "w3/d17"] {
+        t.tap("page/day/$path")
+        assert t.app.state.picked is .None
+        assert t.prop("page/day/$path", "accessibilityState").contains("\"disabled\":true")
+    }
+}
+
+test "the arrows stay between the first and the last month" {
+    let t = calendar_app()
+    t.tap("page/day/head/before")
+    assert t.text("page/day/head/title") == "January 2027"
+    t.tap("page/day/head/after")
+    assert t.text("page/day/head/title") == "February 2027"
+    assert t.prop("page/day/head/after", "accessibilityState").contains("true")
+    t.tap("page/day/head/after")
+    assert t.text("page/day/head/title") == "February 2027"
+    t.tap("page/day/head/before")
+    assert t.text("page/day/head/title") == "January 2027"
+}
+
+test "a screen reader hears whole dates, and where the arrows go" {
+    let t = calendar_app()
+    assert t.prop("page/day/w2/d12", "accessibilityLabel") == "Tuesday, January 12, 2027"
+    assert t.prop("page/day/w2/d12", "accessibilityRole") == "button"
+    assert t.prop("page/day/head/after", "accessibilityLabel") == "Next month, February 2027"
+    assert t.prop("page/day/head/before", "accessibilityLabel") == "Previous month, December 2026"
+    assert t.prop("page/day/names", "importantForAccessibility") == "no-hide-descendants"
+}
+
+test "the arrows show the half that points the right way" {
+    let t = calendar_app()
+    assert t.prop("page/day/head/before/half", "justifyContent") == "flex-start"
+    assert t.prop("page/day/head/after/half", "justifyContent") == "flex-end"
+}
+
+test "days are 48 points tall" {
+    assert calendar_app().prop("page/day/w2/d12", "minHeight") == "48.0"
+}

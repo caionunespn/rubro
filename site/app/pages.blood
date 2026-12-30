@@ -1,0 +1,279 @@
+namespace docs
+
+priv fn shown_page(l: Language, path: str) -> Option<Item> {
+    for group in l.words.groups {
+        for item in group.items { if item.path == path { return .Some(item.clone()) } }
+    }
+    .None
+}
+
+/// A guide, or a component with its demo beside the text.
+pub fn doc_page(d: Data, l: Language, at: u64, files: Files) -> str {
+    let p = l.pages[at]
+    let w = l.words
+    let look = if p.demo.is_empty() { "doc" } else { "doc component" }
+    frame(d, l, About { path: "${p.path}/", title: p.title.clone(), name: p.name.clone(), description: p.description.clone(), card: p.card.clone(), facts: p.facts.clone(), look }, files) { v =>
+        v.div(class: "shell") { v =>
+            menu(d, w, p.path, mut v)
+            v.main_el(id: "content", tab: .Skip) { v =>
+                v.div(class: "intro") { v =>
+                    v.h1 { v => v.text(p.name) }
+                    if !p.lead.is_empty() { v.p(class: "lead") { v => raw(mut v, p.lead) } }
+                }
+                if !p.demo.is_empty() {
+                    let label = "${w.live} ${p.name}"
+                    v.aside(class: "stage", label: label) { v =>
+                        phones(d, w, p.demo, mut v)
+                        only("native", mut v) { v => v.p { v => v.text(w.live_native) } }
+                        only("web", mut v) { v => v.p { v => v.text(w.live_web) } }
+                    }
+                }
+                v.el("article") { v =>
+                    for i in 0..p.blocks.len() { only(p.blocks[i].kit, mut v) { v => block(d, l, p.blocks[i].kind, mut v) } }
+                }
+                v.div(class: "end") { v =>
+                    raw(mut v, d.signature)
+                    v.span { v => v.text("Rubro ${d.version}") }
+                }
+                let label = "${w.previous}, ${w.next}"
+                v.nav(class: "steps", label: label) { v =>
+                    if at > 0 { step(d, l, l.pages[at - 1].path, w.previous, "prev", mut v) }
+                    if at + 1 < l.pages.len() { step(d, l, l.pages[at + 1].path, w.next, "next", mut v) }
+                }
+            }
+            if p.demo.is_empty() && p.places.len() > 2 {
+                v.nav(class: "toc", label: w.on_page) { v =>
+                    v.h2 { v => v.text(w.on_page) }
+                    v.ul { v => for place in p.places { v.li { v => v.link("#${place.id}") { v => raw(mut v, place.html) } } } }
+                }
+            }
+        }
+    }
+}
+
+priv fn step(d: Data, l: Language, path: str, text: str, look: str, mut v: web.View<web.Empty>) {
+    v.link("${d.base}${l.words.path}$path/", class: look) { v =>
+        v.span { v => v.text(text) }
+        if shown_page(l, path) is .Some(item) { v.text(item.label) }
+    }
+}
+
+priv fn menu(d: Data, w: Words, here: str, mut v: web.View<web.Empty>) {
+    v.nav(class: "side", label: w.docs) { v =>
+        v.el("details") { v =>
+            v.el("summary") { v => v.text(w.menu) }
+            v.div { v =>
+                for group in w.groups {
+                    v.h2 { v => v.text(group.title) }
+                    v.ul { v =>
+                        for item in group.items {
+                            v.li { v =>
+                                v.link("${d.base}${w.path}${item.path}/") { v =>
+                                    if item.path == here { v.attr("aria-current", "page") }
+                                    v.text(item.label)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+priv fn block(d: Data, l: Language, kind: Kind, mut v: web.View<web.Empty>) {
+    let w = l.words
+    match kind {
+        .Html(html) => raw(mut v, html)
+        .Command(text) => command(w, text, mut v)
+        .Output(html) => v.div(class: "code run") { v => code_text(mut v, html) }
+        .Code(code) => code_box(w, code, mut v)
+        .Source(code) => {
+            v.el("details", class: "source") { v =>
+                v.el("summary") { v =>
+                    v.code { v => v.text(code.file) }
+                    v.span { v => v.text(code.lines) }
+                }
+                code_box(w, code, mut v)
+            }
+        }
+        .Note(note) => rubro.banner(mut v, "note", .Neutral, note.title, "") { v => v.div(class: "note") { v => raw(mut v, note.html) } }
+        .Table(table) => table_of(table, mut v)
+        .Listing => listing(d, l, l.components, mut v)
+    }
+}
+
+priv fn command(w: Words, text: str, mut v: web.View<web.Empty>) {
+    v.div(class: "code cmd") { v =>
+        v.pre(tab: .Yes) { v => v.code { v => v.text(text) } }
+        copy_button(w, text, mut v)
+    }
+}
+
+priv fn code_box(w: Words, code: Code, mut v: web.View<web.Empty>) {
+    v.div(class: if code.wrap { "code wrap" } else { "code" }) { v =>
+        v.div(class: "bar") { v =>
+            v.span { v => v.text(code.file) }
+            copy_button(w, code.text, mut v)
+        }
+        code_text(mut v, code.html)
+    }
+}
+
+// On a small screen the CSS turns the rows into blocks, which would hide the table
+// from a screen reader without the roles.
+priv fn table_of(t: Table, mut v: web.View<web.Empty>) {
+    v.el("table", class: if t.id.is_empty() { "plain" } else { "api" }, role: "table") { v =>
+        if !t.id.is_empty() { v.attr("aria-labelledby", t.id) }
+        v.el("thead", role: "rowgroup") { v =>
+            v.el("tr", role: "row") { v =>
+                for head in t.heads {
+                    v.el("th", role: "columnheader") { v =>
+                        v.attr("scope", "col")
+                        v.text(head)
+                    }
+                }
+            }
+        }
+        v.el("tbody", role: "rowgroup") { v =>
+            for row in t.rows {
+                v.el("tr", role: "row") { v =>
+                    for i in 0..row.len() {
+                        if i == 0 {
+                            v.el("th", role: "rowheader") { v =>
+                                v.attr("scope", "row")
+                                raw(mut v, row[i])
+                            }
+                        } else {
+                            v.el("td", role: "cell") { v => raw(mut v, row[i]) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+pub fn home_page(d: Data, l: Language, files: Files) -> str {
+    let w = l.words
+    let h = l.home
+    let few: Vec<Component> = []
+    for pick in h.picks {
+        for c in l.components { if c.name == pick.path { few.push(c.clone()) } }
+    }
+    frame(d, l, About { path: "", title: h.title.clone(), name: "Rubro", description: h.description.clone(), card: h.card.clone(), facts: h.facts.clone(), look: "home" }, files) { v =>
+        v.main_el(id: "content", tab: .Skip) { v =>
+            v.section(class: "hero") { v =>
+                v.div(class: "words") { v =>
+                    v.h1 { v => v.text(h.h1) }
+                    v.p(class: "lead") { v => raw(mut v, h.lead) }
+                    picker(d, w, h, mut v)
+                }
+                v.div(class: "stand") { v => phones(d, w, h.start, mut v) }
+            }
+            v.section(class: "all") { v =>
+                v.h2 { v => v.text(h.list_title) }
+                listing(d, l, few, mut v)
+                v.link("${d.base}${w.path}components/", class: "more rubro-button") { v => v.text(h.list_all) }
+            }
+            v.section(class: "file") { v =>
+                words(h.file_title, h.file_text, mut v)
+                v.div { v => for sheet in h.sheets { only(sheet.kit, mut v) { v => sheet_of(sheet, mut v) } } }
+            }
+            v.section(class: "keep") { v =>
+                words(h.keep_title, h.keep_text, mut v)
+                v.el("figure") { v =>
+                    for output in h.keep_outputs { only(output.kit, mut v) { v => v.div(class: "code run") { v => code_text(mut v, output.html) } } }
+                    v.el("figcaption") { v => v.text(h.keep_caption) }
+                }
+            }
+            v.section(class: "tried") { v =>
+                words(h.tried_title, h.tried_text, mut v)
+                v.el("table") { v =>
+                    v.el("tbody") { v =>
+                        for t in h.tried {
+                            if !t.native.is_empty() { tried(t.place, t.native, t.native_ok, "native", mut v) }
+                            if !t.web.is_empty() { tried(t.place, t.web, t.web_ok, "web", mut v) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+priv fn tried(place: str, state: str, ok: bool, kit: str, mut v: web.View<web.Empty>) {
+    let look = "only-$kit"
+    v.el("tr", class: look) { v =>
+        v.el("th") { v =>
+            v.attr("scope", "row")
+            v.text(place)
+            v.el("small") { v => v.text(if kit == "web" { "blood-web" } else { "Blood Native" }) }
+        }
+        v.el("td") { v => rubro.badge(mut v, "state", state, if ok { .Success } else { .Neutral }) }
+    }
+}
+
+priv fn words(title: str, html: str, mut v: web.View<web.Empty>) {
+    v.div(class: "words") { v =>
+        v.h2 { v => v.text(title) }
+        raw(mut v, html)
+    }
+}
+
+priv fn picker(d: Data, w: Words, h: Home, mut v: web.View<web.Empty>) {
+    v.el("form", class: "picker") { v =>
+        v.el("fieldset") { v =>
+            v.el("legend") { v => v.text(h.pick) }
+            v.div { v =>
+                for pick in h.picks {
+                    v.label { v =>
+                        v.el("input") { v =>
+                            v.attr("type", "radio")
+                            v.attr("name", "component")
+                            v.attr("value", pick.path)
+                            if pick.path == h.start { v.attr("checked", "") }
+                        }
+                        v.span { v => v.text(pick.label) }
+                    }
+                }
+                v.link("${d.base}${w.path}components/", label: h.list_all) { v => v.text(h.list_more) }
+            }
+        }
+    }
+    v.div(class: "code cmd") { v =>
+        v.pre(tab: .Yes) { v =>
+            v.code { v =>
+                v.text("npx rubro add ")
+                v.el("b") { v =>
+                    v.attr("data-name", "")
+                    v.text(h.start)
+                }
+            }
+        }
+        copy_button(w, "npx rubro add ${h.start}", mut v)
+    }
+    v.p(class: "ways") { v =>
+        v.link("${d.base}${w.path}components/${h.start}/") { v =>
+            v.attr("data-read", "")
+            v.text("${h.read} ")
+            v.code { v =>
+                v.attr("data-name", "")
+                v.text(h.start)
+            }
+        }
+        v.link("${d.base}${w.path}installation/") { v => v.text(h.first) }
+    }
+}
+
+priv fn sheet_of(sheet: Sheet, mut v: web.View<web.Empty>) {
+    v.el("figure", class: "sheet") { v =>
+        v.el("figcaption") { v => v.text(sheet.file) }
+        for row in sheet.rows {
+            v.div(class: if row.note.is_empty() { "row" } else { "row noted" }) { v =>
+                if !row.note.is_empty() { v.p { v => raw(mut v, row.note) } }
+                v.pre { v => v.code { v => raw(mut v, row.html) } }
+            }
+        }
+    }
+}

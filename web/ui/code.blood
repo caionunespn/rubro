@@ -1,0 +1,51 @@
+namespace app.rubro
+
+// What a screen reader says after the label: "Code, 6 digits". Change it for an app in another language.
+const CODE_DIGITS: str = "digits"
+
+/// The code of a text message, with one box for each of its `length` digits. The
+/// phone offers the code from the message, and a pasted one may have spaces or a
+/// dash. `send` gets only the digits: `{ move digits => .Code(digits) }`.
+///
+/// It is one input under the boxes, so a screen reader meets one and not six.
+/// `code.js` keeps letters out of it.
+pub fn code<Msg: std.Storable>(mut v: web.View<Msg>, key: str, label: str, value: str, length: u64, state: InputState, send: |move str| -> Msg) {
+    v.div(key: key, class: "rubro-field") { v =>
+        let error = v.child_id("error")
+        field_label(mut v, label)
+        // Digits go from left to right in every language.
+        v.el("rubro-code", class: "rubro-code", dir: .Ltr) { v =>
+            v.attr("data-length", "$length")
+            let shown = only_digits(value, length)
+            let digits = shown.len()
+            let here = if digits < length { digits } else { length - 1 }
+            v.div(class: "rubro-code-boxes", decorative: true) { v =>
+                for i in 0..length {
+                    v.span(class: if i == here { "rubro-code-box rubro-code-here" } else { "rubro-code-box" }) { v =>
+                        if i < digits { v.text(shown[i..i + 1].clone()) }
+                    }
+                }
+            }
+            let name = "$label, $length $CODE_DIGITS"
+            v.el("input", key: "input", class: "rubro-code-input", label: name, disabled: state is .Disabled) { v =>
+                v.attr("id", "bw-${v.scope_id().raw()}")
+                v.attr("inputmode", "numeric")
+                v.attr("autocomplete", "one-time-code")
+                input_state(mut v, state, error)
+                v.value(shown)
+                v.on(web.INPUT) { ev => .Some(send(only_digits(ev.value, length))) }
+            }
+        }
+        if state is .Error(text) { note_error(mut v, "error", text) }
+    }
+}
+
+// The digits of a text, at most that many.
+priv fn only_digits(text: str, most: u64) -> str {
+    let kept = ""
+    for i in 0..text.len() {
+        let b = text.byte(i)
+        if b >= 48 && b <= 57 && kept.len() < most { kept.push(text[i..i + 1]) }
+    }
+    kept
+}

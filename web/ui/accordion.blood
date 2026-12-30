@@ -1,0 +1,33 @@
+namespace app.rubro
+
+// The level of the titles. Change it if your page has others in between.
+const ACCORDION_HEADING: str = "h3"
+
+/// A title that shows or hides what is below it, such as an answer under its
+/// question. Your state says if it is `open`, so one or many can be open at once.
+pub fn accordion<Msg: std.Clone + std.Storable>(mut v: web.View<Msg>, key: str, title: str, open: bool, move msg: Msg, body: |mut web.View<Msg>| -> ()) {
+    accordion_with(mut v, key, title, open, false, move msg, body)
+}
+
+/// An accordion that can also be disabled. It then stays as it is.
+pub fn accordion_with<Msg: std.Clone + std.Storable>(mut v: web.View<Msg>, key: str, title: str, open: bool, disabled: bool, move msg: Msg, body: |mut web.View<Msg>| -> ()) {
+    v.div(key: key, class: "rubro-accordion") { v =>
+        let below = v.child_id("body")
+        v.el(ACCORDION_HEADING, class: "rubro-accordion-heading") { v =>
+            v.el("button", class: "rubro-accordion-head", disabled: disabled) { v =>
+                v.attr("type", "button")
+                v.aria(.Expanded(open))
+                if open { v.aria(.Controls(below)) }
+                v.on_click(msg.clone())
+                v.span { v => v.text(title) }
+                icon(mut v, "icon", if open { .Up } else { .Down }, 20.0)
+            }
+        }
+        if open {
+            v.div(key: "body", class: "rubro-accordion-body") { v =>
+                v.attr("id", "bw-${below.raw()}")
+                body(mut v)
+            }
+        }
+    }
+}

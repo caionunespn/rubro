@@ -1,0 +1,112 @@
+namespace app.rubro
+
+// Everything that takes a finger, disabled. Any message of theirs counts.
+@derive(Eq)
+priv enum StatesSent { Sent }
+
+priv fn draw_states_off(s: u64, mut v: native.View<StatesSent>) {
+    let _ = s
+    v.col("page", native.Style {}) { v =>
+        chip_with(mut v, "chip", "Soul", false, true, .Sent)
+        chip_with(mut v, "chip_on", "Soul", true, true, .Sent)
+        item_with(mut v, "item", "Language", "Only in English for now", true, .Sent)
+        item_value_with(mut v, "value", "Theme", "Dark", true, .Sent)
+        item_switch_with(mut v, "switch", "Wi-Fi", "Turn it on in the settings", true, true, { _ => .Sent })
+        select_with(mut v, "select", "City", "Recife", "", .Disabled, .Sent)
+        icon_button_with(mut v, "icon", .Heart, "Like", true, .Sent)
+        card_button_with(mut v, "card", "Play", true, .Sent) { v => card_title(mut v, "title", "Wave") }
+        accordion_with(mut v, "fold", "Details", true, true, .Sent) { v => v.text("text", "Inside", native.Style {}) }
+        stepper_with(mut v, "step", "Tickets", 2, 1, 3, true, { _ => .Sent })
+        radio_with(mut v, "radio", "Delivery", [RadioOption { title: "Post" }], .Some(0), .Disabled, { _ => .Sent })
+        radio(mut v, "some", "Delivery", [RadioOption { title: "Post" }, RadioOption { title: "Pick up", disabled: true }], .None, { _ => .Sent })
+        tabs_with(mut v, "tabs", ["Songs", "About"], 0, [1], { _ => .Sent })
+        search_with(mut v, "search", "Artist", "tim", true, { move _ => .Sent })
+        field(mut v, "field", "Email", "ana@home", .None, native.Field { editable: false }, { move _ => .Sent })
+    }
+}
+
+priv fn on_states(mut s: u64, move msg: StatesSent, mut cmds: native.Cmds<StatesSent>) {
+    let _ = cmds
+    match move msg { .Sent => { s += 1 } }
+}
+
+priv fn states_app(env: native.Env) -> native.Test<u64, StatesSent> { native.Test.open_in<u64, StatesSent>(0, env, draw_states_off, on_states) }
+
+const PRESSED: [str; 13] = ["chip", "chip_on", "item", "value", "switch", "select", "icon", "card", "fold/head", "step/control/less", "step/control/more", "radio/0", "some/1"]
+
+test "what is disabled sends nothing, and says that it is" {
+    let t = states_app(native.Env { platform: .Android })
+    for name in PRESSED {
+        t.tap("page/$name")
+        assert t.app.state == 0
+        assert t.prop("page/$name", "accessibilityState").contains("\"disabled\":true")
+        assert t.prop("page/$name", "accessible") == "true"
+    }
+    t.tap("page/tabs/1")
+    assert t.app.state == 0
+    assert t.prop("page/tabs/1", "accessibilityState").contains("\"disabled\":true")
+}
+
+test "only the disabled option of a radio is closed" {
+    let t = states_app(native.Env {})
+    assert t.prop("page/some/0", "accessibilityState").contains("\"disabled\":false")
+    t.tap("page/some/0")
+    assert t.app.state == 1
+}
+
+test "a disabled input cannot be typed in, and keeps its text" {
+    let t = states_app(native.Env {})
+    for path in ["page/search/input", "page/field/input"] {
+        assert t.prop(path, "editable") == "false"
+        assert t.prop(path, "accessibilityState").contains("true")
+    }
+    assert !t.has("page/search/end")
+}
+
+test "a disabled switch and a disabled choice still say their value" {
+    let t = states_app(native.Env {})
+    assert t.prop("page/switch", "accessibilityState").contains("\"checked\":true")
+    assert t.prop("page/chip_on", "accessibilityState").contains("\"selected\":true")
+    assert t.prop("page/radio/0", "accessibilityState").contains("\"checked\":true")
+    assert t.has("page/fold/body")
+}
+
+priv fn draw_wrong(s: u64, mut v: native.View<StatesSent>) {
+    let _ = s
+    v.col("page", native.Style {}) { v =>
+        select_with(mut v, "select", "City", "", "Choose a city", .Error("Choose a city."), .Sent)
+        radio_with(mut v, "radio", "Delivery", [RadioOption { title: "Post" }], .None, .Error("Choose one."), { _ => .Sent })
+    }
+}
+
+test "a wrong choice says what is wrong, and can still be made" {
+    let t = native.Test.open<u64, StatesSent>(0, draw_wrong, on_states)
+    assert t.text("page/select/error/text") == "Choose a city."
+    assert t.prop("page/select", "accessibilityHint") == "Choose a city."
+    assert t.text("page/radio/error/text") == "Choose one."
+    t.tap("page/select")
+    t.tap("page/radio/0")
+    assert t.app.state == 2
+}
+
+priv fn draw_pressed(s: u64, mut v: native.View<StatesSent>) {
+    let _ = s
+    v.col("page", native.Style {}) { v =>
+        accordion(mut v, "fold", "Details", true, .Sent) { v => v.text("text", "Inside", native.Style {}) }
+        checkbox(mut v, "check", "I accept", true, { _ => .Sent })
+        item_switch(mut v, "switch", "Wi-Fi", "", true, { _ => .Sent })
+        radio(mut v, "radio", "Delivery", [RadioOption { title: "Post" }, RadioOption { title: "Pick up" }], .Some(1), { _ => .Sent })
+        stepper(mut v, "step", "Tickets", 2, 1, 3, { _ => .Sent })
+    }
+}
+
+test "TalkBack hears what a press has changed" {
+    let android = native.Test.open_in<u64, StatesSent>(0, native.Env { platform: .Android }, draw_pressed, on_states)
+    let ios = native.Test.open<u64, StatesSent>(0, draw_pressed, on_states)
+    for name in ["fold/head", "check", "switch", "radio/1", "step/control/value"] {
+        assert android.prop("page/$name", "accessibilityLiveRegion") == "polite"
+        assert ios.prop("page/$name", "accessibilityLiveRegion") == ""
+    }
+    // Only the chosen option: the one that was left would speak too.
+    assert android.prop("page/radio/0", "accessibilityLiveRegion") == ""
+}

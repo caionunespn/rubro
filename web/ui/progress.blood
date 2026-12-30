@@ -1,0 +1,12 @@
+namespace app.rubro
+
+/// A bar for how much is done: `share` goes from 0 to 1. A screen reader says
+/// `label` and the percent.
+pub fn progress<Msg: std.Storable>(mut v: web.View<Msg>, key: str, label: str, share: f32) {
+    // NaN is not above 0, so it counts as nothing done.
+    let done = if !(share > 0.0) { 0.0 } else if share > 1.0 { 1.0 } else { share }
+    v.el("progress", key: key, class: "rubro-progress", label: label) { v =>
+        v.attr("max", "100")
+        v.attr("value", "${(done * 100.0 + 0.5).to_i64()}")
+    }
+}

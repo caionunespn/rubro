@@ -1,0 +1,8 @@
+.rubro-skeletons { position: relative; display: flex; flex-direction: column; gap: 12px; }
+.rubro-skeleton { border-radius: 6px; background: var(--rubro-soft); opacity: 0.21; animation: rubro-skeleton-pulse 0.8s ease-in-out infinite alternate; }
+@keyframes rubro-skeleton-pulse { from { opacity: 0.28; } to { opacity: 0.14; } }
+@media (prefers-reduced-motion: reduce) { .rubro-skeleton { animation: none; } }
+
+.rubro-skeleton-text { font-size: 0.9375rem; }
+.rubro-skeleton-text > .rubro-skeleton { height: 0.8em; margin: 0.3em 0; }
+.rubro-skeleton-text > .rubro-skeleton:last-child:not(:first-child) { width: 60%; }

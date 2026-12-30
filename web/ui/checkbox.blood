@@ -1,0 +1,30 @@
+namespace app.rubro
+
+/// `Part` is for a box above others when only some of those are on.
+@derive(Copy, Eq)
+pub enum Check { Off, On, Part }
+
+/// A box to check with a text next to it. The whole line turns it:
+/// `rubro.checkbox(mut v, "terms", "I accept the terms", s.terms, { on => .Terms(on) })`.
+pub fn checkbox<Msg: std.Storable>(mut v: web.View<Msg>, key: str, label: str, on: bool, send: |bool| -> Msg) {
+    checkbox_with(mut v, key, label, if on { .On } else { .Off }, .Ready, send)
+}
+
+/// A checkbox that can also be partly on, disabled or wrong. Partly on, a press
+/// turns it on.
+pub fn checkbox_with<Msg: std.Storable>(mut v: web.View<Msg>, key: str, label: str, check: Check, state: InputState, send: |bool| -> Msg) {
+    v.div(key: key, class: "rubro-checkbox") { v =>
+        let error = v.child_id("error")
+        v.label(class: "rubro-checkbox-line") { v =>
+            v.el("input", key: "input", class: "rubro-checkbox-box", disabled: state is .Disabled) { v =>
+                v.attr("type", "checkbox")
+                input_state(mut v, state, error)
+                v.core.set_bool_prop("checked", check is .On)
+                v.core.set_bool_prop("indeterminate", check is .Part)
+                v.on(web.CHANGE) { ev => .Some(send(ev.checked)) }
+            }
+            v.span { v => v.text(label) }
+        }
+        if state is .Error(text) { note_error(mut v, "error", text) }
+    }
+}

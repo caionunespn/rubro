@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.6 (30 December 2026)
+
+- Rubro for blood-web: `rubro add` sees which of the two an app uses, and copies the components with their `.css` files, and `.js` for what needs it. 38 components, tested with blood-web v4 and Blood 0.0.26
+- The documentation has a selector for the two, and is made with blood-web and Rubro
+- New components: `calendar`, `code`, `combobox`, `editable`, `menu`, `modal`, `password`, `rating`, `slider`, `sortable`, `steps` and `textarea`, and `note`, the help and errors under an input
+- Disabled: `accordion_with`, `card_button_with`, `chip_with`, `icon_button_with`, `item_with`, `item_value_with`, `item_switch_with`, `search_with`, `stepper_with` and `tabs_with`, and single options of `radio`
+- Disabled or with an error: `checkbox_with`, `radio_with` and `select_with`. A checkbox can also be partly on.
+- `field` looks and reads disabled when its input has `editable: false`
+- TalkBack reads a new `banner` or `toast`, the error of a `field` when it appears, and what a press changed in `accordion`, `checkbox`, `item_switch`, `radio` and `stepper`
+- `checkbox` compiles with Blood 0.0.26
+- In a browser, `search` shows its text and can be typed in. Its box covered the input.
+
 ## 0.1.5 (29 December 2026)
 
 - New components: `accordion`, `badge`, `banner`, `empty`, `group`, `icon`, `radio`, `search`, `select` and `stepper`, and `tone`, the colors of a status

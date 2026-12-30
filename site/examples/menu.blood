@@ -1,0 +1,41 @@
+namespace app
+
+@derive(Eq, std.Json)
+pub struct State {
+    open: bool = false
+    songs: u64 = 3
+}
+
+@derive(Eq)
+pub enum Msg {
+    Open(bool)
+    Do(u64)
+}
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    cmds.haptic(.Select)
+    match move msg {
+        .Open(open) => { s.open = open }
+        .Do(i) => {
+            s.open = false
+            if i == 1 { s.songs = 0 }
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.stack("stack") { v =>
+        v.screen("home", native.Screen { title: "Playlist", background: rubro.theme(v.env.dark).page }) { v =>
+            v.row("line", native.Style { padding: 20.0, align: .Center, justify: .Between }) { v =>
+                rubro.card_text(mut v, "songs", "${s.songs} songs")
+                rubro.icon_button(mut v, "more", .More, "More about this playlist", .Open(true))
+            }
+        }
+        if s.open {
+            rubro.menu(mut v, "actions", "Playlist", [
+                rubro.MenuItem { title: "Share", icon: .Some(.Share) }
+                rubro.MenuItem { title: "Remove all songs", icon: .Some(.Trash), danger: true, disabled: s.songs == 0 }
+            ], .Open(false), { i => .Do(i) })
+        }
+    }
+}

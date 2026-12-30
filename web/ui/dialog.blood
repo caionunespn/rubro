@@ -1,0 +1,27 @@
+namespace app.rubro
+
+/// A question in the middle of the page that has to be answered, such as before
+/// deleting. Draw it last on the page, for as long as it is open.
+///
+/// `buttons` draws the answers, one below the other: the action first, `.Danger`
+/// if it cannot be undone, and then the way out. `close` is sent by Escape and by
+/// Android's back. A press on the dimmed page does nothing, so nobody answers by
+/// accident.
+pub fn dialog<Msg: std.Clone + std.Storable>(mut v: web.View<Msg>, key: str, title: str, text: str, move close: Msg, buttons: |mut web.View<Msg>| -> ()) {
+    modal(mut v, key, "rubro-dialog", move close) { v =>
+        let about = v.child_id("text")
+        v.attr("role", "alertdialog")
+        if !text.is_empty() { v.aria(.DescribedBy(about)) }
+        // Large letters scroll, and the buttons stay in sight.
+        v.div(class: "rubro-dialog-words") { v =>
+            modal_title(mut v, "rubro-dialog-title", title)
+            if !text.is_empty() {
+                v.p(class: "rubro-dialog-text") { v =>
+                    v.attr("id", "bw-${about.raw()}")
+                    v.text(text)
+                }
+            }
+        }
+        v.div(class: "rubro-dialog-buttons") { v => buttons(mut v) }
+    }
+}

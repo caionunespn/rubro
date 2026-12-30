@@ -1,0 +1,22 @@
+namespace app.rubro
+
+test "a ready button sends its message, and a busy or disabled one nothing" {
+    assert sent_by({ v => button(mut v, "save", "Save", .Primary, .Sent) }) == [.Sent]
+    assert sent_by({ v => button_with(mut v, "save", "Save", .Primary, .Busy, .Sent) }).is_empty()
+    assert sent_by({ v => button_with(mut v, "save", "Save", .Primary, .Disabled, .Sent) }).is_empty()
+}
+
+test "a busy button keeps the focus and its text, and says that it is busy" {
+    let html = html_of({ v => button_with(mut v, "save", "Save", .Soft, .Busy, .Sent) })
+    assert html.contains("aria-busy=\"true\"") && html.contains("aria-disabled=\"true\"") && html.contains("rubro-button-spinner")
+    assert !html.contains(" disabled") && html.contains("Save</button>")
+    let off = html_of({ v => button_with(mut v, "save", "Save", .Soft, .Disabled, .Sent) })
+    assert off.contains(" disabled") && !off.contains("aria-busy") && !off.contains("spinner")
+}
+
+test "only the submit button sends a form, and not while it is busy" {
+    assert html_of({ v => button(mut v, "save", "Save", .Danger, .Sent) }).contains("type=\"button\"")
+    let ready = html_of({ v => button_submit(mut v, "save", "Save", .Primary, .Ready) })
+    assert ready.contains("type=\"submit\"") && !ready.contains(" disabled")
+    assert html_of({ v => button_submit(mut v, "save", "Save", .Primary, .Busy) }).contains(" disabled")
+}

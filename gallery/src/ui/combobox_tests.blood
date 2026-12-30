@@ -1,0 +1,79 @@
+namespace app.rubro
+
+@derive(Eq, std.Json)
+priv struct ComboState { city: Option<u64> = .None, find: str = "", open: bool = true, many: bool = false }
+
+@derive(Eq)
+priv enum ComboSent { Close, Find(str), Pick(u64) }
+
+priv fn combo_cities(many: bool) -> Vec<str> {
+    if !many { return ["Fortaleza", "São Paulo", "Goiânia"] }
+    let all: Vec<str> = []
+    for i in 0..100 { all.push("City $i") }
+    all
+}
+
+priv fn draw_combo(s: ComboState, mut v: native.View<ComboSent>) {
+    v.stack("stack") { v =>
+        v.screen("home", native.Screen {}) { v => v.text("text", "Home", native.Style {}) }
+        if s.open { combobox(mut v, "cities", "City", combo_cities(s.many), s.city, s.find, .Close, { move text => .Find(move text) }, { i => .Pick(i) }) }
+    }
+}
+
+priv fn on_combo(mut s: ComboState, move msg: ComboSent, mut cmds: native.Cmds<ComboSent>) {
+    let _ = cmds
+    match move msg {
+        .Close => { s.open = false }
+        .Find(text) => { s.find = move text }
+        .Pick(i) => { s = ComboState { city: .Some(i), open: false, many: s.many } }
+    }
+}
+
+priv fn combo_app(move s: ComboState) -> native.Test<ComboState, ComboSent> {
+    native.Test.open_in<ComboState, ComboSent>(move s, native.Env { platform: .Android }, draw_combo, on_combo)
+}
+
+test "searching needs no accents and no capital letters" {
+    let t = combo_app(ComboState {})
+    for text in ["sao", "SÃO P", "são"] {
+        t.type_text("stack/cities/page/find/input", text)
+        assert t.has("stack/cities/page/options/1")
+        assert !t.has("stack/cities/page/options/0")
+    }
+    assert plain_letters("Größe, Łódź, Ça va") == "grosse, lodz, ca va"
+    assert plain_letters("a\u{303}o") == "ao"
+}
+
+test "a found option keeps its place among all" {
+    let t = combo_app(ComboState {})
+    t.type_text("stack/cities/page/find/input", "goi")
+    t.tap("stack/cities/page/options/2")
+    assert t.app.state.city == .Some(2)
+    assert !t.has("stack/cities")
+}
+
+test "a list without a result says so, also to a screen reader" {
+    let t = combo_app(ComboState {})
+    assert !t.has("stack/cities/page/end")
+    t.type_text("stack/cities/page/find/input", "xyz")
+    assert t.text("stack/cities/page/end/text") == "Nothing found"
+    assert t.prop("stack/cities/page/end", "accessibilityLiveRegion") == "polite"
+}
+
+test "a long list draws only its start, and a search finds the rest" {
+    let t = combo_app(ComboState { many: true })
+    assert t.has("stack/cities/page/options/59")
+    assert !t.has("stack/cities/page/options/60")
+    assert t.text("stack/cities/page/end/text") == "Search to see the others"
+    t.type_text("stack/cities/page/find/input", "city 99")
+    assert t.has("stack/cities/page/options/99")
+    assert !t.has("stack/cities/page/end")
+}
+
+test "a screen reader hears which option is chosen" {
+    let t = combo_app(ComboState { city: .Some(0) })
+    assert t.prop("stack/cities/page/options", "accessibilityRole") == "radiogroup"
+    assert t.prop("stack/cities/page/options/0", "accessibilityState").contains("true")
+    assert t.prop("stack/cities/page/options/1", "accessibilityState").contains("false")
+    assert t.has("stack/cities/page/options/0/check")
+}

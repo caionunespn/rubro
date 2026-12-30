@@ -1,0 +1,47 @@
+namespace app
+
+const CITIES: [str; 6] = ["Belém", "Fortaleza", "Goiânia", "Recife", "Salvador", "São Paulo"]
+
+@derive(Eq, std.Json)
+pub struct State {
+    city: Option<u64> = .None
+    open: bool = false
+    find: str = ""
+}
+
+@derive(Eq)
+pub enum Msg {
+    Open(bool)
+    Find(str)
+    Pick(u64)
+}
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Open(open) => {
+            s.open = open
+            s.find = ""
+        }
+        .Find(text) => { s.find = move text }
+        .Pick(i) => {
+            cmds.haptic(.Select)
+            s = State { city: .Some(i) }
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.stack("stack") { v =>
+        v.screen("home", native.Screen { title: "Delivery", background: rubro.theme(v.env.dark).page }) { v =>
+            v.col("page", native.Style { padding: 20.0 }) { v =>
+                let city = match s.city { .Some(i) => CITIES[i].clone(), .None => "" }
+                rubro.select(mut v, "city", "City", city, "Choose a city", .Open(true))
+            }
+        }
+        if s.open {
+            let options: Vec<str> = []
+            for city in CITIES { options.push(city.clone()) }
+            rubro.combobox(mut v, "cities", "City", options, s.city, s.find, .Open(false), { move text => .Find(move text) }, { i => .Pick(i) })
+        }
+    }
+}

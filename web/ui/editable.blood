@@ -1,0 +1,27 @@
+namespace app.rubro
+
+/// A text that is edited where it stands, such as the title of a task. It looks like a
+/// text until it is pressed. Enter or leaving it sends the new text, without the spaces
+/// around it, and Escape goes back to the old one, for which `editable.js` has to be on
+/// the page.
+///
+/// `error` says what is wrong with a text that you did not take, and is empty if
+/// nothing is: `rubro.editable(mut v, "title", "Title", s.title, s.error, { move text => .Title(text) })`.
+/// Escape sends the old text again, so that the error can go.
+pub fn editable<Msg: std.Storable>(mut v: web.View<Msg>, key: str, label: str, text: str, error: str, send: |move str| -> Msg) {
+    v.el("rubro-editable", key: key, class: "rubro-editable") { v =>
+        let about = v.child_id("error")
+        v.attr("data-text", text)
+        v.el("input", key: "input", class: "rubro-editable-input", label: label) { v =>
+            v.attr("autocomplete", "off")
+            v.attr("enterkeyhint", "done")
+            if !error.is_empty() {
+                v.aria(.Invalid(true))
+                v.aria(.DescribedBy(about))
+            }
+            v.value(text)
+            v.on(web.CHANGE) { ev => .Some(send(ev.value.trim())) }
+        }
+        if !error.is_empty() { note_error(mut v, "error", error) }
+    }
+}

@@ -12,7 +12,7 @@ The name is a Portuguese word for a deep red. The identity uses that red for wha
 
 ## Color
 
-The site reads `gallery/src/ui/theme.blood` when it is built. Change a color there, not here. These are the additions, in `src/style.css`:
+The site is an app of blood-web that uses Rubro: its colors are those of `web/ui/theme.css`, and its buttons, badges, notes and selector are Rubro components. Change a color there, not here. These are the additions, in `src/style.css`:
 
 | Name | Light | Dark | For |
 | --- | --- | --- | --- |
@@ -37,6 +37,11 @@ The site reads `gallery/src/ui/theme.blood` when it is built. Change a color the
 - Headings are the words people search for: Installation, Usage, Theming, API reference, Accessibility.
 - A component page has one order: description, demo, Installation, Usage, API reference, Accessibility, Source.
 - Component names are capitalized in menus and titles (Button) and lower case in code (`button`).
+
+## Two kits
+
+- One page describes a component for both kits. The selector at the top hides what is about the other kit, and remembers the choice. Without JavaScript both parts are there, each with its name.
+- What is the same for both is written once. A component of one kit says so in a note at the top, and in the menu.
 
 ## Rules
 

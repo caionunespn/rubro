@@ -1,13 +1,14 @@
 // Notes the components as they are now in released.json, so that a later
 // `rubro add` knows a file from this version and replaces it without asking.
 // Run it before each release: `npm run released`.
-import { readFileSync, writeFileSync } from 'node:fs'
-import { fingerprint, components, source } from '../lib/registry.mjs'
+import { writeFileSync } from 'node:fs'
+import { fingerprint, kits, parts, source } from '../lib/registry.mjs'
 
-const file = new URL('../released.json', import.meta.url)
-const released = JSON.parse(readFileSync(file, 'utf8'))
-const lines = Object.keys(components).map((name) => {
-  const all = new Set([...(released[name] ?? []), fingerprint(source(name, 'app'), 'app')])
-  return `  ${JSON.stringify(name)}: ${JSON.stringify([...all])}`
-})
-writeFileSync(file, `{\n${lines.join(',\n')}\n}\n`)
+const files = { native: 'released.json', web: 'web/released.json' }
+for (const [kit, { components, released }] of Object.entries(kits)) {
+  const lines = Object.keys(components).flatMap((name) => parts(name, kit)).map((part) => {
+    const all = new Set([...(released[part] ?? []), fingerprint(source(part, 'app', kit), 'app')])
+    return `  ${JSON.stringify(part)}: ${JSON.stringify([...all])}`
+  })
+  writeFileSync(new URL(`../${files[kit]}`, import.meta.url), `{\n${lines.join(',\n')}\n}\n`)
+}

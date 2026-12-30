@@ -1,0 +1,34 @@
+namespace app.rubro
+
+/// A round picture of someone, `size` pixels wide. The initials are always under
+/// it, so they show while it loads, when it fails and when `picture` is empty.
+pub fn avatar<Msg: std.Storable>(mut v: web.View<Msg>, key: str, name: str, picture: str, size: f32) {
+    let letters = initials(name)
+    let named = !letters.is_empty()
+    v.span(key: key, class: "rubro-avatar", role: if named { "img" } else { "" }, label: if named { name } else { "" }) { v =>
+        v.attr("style", "--rubro-avatar: ${size}px")
+        v.text(letters)
+        if !picture.is_empty() {
+            v.el("img", class: "rubro-avatar-picture") { v =>
+                v.attr("src", picture)
+                v.attr("alt", "")
+                v.attr("loading", "lazy")
+            }
+        }
+    }
+}
+
+// "Maria da Graça Costa" is MC. A letter keeps its accents, however they are written,
+// and the wide space of Japanese and Chinese counts as a space.
+priv fn initials(name: str) -> str {
+    let words = std.text.split_whitespace(name.replace("\u{3000}", " "))
+    if words.is_empty() { return "" }
+    let first = first_letter(words[0])
+    if words.len() == 1 { return first }
+    "$first${first_letter(words[words.len() - 1])}"
+}
+
+priv fn first_letter(word: str) -> str {
+    if word.is_empty() { return "" }
+    std.text.upper(word[0..std.text.next_grapheme(word, 0)])
+}

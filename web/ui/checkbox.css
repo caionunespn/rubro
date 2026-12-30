@@ -1,0 +1,45 @@
+.rubro-checkbox { min-width: 0; }
+.rubro-checkbox-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  color: var(--rubro-ink);
+  font-size: 1.0625rem;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.rubro-checkbox-line:has(:disabled) { color: var(--rubro-soft); cursor: default; }
+.rubro-checkbox > .rubro-note { margin: -8px 0 12px; padding-inline-start: 36px; }
+
+/* The box stays in the middle of the first line, at any size of letters: `font` gives
+   it the height of that line. */
+.rubro-checkbox-box {
+  appearance: none;
+  font: inherit;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: calc((1lh - 24px) / 2) 0 0;
+  border: 2px solid var(--rubro-soft);
+  border-radius: 7px;
+  background: transparent;
+  cursor: inherit;
+}
+.rubro-checkbox-box:is(:checked, :indeterminate) { border-color: var(--rubro-accent); background: var(--rubro-accent); }
+.rubro-checkbox-box:checked::before {
+  content: "";
+  width: 6px;
+  height: 12px;
+  margin-top: -3px;
+  border: solid var(--rubro-on-accent);
+  border-width: 0 2.5px 2.5px 0;
+  rotate: 45deg;
+}
+.rubro-checkbox-box:indeterminate::before { content: ""; width: 10px; height: 2.5px; border-radius: 2px; background: var(--rubro-on-accent); }
+.rubro-checkbox-box[aria-invalid="true"] { border-color: var(--rubro-danger); }
+.rubro-checkbox-box:disabled { opacity: 0.5; }
+@media (forced-colors: active) { .rubro-checkbox-box { appearance: auto; } .rubro-checkbox-box::before { content: none !important; } }

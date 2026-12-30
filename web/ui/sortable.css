@@ -1,0 +1,65 @@
+rubro-sortable { display: block; position: relative; }
+.rubro-sortable { margin: 0; padding: 0; list-style: none; }
+
+.rubro-sortable-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+  padding: 4px 8px 4px 4px;
+  border: 1px solid var(--rubro-line);
+  border-radius: 14px;
+  background: var(--rubro-card);
+  color: var(--rubro-ink);
+}
+.rubro-sortable-row:last-child { margin-bottom: 0; }
+.rubro-sortable-content { flex: 1; min-width: 0; }
+
+/* Only while a row moves: on the drop, the rows are already where they belong. */
+.rubro-sortable[data-moving] { user-select: none; }
+.rubro-sortable[data-moving] .rubro-sortable-row { transition: transform 0.16s ease; }
+.rubro-sortable[data-moving] .rubro-sortable-row[data-lifted] {
+  position: relative;
+  z-index: 1;
+  border-color: var(--rubro-accent);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+}
+.rubro-sortable[data-moving="pointer"] .rubro-sortable-row[data-lifted] { transition: none; }
+
+/* The places where a row that was picked up with a press can go. */
+.rubro-sortable[data-moving="tap"] .rubro-sortable-row:not([data-lifted]) .rubro-sortable-grip { color: var(--rubro-accent); }
+
+/* `touch-action` keeps the page still under a finger that drags. */
+.rubro-sortable-grip {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--rubro-soft);
+  cursor: grab;
+  touch-action: none;
+}
+/* A phone keeps the hover on the last thing that was touched. */
+@media (hover: hover) {
+  .rubro-sortable-grip:hover { background: var(--rubro-fill); }
+}
+.rubro-sortable[data-moving="pointer"] .rubro-sortable-grip { cursor: grabbing; }
+/* Six dots, in the color of the button. */
+.rubro-sortable-grip::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  mask: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' stroke='%23000' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M7 4h.01M7 10h.01M7 16h.01M13 4h.01M13 10h.01M13 16h.01'/%3E%3C/svg%3E");
+}
+.rubro-sortable-grip:focus-visible { outline: 2px solid var(--rubro-accent); outline-offset: -2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rubro-sortable[data-moving] .rubro-sortable-row { transition: none; }
+}
+@media (forced-colors: active) { .rubro-sortable-grip::before { forced-color-adjust: none; background: ButtonText; } }

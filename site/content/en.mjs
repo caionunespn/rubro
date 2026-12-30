@@ -1,53 +1,60 @@
 export const pages = {
   home: (h) => ({
-    title: 'Rubro, UI components for Blood Native',
-    description: `${h.count} UI components for Blood Native. The rubro command copies their source code into your app.`,
-    h1: 'UI components for Blood Native',
-    lead: `${h.count} components for native iOS and Android apps written in Blood with ${h.native}. The <code>rubro</code> command copies the source code into your app, where you can edit it.`,
+    title: 'Rubro, UI components for Blood Native and blood-web',
+    description: `${h.count} UI components for Blood Native and blood-web. The rubro command copies their source code into your app.`,
+    h1: 'UI components for Blood',
+    lead: `${h.count} components for native apps with ${h.native} and for the web with ${h.web}. The <code>rubro</code> command copies the source code into your app, where you can edit it.`,
     pick: 'Select a component',
     read: 'Documentation for',
     first: 'Installation',
     file: {
       title: 'Source code in your project',
-      text: `<p><code>rubro add card</code> writes <code>card.blood</code> and <code>theme.blood</code> to <code>src/ui/</code>. You can edit both files. Your app does not depend on a Rubro package.</p>`,
-      notes: ['The name of your app. The command changes only this line.', 'The corner radius of the card.', 'The colors, from <code>theme.blood</code>.'],
+      text: `<p><code>rubro add card</code> writes the card and its colors to <code>src/ui/</code>. In a Blood Native app that is <code>card.blood</code> and <code>theme.blood</code>, and in a blood-web app <code>card.blood</code>, <code>card.css</code> and <code>theme.css</code>. You can edit them all. Your app does not depend on a Rubro package.</p>`,
+      notes: {
+        native: ['The name of your app. The command changes only this line.', 'The corner radius of the card.', 'The colors, from <code>theme.blood</code>.'],
+        web: ['The corner radius of the card.', 'The colors, from <code>theme.css</code>.'],
+      },
     },
     keep: {
       title: 'Updating',
       text: `<p><code>rubro diff</code> compares your files with the version of Rubro you run. The command does not overwrite files you edited unless you pass <code>--force</code>.</p>`,
       caption: 'Output after changing the light accent color to blue.',
     },
-    list: { title: 'Components' },
+    list: { title: 'Components', more: 'More', all: 'More components' },
     tried: {
       title: 'Platform support',
       rows: h.platforms,
-      text: `<p>Rubro, Blood Native and Blood are alpha software, and their APIs can change. See the ${h.link('introduction/#project-status', 'project status')} and the ${h.link('installation/', 'requirements')}.</p>`,
+      text: `<p>Rubro, Blood Native, blood-web and Blood are alpha software, and their APIs can change. See the ${h.link('introduction/#project-status', 'project status')} and the ${h.link('installation/', 'requirements')}.</p>`,
     },
   }),
 
   introduction: (h) => ({
     title: 'Introduction',
     description: 'What Rubro is, how it works, the platforms it was tested on, and the license.',
-    lead: `Rubro is a set of ${h.count.toLowerCase()} UI components for ${h.native}, the framework for native iOS and Android apps written in Blood.`,
+    lead: `Rubro is a set of UI components for apps written in Blood: ${h.counts.native} for ${h.native}, for iOS and Android, and ${h.counts.web} for ${h.web}, for the browser.`,
     html: `
 <h2>How it works</h2>
 <p>The <code>rubro</code> command copies the source code of a component into your app:</p>
 ${h.cmd('npx rubro add card')}
-<p>The files become part of your project. You import nothing from Rubro, and you can change any line. All components take their colors from one file, <code>theme.blood</code>, which has a light and a dark version.</p>
+<p>The files become part of your project. You import nothing from Rubro, and you can change any line. All components take their colors from one file, which has a light and a dark version: <code>theme.blood</code> in a Blood Native app and <code>theme.css</code> in a blood-web app.</p>
+
+<h2>Two kits</h2>
+<p>There is one package and one command, <code>rubro</code>. It looks at your app and copies the version for Blood Native or the one for blood-web. The names, the parameters and the look are the same wherever the two allow it. The documentation shows one version at a time, and you change it with the selector at the top of the page.</p>
+<p>Each version uses what its platform already does well. On the web, <code>select</code> is the list of the browser and <code>dialog</code> is its <code>dialog</code> element.</p>
 
 <h2>Project status</h2>
-<p>Rubro is an early alpha. Blood is in pre-alpha and Blood Native is an early alpha, and changes in either can require changes in the components. Until Rubro 1.0, function names and parameters can change between minor versions. The ${h.link('changelog/', 'changelog')} lists them.</p>
-<p>Updating Rubro does not change the files in your app. A new version of Blood or Blood Native can stop a component you copied from compiling.</p>
+<p>Rubro is an early alpha. Blood is in pre-alpha, Blood Native is an early alpha and blood-web is experimental, and its authors say not to rely on it. Changes in any of them can require changes in the components. Until Rubro 1.0, function names and parameters can change between minor versions. The ${h.link('changelog/', 'changelog')} lists them.</p>
+<p>Updating Rubro does not change the files in your app. A new version of Blood, Blood Native or blood-web can stop a component you copied from compiling.</p>
 
 <h2>Platform support</h2>
-${h.table(h.platforms, ['Platform', 'Status'])}
-<p>On an Android emulator and an Android phone, every component was tested in light and dark mode and with the system text size at 200%. The components that are new in 0.1.5 were tested on the phone, not on the emulator.</p>
+${h.table(h.platforms, ['Platform', 'Blood Native', 'blood-web'])}
+<p>Every Blood Native component was tested in light and dark mode and with the system text size at 200%. The blood-web components were also tested with only the keyboard, in a right-to-left page and with forced colors. On Android, both kits were tested with TalkBack. On iOS, VoiceOver was not tested yet.</p>
 
 <h2>FAQ</h2>
 <h3>Can I use Rubro in a React Native app?</h3>
-<p>No. The components are written in Blood and need an app made with Blood Native.</p>
+<p>No. The components are written in Blood and need an app made with Blood Native or blood-web.</p>
 <h3>Does it work on Windows?</h3>
-<p>The <code>rubro</code> command does. The tools of Blood Native 0.2.2 do not, so use WSL to build your app.</p>
+<p>The <code>rubro</code> command does. The tools of Blood Native 0.2.2 do not, so use WSL to build a native app. A blood-web app builds on Windows.</p>
 <h3>Does Rubro add a dependency to my app?</h3>
 <p>No. Your app contains only the files you copied.</p>
 <h3>How do I get updates?</h3>
@@ -60,45 +67,64 @@ ${h.table(h.platforms, ['Platform', 'Status'])}
 
   installation: (h) => ({
     title: 'Installation',
-    description: 'Requirements of Rubro, how to create a Blood Native app, and how to add and update components.',
-    lead: 'Add Rubro components to a new or existing Blood Native app.',
+    description: 'Requirements of Rubro, and how to add and update components in a Blood Native or blood-web app.',
+    lead: 'Add Rubro components to a new or existing app. The selector at the top of the page changes the framework.',
     html: `
 <h2>Requirements</h2>
-<ul>
+${h.only('native', `<ul>
 <li>Blood Native 0.2.2 or later</li>
 <li>${h.a('https://blood-lang.org', 'Blood')} 0.0.23</li>
 <li>${h.a('https://nodejs.org', 'Node')} 22.13 or later</li>
 <li>${h.a('https://git-scm.com', 'Git')}, only for <code>rubro diff</code></li>
 </ul>
-<p class="note"><strong>Windows:</strong> the tools of Blood Native 0.2.2 do not run on Windows. Use ${h.a('https://learn.microsoft.com/windows/wsl/install', 'WSL')} until the next release, which will add support.</p>
-<p>The <code>main</code> branch of Blood Native uses Blood 0.0.25. Rubro is tested with it too.</p>
+${h.note('Windows', `<p>The tools of Blood Native 0.2.2 do not run on Windows. Use ${h.a('https://learn.microsoft.com/windows/wsl/install', 'WSL')} until the next release, which will add support.</p>`)}
+<p>The <code>main</code> branch of Blood Native uses Blood 0.0.25. Rubro is tested with it too.</p>`)}
+${h.only('web', `<ul>
+<li>${h.web} v4. Rubro is tested with the commit <code>${h.rev.slice(0, 7)}</code></li>
+<li>${h.a('https://blood-lang.org', 'Blood')} 0.0.26</li>
+<li>${h.a('https://nodejs.org', 'Node')} 22.13 or later, only to run <code>rubro</code></li>
+<li>${h.a('https://git-scm.com', 'Git')}, only for <code>rubro diff</code></li>
+</ul>
+${h.note('blood-web is experimental', '<p>Its authors say that it can change entirely or be removed without notice. Keep the commit in your <code>package.blood</code>, and change it only when you want to.</p>')}`)}
 
 <h2>New app</h2>
-<p>Check your computer and create an app with Blood Native:</p>
+${h.only('native', `<p>Check your computer and create an app with Blood Native:</p>
 ${h.cmd('npx blood-native doctor\nnpx blood-native new my-app\ncd my-app')}
 <p><code>doctor</code> lists missing tools, such as a clang version that can compile to WebAssembly.</p>
 <p>Add components and start the app:</p>
 ${h.cmd('npx rubro add card chip\nnpx expo start')}
-<p>Scan the QR code with Expo Go, or run <code>npm run web</code> to open the app in a browser.</p>
+<p>Scan the QR code with Expo Go, or run <code>npm run web</code> to open the app in a browser.</p>`)}
+${h.only('web', `<p>blood-web has no command that creates an app. Start from one of its ${h.a('https://github.com/anomalyco/blood-web/tree/v4/examples', 'examples')}, or put it in the <code>deps</code> of your <code>package.blood</code>. Its name has to be <code>web</code>, because that is how <code>rubro</code> recognizes the app:</p>
+${h.code(h.manifest, 'package.blood', true)}`)}
 
 <h2>Existing app</h2>
-<p>Check the version of Blood Native. Update it if it is older than 0.2.2:</p>
+${h.only('native', `<p>Check the version of Blood Native. Update it if it is older than 0.2.2:</p>
 ${h.cmd('npm ls blood-native\nnpm install blood-native@latest')}
 <p>Then run this in the folder that contains <code>package.json</code>:</p>
 ${h.cmd('npx rubro add card')}
-<p>Rubro does not work in Expo apps written in React, because a Blood Native app does not run React.</p>
+<p>Rubro does not work in Expo apps written in React, because a Blood Native app does not run React.</p>`)}
+${h.only('web', `<p>Run this in the folder that contains <code>package.blood</code>:</p>
+${h.cmd('npx rubro add card')}
+<p>A component is a <code>.blood</code> file and a <code>.css</code> file. A few also have a <code>.js</code> file, for what neither Blood nor CSS can do in a browser.</p>
+<h3>Styles and scripts</h3>
+<p>Load the styles in the page that contains your app. Their order does not matter. Load the scripts as modules. <code>rubro add</code> lists the ones you need:</p>
+${h.code('<link rel="stylesheet" href="/ui/theme.css">\n<link rel="stylesheet" href="/ui/icon.css">\n<link rel="stylesheet" href="/ui/menu.css">\n<script type="module" src="/ui/arrows.js"></script>', 'index.html', true)}
+<p>If you make your pages with <code>web_build</code>, <code>site.add_css_bundle</code> joins the styles in one file. This site does that.</p>`)}
 
 <h2>Adding components</h2>
 <p><code>rubro add</code> takes one or more names and also copies the files they need:</p>
-${h.run('rubro add card chip', h.cli.add)}
-<p>Files are written to <code>src/ui/</code>. If your <code>package.json</code> sets another folder for the app code, they are written to <code>ui/</code> inside that folder. Files that are already up to date are skipped:</p>
-${h.run('rubro add card', h.cli.again)}
+${h.only('native', h.run('rubro add card chip', h.cli.native.add))}
+${h.only('web', h.run('rubro add card chip', h.cli.web.add))}
+<p>Files are written to <code>ui/</code>, in the folder of your app code. That is <code>src/</code>, unless your <code>package.json</code> or <code>package.blood</code> says another one. Files that are already up to date are skipped:</p>
+${h.only('native', h.run('rubro add card', h.cli.native.again))}
+${h.only('web', h.run('rubro add card', h.cli.web.again))}
 
 <h3>Overwriting files</h3>
 <p>If you edited a file, the command stops without copying anything:</p>
-${h.run('rubro add card', h.cli.blocked)}
-<p>Pass <code>--force</code> to replace the components you name. Files they need, such as <code>theme.blood</code>, are kept if you edited them:</p>
-${h.run('rubro add card --force', h.cli.force)}
+${h.run('rubro add card', h.cli.native.blocked)}
+<p>Pass <code>--force</code> to replace the components you name. Files they need, such as the theme, are kept if you edited them:</p>
+${h.only('native', h.run('rubro add card --force', h.cli.native.force))}
+${h.only('web', h.run('rubro add card --force', h.cli.web.force))}
 
 <h2>Updating</h2>
 <p>Compare your files with the latest version of Rubro:</p>
@@ -106,7 +132,8 @@ ${h.cmd('npx rubro@latest diff')}
 <p>Lines with <code>-</code> are in your file. Lines with <code>+</code> are in Rubro. Copy the changes you want by hand.</p>
 <p><code>npx rubro@latest add card</code> updates a component you have not edited. It recognizes the files of every earlier version of Rubro, so your changes are never replaced without <code>--force</code>.</p>
 <p>Without names, <code>rubro diff</code> compares every component in your app:</p>
-${h.run('rubro diff', h.cli.diff, 'diff')}
+${h.only('native', h.run('rubro diff', h.cli.native.diff, 'diff'))}
+${h.only('web', h.run('rubro diff', h.cli.web.diff, 'diff'))}
 
 <h2>Commands</h2>
 ${h.table([
@@ -120,8 +147,8 @@ ${h.cmd('npx rubro add card --project apps/shop')}
 
 <h2>Troubleshooting</h2>
 <dl>
-<dt><samp>No package.json here.</samp></dt>
-<dd>Run the command in the folder of your app, or pass <code>--project</code>.</dd>
+<dt><samp>No package.json here, and no package.blood with blood-web in its deps as "web".</samp></dt>
+<dd>Run the command in the folder of your app, or pass <code>--project</code>. In a blood-web app, check that the dependency is called <code>web</code>.</dd>
 <dt><samp>No src/package.blood here.</samp></dt>
 <dd>The app was not created with Blood Native, or its code is in another folder. Set the folder in <code>package.json</code>: <code>"blood-native": { "app": "blood" }</code>.</dd>
 <dt><samp>Nothing was copied, because your version is different</samp></dt>
@@ -129,7 +156,9 @@ ${h.cmd('npx rubro add card --project apps/shop')}
 <dt><samp>\`rubro diff\` needs Git, and it was not found.</samp></dt>
 <dd>Install Git and open a new terminal. The other commands do not need it.</dd>
 <dt>A component does not compile</dt>
-<dd>Run <code>npx blood-native --version</code> and <code>blood --version</code>. If they meet the requirements, ${h.repo('/issues', 'open an issue')} with both version numbers.</dd>
+<dd>Compare the versions of Blood and of Blood Native or blood-web with the requirements. If they match, ${h.repo('/issues', 'open an issue')} with the version numbers.</dd>
+<dt>A blood-web component has no styles, or does not answer to the keyboard</dt>
+<dd>The page does not load its <code>.css</code> or <code>.js</code> files. Its page in this documentation lists them.</dd>
 </dl>`,
   }),
 
@@ -139,58 +168,71 @@ ${h.cmd('npx rubro add card --project apps/shop')}
     lead: 'Components are functions that you call from <code>draw</code>. They send messages to your <code>on</code> function.',
     html: `
 <h2>Files</h2>
-<p><code>npx rubro add chip</code> adds two files to your app:</p>
-${h.tree}
+<p><code>npx rubro add chip</code> adds these files to your app:</p>
+${h.only('native', h.tree(['chip.blood', 'theme.blood']))}
+${h.only('web', h.tree(['chip.blood', 'chip.css', 'theme.css']))}
 <p>Commit them with the rest of your code.</p>
 
 <h2>Namespace</h2>
-<p>The copied files use the namespace <code>app.rubro</code>, where <code>app</code> is the name in <code>src/package.blood</code>. Call the functions as <code>rubro.chip</code>. They do not conflict with functions of the same name in your app.</p>
+<p>The copied files use the namespace <code>app.rubro</code>, where <code>app</code> is the name in <code>package.blood</code>. Call the functions as <code>rubro.chip</code>. They do not conflict with functions of the same name in your app.</p>
 
 <h2>Drawing a component</h2>
-<p>The arguments follow the order used by Blood Native: the view, a unique key, the content, and a message or a block that draws the children.</p>
-${h.blood(h.part('chip', 'pub fn draw'))}
+<p>The arguments have the same order: the view, a unique key, the content, and a message or a block that draws the children.</p>
+${h.only('native', h.code(h.part('native', 'chip', 'pub fn draw')))}
+${h.only('web', h.code(h.part('web', 'chip', 'pub fn draw')))}
 
 <h2>Handling messages</h2>
 <p>Components do not keep state. Pass the current value from your state, and update it when the message arrives:</p>
-${h.blood(h.part('chip', 'pub fn on'))}
+${h.only('native', h.code(h.part('native', 'chip', 'pub fn on')))}
+${h.only('web', h.code(h.part('web', 'chip', 'pub fn on')))}
 <p>The ${h.link('components/chip/', 'Chip')} page has the complete example.</p>
 
 <h2>Editing a component</h2>
 <p>Open the file in <code>src/ui/</code> and change it. To keep the original too, copy the function and give the copy another name.</p>
 
 <h2>Testing</h2>
-<p>Blood Native can test a screen without a device. Views are addressed by their keys: the chip <code>soul</code> in the row <code>genres</code> of <code>page</code> is <code>page/genres/soul</code>.</p>
-${h.blood(h.example('chip_tests'), 'src/main_tests.blood')}
-${h.cmd('npx blood-native test')}
+${h.only('native', `<p>Blood Native can test a screen without a device. Views are addressed by their keys: the chip <code>soul</code> in the row <code>genres</code> of <code>page</code> is <code>page/genres/soul</code>.</p>
+${h.code(h.example('native', 'chip_tests'), 'src/main_tests.blood')}
+${h.cmd('npx blood-native test')}`)}
+${h.only('web', `<p>blood-web can draw a page to HTML without a browser, so a test can look for what has to be in it:</p>
+${h.code(h.example('web', 'chip_tests'), 'src/main_tests.blood')}
+${h.cmd('blood test')}`)}
 <p>The tests of the components are in the Rubro repository and are not copied to your app.</p>`,
   }),
 
   theming: (h) => ({
     title: 'Theming',
     description: 'How to change the colors of Rubro components and support dark mode.',
-    lead: 'All components take their colors from <code>src/ui/theme.blood</code>.',
+    lead: 'All components take their colors from one file of your app.',
     html: `
 <h2>Changing colors</h2>
-<p>Edit the values in <code>LIGHT</code> and <code>DARK</code>. This example changes the main color in light mode:</p>
-${h.run('rubro diff theme', h.cli.theme, 'diff')}
-<p>Keep a contrast ratio of at least 4.5:1 between <code>accent</code> and <code>on_accent</code>, the color of the text on it.</p>
+${h.only('native', `<p>Edit the values in <code>LIGHT</code> and <code>DARK</code>, in <code>src/ui/theme.blood</code>. This example changes the main color in light mode:</p>
+${h.run('rubro diff theme', h.cli.native.theme, 'diff')}`)}
+${h.only('web', `<p>Edit <code>src/ui/theme.css</code>. Each color has its light and its dark value, in this order. This example changes the main color in light mode:</p>
+${h.run('rubro diff theme', h.cli.web.theme, 'diff')}`)}
+<p>Keep a contrast ratio of at least 4.5:1 between the accent color and the color of the text on it.</p>
 
 <h2>Color reference</h2>
+<p>On the web, the names start with <code>--rubro-</code> and have a hyphen, as in <code>--rubro-on-accent</code>.</p>
 ${h.palette}
 <p>The ${h.link('components/theme/', 'Theme')} page describes each color.</p>
 
 <h2>Status colors</h2>
-<p><code>badge</code> and <code>banner</code> take the colors for success, warning and error from <code>src/ui/tone.blood</code>, which is copied with them. Edit the values there. The ${h.link('components/tone/', 'Tone')} page describes them.</p>
+<p><code>badge</code> and <code>banner</code> take the colors for success, warning and error from ${h.link('components/tone/', 'Tone')}, which is copied with them. Edit the values there.</p>
 
 <h2>Dark mode</h2>
-<p>The components follow the system setting and need no configuration. In your own views, pass <code>v.env.dark</code> to <code>rubro.theme</code>:</p>
-${h.blood('let t = rubro.theme(v.env.dark)\nv.col("page", native.Style { flex: 1.0, background: t.page }) { v => .. }', undefined, ' wrap')}`,
+<p>The components follow the system setting and need no configuration.</p>
+${h.only('native', `<p>In your own views, pass <code>v.env.dark</code> to <code>rubro.theme</code>:</p>
+${h.code('let t = rubro.theme(v.env.dark)\nv.col("page", native.Style { flex: 1.0, background: t.page }) { v => .. }', undefined, true)}`)}
+${h.only('web', `<p>In your own styles, use the same properties:</p>
+${h.code('body {\n  background: var(--rubro-page);\n  color: var(--rubro-ink);\n}', 'src/app.css')}
+<p>To let people choose, put <code>data-theme="light"</code> or <code>data-theme="dark"</code> on the <code>html</code> element.</p>`)}`,
   }),
 
   components: (h) => ({
     title: 'Components',
-    description: `The ${h.count.toLowerCase()} components of Rubro and their colors, with demos, usage and API reference.`,
-    lead: `${h.count} components, and the two files with their colors.`,
+    description: `The ${h.count} components of Rubro and their colors, with demos, usage and API reference.`,
+    lead: `${h.counts.native} components for Blood Native and ${h.counts.web} for blood-web, and the two files with their colors.`,
   }),
 
   contributing: (h) => ({
@@ -199,21 +241,23 @@ ${h.blood('let t = rubro.theme(v.env.dark)\nv.col("page", native.Style { flex: 1
     lead: 'Bug fixes, components and questions are welcome in English or Portuguese. Open an issue before you start a new component.',
     html: `
 <h2>Setup</h2>
-<p>You need Node 22.13 or later, Git and Blood 0.0.23.</p>
+<p>You need Node 22.13 or later and Git. The components for Blood Native need Blood 0.0.23, and those for blood-web and this site need Blood 0.0.26.</p>
 ${h.cmd(`git clone ${h.repoUrl}\ncd rubro\nnpm ci --prefix gallery\nnpm --prefix gallery run doctor\nnpm run web`)}
 <p><code>doctor</code> lists missing tools. <code>npm run web</code> opens the gallery, an app that shows every component, on port 4800. It reloads when you save a file.</p>
-<p class="note"><strong>Windows:</strong> use WSL, or follow the Windows steps in <code>CONTRIBUTING.md</code>.</p>
+<p><code>npm run gallery:web</code> opens the same gallery with the components for blood-web, on port 4812.</p>
+${h.note('Windows', '<p>Use WSL, or follow the Windows steps in <code>CONTRIBUTING.md</code>.</p>')}
 
 <h2>Creating a component</h2>
-${h.cmd('npm run new rating')}
-<p>This creates <code>gallery/src/ui/rating.blood</code> and its test, and adds a line to <code>registry.json</code>. Write the component, then add it to <code>gallery/src/main.blood</code>.</p>
+${h.cmd('npm run new countdown')}
+<p>This creates <code>gallery/src/ui/countdown.blood</code> and its test, and adds a line to <code>registry.json</code>. Write the component, then add it to <code>gallery/src/main.blood</code>.</p>
+<p>The version for blood-web is in <code>web/ui/</code>, with its styles in a <code>.css</code> file, and its gallery is <code>web/main.blood</code>. Both versions have the same names and parameters, unless their platforms do not allow it, and <code>npm test</code> compares them.</p>
 
 <h2>Requirements for components</h2>
 <ul>
 <li>It is useful in many apps.</li>
 <li>It is one file and depends only on <code>theme</code> or on components listed in <code>needs</code>.</li>
 <li>It takes its colors from <code>theme</code> or <code>tone</code> and works in light and dark mode.</li>
-<li>Touch areas are at least 48 points, and the layout supports large system text.</li>
+<li>Touch areas are at least 48 points, or 44 pixels on the web, and the layout supports large text.</li>
 <li>Screen readers read its name, role and state.</li>
 <li>Every public function has a <code>///</code> comment and tests.</li>
 <li>It has no options without a known use.</li>
@@ -221,11 +265,11 @@ ${h.cmd('npm run new rating')}
 
 <h2>Pull requests</h2>
 <p>Run the tests before you open a pull request:</p>
-${h.cmd('npm test\nnpm run test:components\nnpm run test:compiles')}
-<p>They test the command, the components, and whether each component compiles by itself in an empty app. In the pull request, list the platforms you tested on. Add a screenshot if the appearance changed.</p>
+${h.cmd('npm test\nnpm run test:components\nnpm run test:web\nnpm run test:compiles\nnpm run test:browser')}
+<p>They test the command, the components of both kits, whether each component compiles by itself in an empty app, and the web components in Chrome. In the pull request, list the platforms you tested on. Add a screenshot if the appearance changed.</p>
 
 <h2>Website</h2>
-<p>The site is generated by a Node script without dependencies:</p>
+<p>The pages are drawn by <code>site/app</code>, a blood-web program that uses Rubro. A Node script gives it the texts, the examples and the parameters:</p>
 ${h.cmd('node site/build.mjs\nnode site/serve.mjs')}
 <p>The texts are in <code>site/content/</code>, in English and Portuguese. The examples are in <code>site/examples/</code>. Run <code>node --test site/site.test.mjs</code> to compile the examples and check the links.</p>`,
   }),
@@ -235,7 +279,7 @@ ${h.cmd('node site/build.mjs\nnode site/serve.mjs')}
     description: 'The versions of Rubro and what changed in each one.',
   }),
 
-  platforms: [['Web, browser preview in Chrome', 'Tested'], ['Android emulator', 'Tested'], ['Android phone', 'Tested'], ['iOS', 'Not tested']],
+  platforms: [['Chrome on a computer', 'Tested', 'Tested'], ['Android emulator', 'Tested', 'Tested'], ['Android phone', 'Tested', 'Tested'], ['iPhone', 'Not tested', 'Not tested'], ['Firefox and Safari', 'Not tested', 'Not tested']],
 
   missing: { title: 'Page not found', lead: 'This page does not exist.', home: 'Home', components: 'Components' },
 }

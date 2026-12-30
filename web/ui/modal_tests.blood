@@ -1,0 +1,17 @@
+namespace app.rubro
+
+priv fn window() -> str { html_of({ v => modal(mut v, "m", "mine", .Sent) { v =>
+        modal_title(mut v, "name", "Cover")
+        v.text("Inside")
+    } }) }
+
+test "a window is a dialog with the title you give it" {
+    let html = window()
+    assert html.starts_with("<rubro-modal") && html.contains("<dialog") && names(html, "aria-labelledby") && html.contains("rubro-modal mine") && html.contains("Inside")
+}
+
+test "it is open without the script, which closes it with a button nobody sees" {
+    let html = window()
+    assert html.contains(" open") && html.contains("data-close") && html.contains(" hidden")
+    assert sent_by({ v => modal(mut v, "m", "mine", .Sent) { _ => } }) == [.Sent]
+}

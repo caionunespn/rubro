@@ -1,0 +1,24 @@
+namespace app
+
+@derive(Default, web.Wire)
+pub struct State { songs: Vec<str> = ["Cristina", "Jurema", "Primavera"] }
+
+@derive(Eq)
+pub enum Msg { Moved(u64, u64) }
+
+pub fn on(mut s: State, move msg: Msg, mut _cmds: web.Cmds<Msg>) {
+    match move msg { .Moved(from, to) => { rubro.move_row(mut s.songs, from, to) } }
+}
+
+pub fn draw(s: State, mut v: web.View<Msg>) {
+    v.main_el { v =>
+        let rows: Vec<rubro.SortRow> = []
+        for song in s.songs { rows.push(rubro.SortRow { key: song.clone(), name: song.clone() }) }
+        rubro.sortable(mut v, "songs", rows, { from, to => .Moved(from, to) }) { v, i => v.text(s.songs[i]) }
+    }
+}
+
+priv fn islands(mut b: web.Bundle) { b.add(web.Part.new("app", draw, on)) }
+
+@export("bw_call")
+pub fn bw_call(op: u32, h: u64, arg: u32, input: [u8], mut out: [u8]) -> u64 { web.abi.serve(islands, op, h, arg, input, mut out) }

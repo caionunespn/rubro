@@ -1,0 +1,55 @@
+namespace app.rubro
+
+/// `Primary` is the one main action of a screen, `Soft` any other. `Outline` and
+/// `Plain` are quieter. `Danger` is for what cannot be undone, such as deleting.
+@derive(Copy, Eq)
+pub enum ButtonKind { Primary, Soft, Outline, Plain, Danger }
+
+/// Only a `Ready` button can be pressed. `Busy` shows a spinner.
+@derive(Copy, Eq)
+pub enum ButtonState { Ready, Busy, Disabled }
+
+/// A button with a text: `rubro.button(mut v, "save", "Save", .Primary, .Save)`.
+/// For a link that looks like one, give your `v.link` the class
+/// `rubro-button rubro-button-primary`.
+pub fn button<Msg: std.Clone + std.Storable>(mut v: web.View<Msg>, key: str, label: str, kind: ButtonKind, move msg: Msg) {
+    button_with(mut v, key, label, kind, .Ready, move msg)
+}
+
+/// A button that can also be busy or disabled. It sends `msg` in neither.
+pub fn button_with<Msg: std.Clone + std.Storable>(mut v: web.View<Msg>, key: str, label: str, kind: ButtonKind, state: ButtonState, move msg: Msg) {
+    v.el("button", key: key, class: button_look(kind), disabled: state is .Disabled) { v =>
+        v.attr("type", "button")
+        if state is .Ready { v.on_click(msg.clone()) }
+        // A button that is really disabled loses the focus, and this one comes back.
+        if state is .Busy { v.attr("aria-disabled", "true") }
+        button_words(mut v, label, state)
+    }
+}
+
+/// The button that sends a `v.form`, which Enter in an input also does. The
+/// message is the one of the form, and does not come while it is busy.
+pub fn button_submit<Msg: std.Storable>(mut v: web.View<Msg>, key: str, label: str, kind: ButtonKind, state: ButtonState) {
+    v.el("button", key: key, class: button_look(kind), disabled: !(state is .Ready)) { v =>
+        v.attr("type", "submit")
+        button_words(mut v, label, state)
+    }
+}
+
+priv fn button_look(kind: ButtonKind) -> str {
+    match kind {
+        .Primary => "rubro-button rubro-button-primary"
+        .Soft => "rubro-button"
+        .Outline => "rubro-button rubro-button-outline"
+        .Plain => "rubro-button rubro-button-plain"
+        .Danger => "rubro-button rubro-button-danger"
+    }
+}
+
+priv fn button_words<Msg: std.Storable>(mut v: web.View<Msg>, label: str, state: ButtonState) {
+    if state is .Busy {
+        v.aria(.Busy(true))
+        v.leaf("span", class: "rubro-button-spinner")
+    }
+    v.text(label)
+}

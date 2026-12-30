@@ -57,13 +57,33 @@ jobs:
         working-directory: gallery
         run: npm install --no-save ./vendor/blood-native-main.tgz
       - run: npm run test:components
-      - run: npm run test:compiles
+      - run: node --test --test-name-pattern="^native:" test/compiles.mjs site/site.test.mjs
+
+  web:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26 }
+      - name: Install Blood
+        run: |
+          curl -fsSL --retry 4 --retry-delay 3 -o "$RUNNER_TEMP/install-blood.sh" https://raw.githubusercontent.com/anomalyco/blood/aca318dd3399d2e5fd63f1c4ac201eb34419c615/tools/install/install.sh
+          echo "2e2c0e901fda87443130bc45e69678974c581a466e645b441b3dc0d0dfe44ab8  $RUNNER_TEMP/install-blood.sh" | shasum -a 256 -c -
+          sh "$RUNNER_TEMP/install-blood.sh" --version 0.0.26
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+      - name: Install clang
+        run: sudo apt-get update && sudo apt-get install -y clang lld
+      - run: npm run test:web
+      - run: npm run test:browser
+      - run: node --test --test-name-pattern="^web:" test/compiles.mjs site/site.test.mjs
 
   # The one check that main asks for, so the matrix can change freely.
   tests:
     if: always()
-    needs: [command, components]
+    needs: [command, components, web]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - run: test "${{ needs.command.result }} ${{ needs.components.result }}" = "success success"
+      - run: test "${{ needs.command.result }} ${{ needs.components.result }} ${{ needs.web.result }}" = "success success success"

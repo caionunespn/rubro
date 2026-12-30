@@ -1,0 +1,12 @@
+namespace app.rubro
+
+test "a badge has the colors of its status" {
+    assert html_of({ v => badge(mut v, "paid", "Paid", .Success) }) == "<span class=\"rubro-badge rubro-tone-success\">Paid</span>"
+}
+
+test "a count stops at 99, says its label and is gone at 0" {
+    let html = html_of({ v => badge_count(mut v, "new", 100, "100 new messages") })
+    assert html.contains("<span aria-hidden=\"true\">99+</span>") && html.contains("<span class=\"rubro-unseen\">100 new messages</span>")
+    assert html_of({ v => badge_count(mut v, "new", 99, "") }).contains(">99<")
+    assert html_of({ v => badge_count(mut v, "new", 0, "No messages") }).is_empty()
+}

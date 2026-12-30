@@ -1,0 +1,11 @@
+namespace app.rubro
+
+test "only an error interrupts a screen reader" {
+    let kinds: [(Tone, str); 4] = [(.Neutral, "status"), (.Success, "status"), (.Warning, "status"), (.Danger, "alert")]
+    for (kind, role) in kinds { assert html_of({ v => banner(mut v, "b", kind, "Offline", "") { _ => } }).contains("role=\"$role\"") }
+}
+
+test "an empty text leaves only the title, and the body comes below" {
+    assert !html_of({ v => banner(mut v, "b", .Warning, "Offline", "") { _ => } }).contains("rubro-banner-text")
+    assert html_of({ v => banner(mut v, "b", .Warning, "Offline", "Saved here.") { v => button(mut v, "again", "Try again", .Soft, .Sent) } }).contains("Saved here.</p><button")
+}

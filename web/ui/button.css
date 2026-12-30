@@ -1,0 +1,57 @@
+.rubro-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 20px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: var(--rubro-fill);
+  color: var(--rubro-ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.375;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.rubro-button-primary { background: var(--rubro-accent); color: var(--rubro-on-accent); }
+.rubro-button-outline { border-color: var(--rubro-soft); background: transparent; }
+.rubro-button-plain { background: transparent; }
+.rubro-button-danger { color: var(--rubro-danger); }
+
+/* A phone keeps the hover on the last thing that was touched. */
+@media (hover: hover) {
+  .rubro-button:hover { background: color-mix(in srgb, var(--rubro-fill), var(--rubro-ink) 8%); }
+  .rubro-button-primary:hover { background: color-mix(in srgb, var(--rubro-accent), black 12%); }
+  .rubro-button-outline:hover,
+  .rubro-button-plain:hover { background: var(--rubro-fill); }
+}
+.rubro-button:active { scale: 0.98; opacity: 0.8; }
+
+.rubro-button[aria-disabled="true"] { cursor: progress; scale: none; opacity: 1; }
+.rubro-button:disabled:not([aria-busy]) {
+  border-color: var(--rubro-line);
+  background: transparent;
+  color: var(--rubro-soft);
+  cursor: default;
+  scale: none;
+  opacity: 1;
+}
+.rubro-button-plain:disabled:not([aria-busy]) { border-color: transparent; }
+
+.rubro-button-spinner {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: rubro-button-spin 0.8s linear infinite;
+}
+@keyframes rubro-button-spin { to { rotate: 1turn; } }
+@media (prefers-reduced-motion: reduce) { .rubro-button-spinner { animation-duration: 3s; } }

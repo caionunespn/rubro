@@ -1,30 +1,27 @@
 // The examples compile, and every link of the built site goes somewhere.
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { newApp, rubro } from '../test/app.mjs'
+import { kits } from '../lib/registry.mjs'
+import { blood, checkAll, rubro } from '../test/app.mjs'
 import { site } from './config.mjs'
 
-// BLOOD_NATIVE=<path to blood-native.mjs> checks the examples against another version.
 const at = (path) => fileURLToPath(new URL(path, import.meta.url))
-const examples = readdirSync(at('examples')).filter((file) => !file.endsWith('_tests.blood'))
 
-for (const file of examples) {
-  test(`the example ${file} compiles`, (t) => {
-    const app = newApp(t)
-    const source = readFileSync(at(`examples/${file}`), 'utf8')
-    app.write('src/main.blood', source)
-    const tests = at(`examples/${file.replace('.blood', '_tests.blood')}`)
-    if (existsSync(tests)) app.write('src/main_tests.blood', readFileSync(tests, 'utf8'))
-    const used = readdirSync(at('../gallery/src/ui')).filter((name) => !name.includes('_tests')).filter((name) => source.includes(`rubro.${name.replace('.blood', '')}`))
-    assert.equal(rubro('add', ...used.map((name) => name.replace('.blood', '')), '--project', app.root).code, 0)
-    for (const [command, args] of [[process.execPath, [process.env.BLOOD_NATIVE ?? at('../gallery/node_modules/blood-native/bin/blood-native.mjs'), 'sync']], ['blood', ['check']]]) {
-      const { status, stdout, stderr, error } = spawnSync(command, args, { cwd: app.root, encoding: 'utf8' })
-      assert.equal(status, 0, `${error ?? ''}${stdout}${stderr}`)
-    }
+for (const [kit, folder] of [['native', 'examples'], ['web', 'examples/web']]) {
+  test(`${kit}: every example compiles`, (t) => {
+    const files = readdirSync(at(folder)).filter((file) => file.endsWith('.blood'))
+    const names = files.filter((file) => !file.endsWith('_tests.blood')).map((file) => file.replace('.blood', ''))
+    const { app, folders } = checkAll(t, kit, names, (name, root, write) => {
+      const source = readFileSync(at(`${folder}/${name}.blood`), 'utf8')
+      write('main.blood', source)
+      if (files.includes(`${name}_tests.blood`)) write('main_tests.blood', readFileSync(at(`${folder}/${name}_tests.blood`), 'utf8'))
+      const used = Object.keys(kits[kit].components).filter((name) => source.includes(`rubro.${name}`))
+      assert.equal(rubro('add', name, ...used, '--project', root).code, 0)
+    })
+    for (const [i, name] of names.entries()) if (kit === 'web' && files.includes(`${name}_tests.blood`)) blood(app, 'blood', 'test', folders[i])
   })
 }
 
@@ -38,8 +35,8 @@ test('every link goes somewhere', { skip: !pages.length && 'build the site first
     const html = readFileSync(join(dist, page), 'utf8')
     const { pathname } = new URL(site.url)
     for (const [, link] of html.matchAll(/ (?:href|src)="([^"]+)"/g)) {
-      if (/^(https?:|data:)/.test(link)) continue
-      const [path, hash] = link.replaceAll('&amp;', '&').split('#')
+      if (/^(https?:|data:)/.test(link) && !link.startsWith(site.url)) continue
+      const [path, hash] = link.replace(site.url, pathname).replaceAll('&amp;', '&').split('#')
       let file = path.startsWith(pathname) ? join(dist, path.slice(pathname.length)) : path ? join(dist, dirname(page), path) : join(dist, page)
       if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html')
       if (!existsSync(file)) missing.push(`${page}: ${link}`)
@@ -67,4 +64,12 @@ test('search engines and social cards get what they need', { skip: !pages.length
     const data = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1])
     assert.ok(data['@graph'].length >= 2)
   }
+})
+
+test('no page has an id twice', { skip: !pages.length && 'build the site first' }, () => {
+  const twice = pages.flatMap((page) => {
+    const ids = [...readFileSync(join(dist, page), 'utf8').matchAll(/ id="([^"]+)"/g)].map((match) => match[1])
+    return ids.filter((id, i) => ids.indexOf(id) !== i).map((id) => `${page}: ${id}`)
+  })
+  assert.deepEqual(twice, [])
 })

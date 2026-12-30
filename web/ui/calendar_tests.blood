@@ -1,0 +1,60 @@
+namespace app.rubro
+
+priv fn a_day(year: i64, month: i64, day: i64) -> Day { Day { year, month, day } }
+
+priv fn march() -> CalendarPage {
+    CalendarPage { month: a_day(2026, 3, 9), picked: .Some(a_day(2026, 3, 12)), first: a_day(2026, 3, 5), last: a_day(2026, 4, 30), today: .Some(a_day(2026, 3, 9)) }
+}
+
+priv fn march_html(page: CalendarPage) -> str { html_of({ v => calendar(mut v, "c", page, { d => d.weekday() != 0 }, { d => .At(d.month.to_u64()) }, { d => .At(d.day.to_u64()) }) }) }
+
+priv fn today_sent(text: str) -> Vec<Sent> { sent_with(text, false, { v => today(mut v, "today", { day => .Text(day_text(day)) }) }) }
+
+test "the browser says the day, and anything else is no day" {
+    assert today_sent("2026-12-9") == [.Text("Wednesday, December 9, 2026")]
+    for text in ["", "2026-12", "2026-13-1", "2026-0-1", "2026-1-32", "a-b-c"] { assert today_sent(text).is_empty() }
+}
+
+test "a month starts under its weekday and has all its days" {
+    let html = march_html(march())
+    // March 2026 starts on a Sunday and takes five weeks.
+    assert times(html, "<tr") == 6 && times(html, "rubro-calendar-day\"") == 31
+    let may = march_html(CalendarPage { month: a_day(2026, 5, 1), ..march() })
+    // May 2026 starts on a Friday and needs a sixth week.
+    assert times(may, "<tr") == 7 && times(may, "<td") == 42 && times(may, "rubro-calendar-day\"") == 31
+}
+
+test "days outside the limits and closed ones cannot be chosen" {
+    // From the 5th to the 31st are 27 days, and four of them are Sundays.
+    assert times(march_html(march()), " disabled") == 31 - 23
+}
+
+// The day where the Tab key stops.
+priv fn stop(page: CalendarPage) -> str {
+    let html = march_html(page)
+    assert times(html, "tabindex=\"0\"") == 1
+    let before = html.split("tabindex=\"0\"")[0].split("aria-label=\"")
+    before[before.len() - 1].split("\"")[0].clone()
+}
+
+test "the Tab key stops at one day: the chosen one, today, or the first that can be chosen" {
+    assert stop(march()) == "Thursday, March 12, 2026"
+    assert stop(CalendarPage { picked: .None, ..march() }) == "Today, Monday, March 9, 2026"
+    assert stop(CalendarPage { picked: .None, today: .None, ..march() }) == "Thursday, March 5, 2026"
+    assert stop(CalendarPage { picked: .Some(a_day(2026, 3, 1)), today: .None, ..march() }) == "Thursday, March 5, 2026"
+}
+
+test "a screen reader hears whole dates, the chosen one and today" {
+    let html = march_html(march())
+    assert times(html, "aria-pressed=\"true\"") == 1 && times(html, "aria-current=\"date\"") == 1
+    assert html.contains("Next month, April 2026") && html.contains("aria-label=\"Monday\"")
+}
+
+priv fn messages(page: CalendarPage) -> u64 { sent_by({ v => calendar(mut v, "c", page, { _ => true }, { d => .To(d.month) }, { _ => .Sent }) }).len() }
+
+test "an arrow at the last month stays, and sends nothing" {
+    // One message for each day that is drawn, and one for each arrow that works.
+    assert messages(march()) == 31 + 1
+    assert messages(CalendarPage { month: a_day(2026, 4, 1), ..march() }) == 30 + 1
+    assert march_html(march()).contains("aria-disabled=\"true\"")
+}

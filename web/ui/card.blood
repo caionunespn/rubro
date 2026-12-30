@@ -1,0 +1,49 @@
+namespace app.rubro
+
+// The level of the titles of cards. Change it if your page has others in between.
+const CARD_HEADING: str = "h3"
+
+/// A box around content that belongs together.
+pub fn card<Msg: std.Storable>(mut v: web.View<Msg>, key: str, body: |mut web.View<Msg>| -> ()) {
+    v.div(key: key, class: "rubro-card") { v => body(mut v) }
+}
+
+/// A card that is one big button. A screen reader says `label` instead of
+/// everything inside, so put no other button in it.
+pub fn card_button<Msg: std.Clone + std.Storable>(mut v: web.View<Msg>, key: str, label: str, move msg: Msg, body: |mut web.View<Msg>| -> ()) {
+    card_button_with(mut v, key, label, false, move msg, body)
+}
+
+/// A `card_button` that can also be disabled, which fades what is in it. Say why
+/// in the text or the label.
+pub fn card_button_with<Msg: std.Clone + std.Storable>(mut v: web.View<Msg>, key: str, label: str, disabled: bool, move msg: Msg, body: |mut web.View<Msg>| -> ()) {
+    v.el("button", key: key, class: "rubro-card rubro-card-button", label: label, disabled: disabled) { v =>
+        v.attr("type", "button")
+        v.on_click(msg.clone())
+        body(mut v)
+    }
+}
+
+/// The top of a card: a title that a screen reader finds as a heading, and a
+/// text under it. An empty `text` leaves only the title.
+pub fn card_header<Msg: std.Storable>(mut v: web.View<Msg>, key: str, title: str, text: str) {
+    v.div(key: key, class: "rubro-card-header") { v =>
+        v.el(CARD_HEADING, class: "rubro-card-title") { v => v.text(title) }
+        if !text.is_empty() { card_text(mut v, "text", text) }
+    }
+}
+
+/// The bottom of a card, for its buttons. They go on in the next line when it is full.
+pub fn card_footer<Msg: std.Storable>(mut v: web.View<Msg>, key: str, body: |mut web.View<Msg>| -> ()) {
+    v.div(key: key, class: "rubro-card-footer") { v => body(mut v) }
+}
+
+/// The main line of a card.
+pub fn card_title<Msg: std.Storable>(mut v: web.View<Msg>, key: str, text: str) {
+    v.span(key: key, class: "rubro-card-title") { v => v.text(text) }
+}
+
+/// The quieter text of a card.
+pub fn card_text<Msg: std.Storable>(mut v: web.View<Msg>, key: str, text: str) {
+    v.span(key: key, class: "rubro-card-text") { v => v.text(text) }
+}

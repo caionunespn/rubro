@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { components, source, untouched } from '../lib/registry.mjs'
+import { components, kits, parts, source, untouched } from '../lib/registry.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const ui = new URL('../gallery/src/ui/', import.meta.url)
@@ -29,10 +29,31 @@ for (const name of names) {
   })
 }
 
+const webUi = new URL('../web/ui/', import.meta.url)
+const web = Object.keys(kits.web.components)
+
+test('the web registry and its folder hold the same components', () => {
+  const files = readdirSync(webUi).filter((file) => !file.endsWith('_tests.blood') && file !== 'LICENSE')
+  assert.deepEqual([...new Set(files.map((file) => file.replace(/\.(blood|css|js)$/, '')))].sort(), web)
+})
+
+for (const name of web) {
+  test(`${name} for the web is ready to be copied`, () => {
+    const { about, needs } = kits.web.components[name]
+    assert.ok(about)
+    for (const need of needs) assert.ok(web.includes(need), `${name} needs ${need}`)
+    for (const part of parts(name, 'web')) assert.ok(untouched(part, source(part, 'shop', 'web'), 'shop', 'web'), `${part} changed: run \`npm run released\``)
+    if (parts(name, 'web').includes(name)) {
+      assert.match(source(name, 'shop', 'web'), /^namespace shop\.rubro\n/)
+      assert.ok(existsSync(new URL(`${name}_tests.blood`, webUi)), `${name}_tests.blood is missing`)
+    }
+  })
+}
+
 // npm puts any README.* in the package and may show it instead of README.md, so the Portuguese one is LEIAME.md.
 test('the package holds the components, and no tests or gallery', () => {
   const pack = spawnSync('npm pack --dry-run --json', { cwd: root, encoding: 'utf8', shell: true })
   const files = [JSON.parse(pack.stdout)].flat()[0].files.map((file) => file.path).sort()
-  const code = ['LICENSE', 'gallery/src/ui/LICENSE', 'README.md', 'bin/rubro.mjs', 'lib/app.mjs', 'lib/cli.mjs', 'lib/registry.mjs', 'package.json', 'registry.json', 'released.json']
-  assert.deepEqual(files, [...code, ...names.map((name) => `gallery/src/ui/${name}.blood`)].sort())
+  const code = ['LICENSE', 'gallery/src/ui/LICENSE', 'README.md', 'bin/rubro.mjs', 'lib/app.mjs', 'lib/cli.mjs', 'lib/registry.mjs', 'package.json', 'registry.json', 'released.json', 'web/registry.json', 'web/released.json', 'web/ui/LICENSE']
+  assert.deepEqual(files, [...code, ...names.map((name) => `gallery/src/ui/${name}.blood`), ...web.flatMap((name) => parts(name, 'web')).map((part) => `web/ui/${part.includes('.') ? part : `${part}.blood`}`)].sort())
 })

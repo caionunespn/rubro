@@ -1,7 +1,7 @@
 {
   "name": "rubro",
-  "version": "0.1.5",
-  "description": "UI components for Blood Native that you copy into your app and own",
+  "version": "0.1.6",
+  "description": "UI components for Blood Native and blood-web that you copy into your app and own",
   "license": "MIT AND MIT-0",
   "author": "Caio Nunes",
   "homepage": "https://rubro-ui.pages.dev",
@@ -9,15 +9,18 @@
   "bugs": "https://github.com/caionunespn/rubro/issues",
   "type": "module",
   "bin": { "rubro": "bin/rubro.mjs" },
-  "files": ["bin", "lib", "registry.json", "released.json", "gallery/src/ui/*.blood", "!gallery/src/ui/*_tests.blood", "gallery/src/ui/LICENSE"],
+  "files": ["bin", "lib", "registry.json", "released.json", "gallery/src/ui/*.blood", "!gallery/src/ui/*_tests.blood", "gallery/src/ui/LICENSE", "web/registry.json", "web/released.json", "web/ui", "!web/ui/*_tests.blood"],
   "engines": { "node": ">=22.13" },
   "scripts": {
     "test": "node --test \"test/*.test.mjs\"",
     "test:components": "npm --prefix gallery test",
-    "test:compiles": "node --test --test-concurrency=2 test/compiles.mjs",
+    "test:compiles": "node --test test/compiles.mjs",
+    "test:web": "cd web && blood test",
+    "test:browser": "node --test test/browser.mjs",
     "web": "npm --prefix gallery run web",
+    "gallery:web": "node scripts/web.mjs",
     "new": "node scripts/new.mjs",
     "released": "node scripts/released.mjs"
   },
-  "keywords": ["blood", "blood-lang", "blood-native", "components", "ui", "expo"]
+  "keywords": ["blood", "blood-lang", "blood-native", "blood-web", "components", "ui", "expo"]
 }

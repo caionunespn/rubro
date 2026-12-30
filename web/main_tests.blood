@@ -1,0 +1,26 @@
+namespace app
+
+priv fn html(s: State) -> str {
+    let v = web.View.from_core<Msg>(web.ViewCore.new_ssr(4096))
+    draw(s, mut v)
+    let web.View { core, routed: _ } = v
+    core.into_ssr_html()
+}
+
+test "every page of the list draws something of its own" {
+    let list = html(start(""))
+    for page in PAGES {
+        assert list.contains("#/${page.name}")
+        assert html(start(page.name.clone())) != list
+    }
+    assert html(start("nothing")) == list
+}
+
+test "windows are over the page only while they are open" {
+    for name in ["sheet", "modal"] {
+        let s = start(name.clone())
+        assert !html(s).contains("<dialog")
+        s.choosing = true
+        assert html(s).contains("<dialog")
+    }
+}

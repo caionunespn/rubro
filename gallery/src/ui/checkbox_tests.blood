@@ -36,3 +36,36 @@ test "the whole line of a checkbox takes the finger" {
     let t = native.Test.open<bool, Checked>(false, draw_checkbox, on_checkbox)
     assert t.prop("page/terms", "minHeight") == "48.0"
 }
+
+priv fn draw_states(s: bool, mut v: native.View<Checked>) {
+    v.col("page", native.Style {}) { v =>
+        checkbox_with(mut v, "part", "All", if s { .On } else { .Part }, .Ready, { on => .On(on) })
+        checkbox_with(mut v, "off", "Terms", .On, .Disabled, { on => .On(on) })
+        checkbox_with(mut v, "wrong", "Terms", .Off, .Error("Accept them to go on."), { on => .On(on) })
+    }
+}
+
+test "a box that is partly on turns on, and a screen reader hears it" {
+    let t = native.Test.open<bool, Checked>(false, draw_states, on_checkbox)
+    assert t.prop("page/part", "accessibilityState").contains("\"checked\":\"mixed\"")
+    let part = t.prop("page/part/box/mark/line", "d")
+    t.tap("page/part")
+    assert t.app.state
+    assert t.prop("page/part/box/mark/line", "d") != part
+}
+
+test "a disabled checkbox stays, and says so" {
+    let t = native.Test.open<bool, Checked>(true, draw_states, on_checkbox)
+    t.tap("page/off")
+    assert t.app.state
+    assert t.prop("page/off", "accessibilityState") == "{\"checked\":true,\"disabled\":true}"
+    assert t.prop("page/off", "accessible") == "true"
+}
+
+test "a wrong checkbox says what is wrong, and can be checked" {
+    let t = native.Test.open<bool, Checked>(false, draw_states, on_checkbox)
+    assert t.text("page/wrong/texts/error/text") == "Accept them to go on."
+    assert t.prop("page/wrong", "accessibilityHint") == "Accept them to go on."
+    t.tap("page/wrong")
+    assert t.app.state
+}

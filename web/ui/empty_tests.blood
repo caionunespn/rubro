@@ -1,0 +1,7 @@
+namespace app.rubro
+
+test "an empty page has a heading, a text and what to do" {
+    let html = html_of({ v => empty(mut v, "e", .Search, "Nothing found", "Try another word.") { v => button(mut v, "all", "Show all", .Soft, .Sent) } })
+    assert html.contains("<h2 class=\"rubro-empty-title\">Nothing found</h2>") && html.contains("Try another word.") && html.contains("Show all")
+    assert !html_of({ v => empty(mut v, "e", .Search, "Nothing found", "") { _ => } }).contains("rubro-empty-text")
+}

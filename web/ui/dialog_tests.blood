@@ -1,0 +1,10 @@
+namespace app.rubro
+
+priv fn question(text: str) -> str { html_of({ v => dialog(mut v, "d", "Remove it?", text, .Sent) { v => v.text("Answers") } }) }
+
+test "a dialog is a question with its title, text and answers" {
+    let html = question("It is gone.")
+    assert html.contains("role=\"alertdialog\"") && names(html, "aria-labelledby")
+    assert names(html, "aria-describedby") && html.contains("Answers")
+    assert !question("").contains("aria-describedby")
+}

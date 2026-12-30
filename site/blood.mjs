@@ -38,15 +38,30 @@ export function calls(code, name) {
 
 // The parameters of a function, the values of an enum or the fields of a struct.
 export function members(code) {
-  const [, kind, name] = /pub (fn|struct|enum|const) (\w+)/.exec(code)
+  const [, kind, name] = /pub (fn|struct|enum|const) ([\w.]+)/.exec(code)
   if (kind === 'const') return { kind, name, rows: [] }
   if (kind === 'enum') return { kind, name, rows: code.slice(code.indexOf('{') + 1, code.lastIndexOf('}')).split(/[,\n]/).map((value) => value.trim()).filter(Boolean).map((value) => ({ name: value })) }
   if (kind === 'struct') return { kind, name, rows: [...code.matchAll(/^ +pub (\w+): (.+)$/gm)].map(([, field, type]) => ({ name: field, type })) }
-  const inside = /^pub fn \w+(?:<[^(]*>)?\(([\s\S]*)\)(?: -> \w+)?$/.exec(code)[1]
-  return { kind, name, rows: inside.split(/,\s*/).map((part) => {
+  const inside = /^pub fn [\w.]+(?:<[^(]*>)?\(([\s\S]*)\)(?: -> .+)?$/.exec(code)[1]
+  return { kind, name, rows: apart(inside).map((part) => {
     const [, mode, param, type] = /^(mut |move )?(\w+): ([\s\S]+)$/.exec(part)
     return { name: param, type: `${mode === 'mut ' ? mode : ''}${type}` }
   }) }
+}
+
+// Splits parameters at their commas, but not at those inside a type such as `|u64, u64| -> Msg`.
+function apart(text) {
+  const parts = ['']
+  let depth = 0
+  let closure = false
+  for (const [i, letter] of [...text].entries()) {
+    if (letter === '|') closure = !closure
+    else if ('<(['.includes(letter)) depth++
+    else if (')]'.includes(letter) || (letter === '>' && text[i - 1] !== '-')) depth--
+    if (letter === ',' && !depth && !closure) parts.push('')
+    else parts[parts.length - 1] += letter
+  }
+  return parts.map((part) => part.trim()).filter(Boolean)
 }
 
 // Every `pub` of a file: its /// text in paragraphs, and its signature or whole type.

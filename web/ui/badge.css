@@ -1,0 +1,22 @@
+.rubro-badge {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: 13px;
+  background: var(--rubro-tone-back);
+  color: var(--rubro-tone-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.rubro-badge-count {
+  min-width: 24px;
+  padding: 3px 7px;
+  border-radius: 12px;
+  background: var(--rubro-accent);
+  color: var(--rubro-on-accent);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}

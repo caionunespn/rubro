@@ -1,0 +1,33 @@
+namespace app.rubro
+
+@derive(Eq)
+priv enum NoteSent { Nothing }
+
+priv fn draw_note(s: u64, mut v: native.View<NoteSent>) {
+    let _ = s
+    v.col("page", native.Style {}) { v =>
+        note(mut v, "help", "For receipts")
+        note_error(mut v, "wrong", "Add an @")
+    }
+}
+
+priv fn on_note(mut s: u64, move msg: NoteSent, mut cmds: native.Cmds<NoteSent>) {
+    let _ = cmds
+    match move msg { .Nothing => { s = 0 } }
+}
+
+priv fn note_app(env: native.Env) -> native.Test<u64, NoteSent> { native.Test.open_in<u64, NoteSent>(0, env, draw_note, on_note) }
+
+test "an error has a mark besides its color, and help has none" {
+    let t = note_app(native.Env {})
+    assert t.text("page/help") == "For receipts"
+    assert t.text("page/wrong/mark") == "!"
+    assert t.text("page/wrong/text") == "Add an @"
+    assert t.prop("page/wrong/text", "color") != t.prop("page/help", "color")
+}
+
+test "a screen reader hears an error without its mark, and TalkBack when it comes" {
+    assert note_app(native.Env {}).prop("page/wrong", "accessibilityLabel") == "Add an @"
+    assert note_app(native.Env { platform: .Android }).prop("page/wrong", "accessibilityLiveRegion") == "polite"
+    assert note_app(native.Env {}).prop("page/wrong", "accessibilityLiveRegion") == ""
+}

@@ -1,0 +1,20 @@
+namespace app.rubro
+
+/// A short message at the bottom of the window. Draw it always, last on the page:
+/// `rubro.toast(mut v, "toast", s.toast, .ToastGone)`. An empty text shows nothing.
+/// `gone` comes after some seconds or a press, and empties it. A screen reader says a
+/// new message when it comes.
+///
+/// It has no action such as Undo: a button that goes away by itself is gone
+/// before everybody can reach it. Put that one on the page.
+pub fn toast<Msg: std.Clone + std.Storable>(mut v: web.View<Msg>, key: str, text: str, move gone: Msg) {
+    v.div(key: key, class: "rubro-toasts", role: "status") { v =>
+        if text == "" { return }
+        // The text is in the name of the time, so a new one starts it again. A long one gets more.
+        v.after("$key $text", std.time.millis(4000 + 50 * text.len().to_i64()), gone.clone())
+        v.div(key: text, class: "rubro-toast") { v =>
+            v.on_click(gone.clone())
+            v.text(text)
+        }
+    }
+}

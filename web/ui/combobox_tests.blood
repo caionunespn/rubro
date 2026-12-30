@@ -1,0 +1,39 @@
+namespace app.rubro
+
+priv fn towns_html(find: str) -> str {
+    html_of({ v => combobox(mut v, "c", "City", ["Belém", "Maceió", "São Luís", "São Paulo"], .Some(1), find, .Sent, { move text => .Text(text) }, { i => .At(i) }) })
+}
+
+test "searching needs no accents and no capital letters" {
+    assert times(towns_html("SAO"), "role=\"option\"") == 2 && times(towns_html("são l"), "role=\"option\"") == 1
+    assert plain_letters("Größe, Łódź, Ça va") == "grosse, lodz, ca va"
+    assert plain_letters("a\u{303}o") == "ao"
+}
+
+test "a found option keeps its place among all" {
+    let sent = sent_by({ v => combobox(mut v, "c", "City", ["Belém", "Maceió", "São Luís"], .None, "sao", .Sent, { move text => .Text(text) }, { i => .At(i) }) })
+    assert sent.contains(.At(2)) && !sent.contains(.At(0))
+}
+
+test "a list without a result says so, also to a screen reader" {
+    let html = towns_html("xyz")
+    assert !html.contains("role=\"option\"") && html.contains(COMBOBOX_NONE) && html.contains("role=\"status\"")
+    assert !towns_html("").contains(COMBOBOX_NONE) && towns_html("").contains("role=\"status\"")
+}
+
+priv fn many_html(find: str) -> str {
+    let all: Vec<str> = []
+    for i in 0..COMBOBOX_MOST + 5 { all.push("Town $i") }
+    html_of({ v => combobox(mut v, "c", "Town", all, .None, find, .Sent, { move text => .Text(text) }, { i => .At(i) }) })
+}
+
+test "a long list draws only its start, and a search finds the rest" {
+    assert times(many_html(""), "role=\"option\"") == COMBOBOX_MOST && many_html("").contains(COMBOBOX_REST)
+    assert many_html("Town ${COMBOBOX_MOST + 4}").contains("Town ${COMBOBOX_MOST + 4}</span>")
+}
+
+test "a screen reader hears which option is chosen, and the arrow keys move through them" {
+    let html = towns_html("")
+    assert times(html, "aria-selected=\"true\"") == 1 && names(html, "aria-labelledby")
+    assert times(html, "data-stop") == 4 && html.contains("data-way=\"column\"")
+}

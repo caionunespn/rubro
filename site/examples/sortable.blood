@@ -1,0 +1,29 @@
+namespace app
+
+@derive(Eq, std.Json)
+pub struct State {
+    songs: Vec<str> = ["Cristina", "Jurema", "Primavera"]
+    sort: rubro.Sort = rubro.Sort {}
+}
+
+@derive(Eq)
+pub enum Msg { Sorted(rubro.Sort) }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    let _ = cmds
+    match move msg { .Sorted(sort) => { s.sort = sort.settle(mut s.songs) } }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.col("page", native.Style {
+        flex: 1.0
+        padding_x: 20.0
+        padding_top: v.env.top + 24.0
+        gap: 16.0
+        background: rubro.theme(v.env.dark).page
+    }) { v =>
+        let rows: Vec<rubro.SortRow> = []
+        for song in s.songs { rows.push(rubro.SortRow { key: song.clone(), name: song.clone() }) }
+        rubro.sortable(mut v, "songs", rows, s.sort, { move sort => .Sorted(move sort) }) { v, i => rubro.card_title(mut v, "title", s.songs[i]) }
+    }
+}

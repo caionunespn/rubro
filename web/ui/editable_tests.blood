@@ -1,0 +1,18 @@
+namespace app.rubro
+
+priv fn title_html(error: str) -> str { html_of({ v => editable(mut v, "a", "Title", "Old", error, { move text => .Text(text) }) }) }
+
+test "it is an input with a name, and the script knows the text that is stored" {
+    let html = title_html("")
+    assert html.contains("aria-label=\"Title\"") && html.contains("value=\"Old\"") && html.contains("data-text=\"Old\"") && html.contains("enterkeyhint=\"done\"")
+    assert !html.contains("aria-invalid") && !html.contains("role=\"alert\"")
+}
+
+test "a new text is sent without the spaces around it" {
+    assert sent_with("  New ", false, { v => editable(mut v, "a", "Title", "Old", "", { move text => .Text(text) }) }) == [.Text("New")]
+}
+
+test "an error belongs to the input" {
+    let html = title_html("Write a title")
+    assert html.contains("aria-invalid=\"true\"") && names(html, "aria-describedby") && html.contains("Write a title")
+}

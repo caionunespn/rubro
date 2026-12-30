@@ -1,0 +1,6 @@
+.rubro-banner { display: flex; gap: 12px; padding: 16px; border-radius: 16px; background: var(--rubro-tone-back); color: var(--rubro-tone-ink); }
+.rubro-banner-words { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.rubro-banner-title { margin: 0; font-size: 1rem; font-weight: 600; line-height: 24px; line-height: max(24px, 1.5em); }
+.rubro-banner-text { margin: 0; color: var(--rubro-ink); font-size: 0.9375rem; line-height: 1.4; }
+.rubro-banner-words > :not(p) { margin-top: 8px; }
+@media (forced-colors: active) { .rubro-banner { border: 1px solid; } }

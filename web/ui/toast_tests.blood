@@ -1,0 +1,12 @@
+namespace app.rubro
+
+test "the place of a toast is always there, so that a screen reader says a new one" {
+    let none = html_of({ v => toast(mut v, "t", "", .Sent) })
+    assert none.contains("role=\"status\"") && !none.contains("rubro-toast\"")
+    assert html_of({ v => toast(mut v, "t", "Saved", .Sent) }).contains("Saved")
+}
+
+test "a press closes it, and an empty one waits for nothing" {
+    assert sent_by({ v => toast(mut v, "t", "Saved", .Sent) }) == [.Sent]
+    assert sent_by({ v => toast(mut v, "t", "", .Sent) }).is_empty()
+}

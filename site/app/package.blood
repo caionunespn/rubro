@@ -1,0 +1,13 @@
+// Draws every page of the site with blood-web and with Rubro's own components, which
+// `site/build.mjs` copies to `ui/` with `rubro add`, as for any other app.
+Package {
+    name: "docs"
+    src: "."
+    entry: "docs.main"
+    deps: [
+        Dep { name: "web", source: .Git { url: "https://github.com/anomalyco/blood-web.git", rev: "84b98590412bd3a321cf437b4eb7f6838eec04ff", path: "pkg/web" }, caps: [] }
+        Dep { name: "web_build", source: .Git { url: "https://github.com/anomalyco/blood-web.git", rev: "84b98590412bd3a321cf437b4eb7f6838eec04ff", path: "pkg/web_build" }, caps: [.Fs, .Stdio] }
+    ]
+    caps: [.Fs, .Stdio, .Env]
+    test_caps: []
+}

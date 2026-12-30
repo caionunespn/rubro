@@ -1,0 +1,69 @@
+namespace app.rubro
+
+// The texts for a screen reader. Change them for an app in another language, and keep
+// the words in braces: `sortable.js` puts the name and the places there.
+const SORT_GRIP: str = "Move"
+const SORT_LIFTED: str = "{name}, lifted. Position {at} of {all}. Move with the arrow keys, drop with Space, cancel with Escape."
+const SORT_PICKED: str = "{name}, picked up. Press the grip of another row to put it there, or its own to leave it."
+const SORT_PLACE: str = "Put {name} at position {at}"
+const SORT_MOVED: str = "Position {at} of {all}."
+const SORT_DROPPED: str = "{name}, dropped. Position {at} of {all}."
+const SORT_BACK: str = "{name} is back at position {at}."
+
+/// One row of a `sortable`. `key` stays the same when the row moves, and `name` is
+/// what a screen reader calls it.
+pub struct SortRow {
+    pub key: str
+    pub name: str
+}
+
+/// A list to put in order, by its grips or with the keyboard: Space lifts a row, the
+/// arrow keys move it, Space drops it and Escape cancels. Without a drag, a press on a
+/// grip picks its row up, and a press on another grip puts it there.
+///
+/// `send` gets the old and the new place of a row that was dropped, from 0. Do the same
+/// to your list with `rubro.move_row`. `draw` draws the inside of the row at a place:
+/// `rubro.sortable(mut v, "tasks", rows(s), { from, to => .Moved(from, to) }) { v, i => v.text(s.tasks[i].title) }`.
+/// It needs `sortable.js` on the page.
+pub fn sortable<Msg: std.Storable>(mut v: web.View<Msg>, key: str, rows: Vec<SortRow>, send: |u64, u64| -> Msg, draw: |mut web.View<Msg>, u64| -> ()) {
+    v.el("rubro-sortable", key: key) { v =>
+        v.attr("data-say-lifted", SORT_LIFTED)
+        v.attr("data-say-picked", SORT_PICKED)
+        v.attr("data-say-place", SORT_PLACE)
+        v.attr("data-say-moved", SORT_MOVED)
+        v.attr("data-say-dropped", SORT_DROPPED)
+        v.attr("data-say-back", SORT_BACK)
+        // Safari hides that this is a list when it has no markers.
+        v.el("ol", class: "rubro-sortable", role: "list") { v =>
+            for i in 0..rows.len() {
+                let label = "$SORT_GRIP ${rows[i].name}"
+                v.li(key: rows[i].key, class: "rubro-sortable-row") { v =>
+                    v.attr("data-name", rows[i].name)
+                    v.el("button", class: "rubro-sortable-grip", label: label) { v => v.attr("type", "button") }
+                    v.div(class: "rubro-sortable-content") { v => draw(mut v, i) }
+                }
+            }
+        }
+        // The script writes the move here, such as "2,0".
+        v.el("input", hidden: true) { v =>
+            v.attr("data-move", "")
+            v.on(web.INPUT) { ev =>
+                let places = ev.value.split(",")
+                if places.len() != 2 { return .None }
+                let from = std.num.parse_u64(places[0]) catch { _ => return .None }
+                let to = std.num.parse_u64(places[1]) catch { _ => return .None }
+                if from >= rows.len() || to >= rows.len() { return .None }
+                .Some(send(from, to))
+            }
+        }
+        // The script says here what happens to a row.
+        v.leaf("p", class: "rubro-unseen", role: "status")
+    }
+}
+
+/// Moves one thing of a list from one place to another, as `sortable` did on the page.
+pub fn move_row<T>(mut items: Vec<T>, from: u64, to: u64) {
+    if to >= items.len() { return }
+    let item = items.remove(from) catch { NotFound { .. } => return }
+    let _ = items.insert(to, move item) catch { NotFound { .. } => return }
+}

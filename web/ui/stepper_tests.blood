@@ -1,0 +1,18 @@
+namespace app.rubro
+
+priv fn stepper_sent(value: i64) -> Vec<Sent> { sent_by({ v => stepper(mut v, "t", "Tickets", value, 1, 6, { n => .To(n) }) }) }
+
+test "a stepper goes one by one, and stops at its ends" {
+    assert stepper_sent(3) == [.To(2), .To(4)]
+    assert stepper_sent(1) == [.To(2)] && stepper_sent(6) == [.To(5)]
+}
+
+test "its buttons say what they change, and keep the focus at the end" {
+    let html = html_of({ v => stepper(mut v, "t", "Tickets", 6, 1, 6, { n => .To(n) }) })
+    assert html.contains("Decrease, Tickets") && html.contains("Increase, Tickets") && html.contains("<output") && html.contains("role=\"group\"")
+    assert times(html, "aria-disabled=\"true\"") == 1 && !html.contains(" disabled")
+}
+
+test "a disabled stepper sends nothing" {
+    assert sent_by({ v => stepper_with(mut v, "t", "Tickets", 3, 1, 6, true, { n => .To(n) }) }).is_empty()
+}

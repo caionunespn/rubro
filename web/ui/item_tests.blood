@@ -1,0 +1,27 @@
+namespace app.rubro
+
+test "an item is a button with its texts, and an empty detail leaves only the title" {
+    let html = html_of({ v => item(mut v, "a", "Wave", "Tom Jobim", .Sent) })
+    assert html.starts_with("<button") && html.contains("Wave") && html.contains("Tom Jobim") && html.contains("rubro-item-arrow")
+    assert !html_of({ v => item(mut v, "a", "Wave", "", .Sent) }).contains("rubro-item-detail")
+    assert sent_by({ v => item(mut v, "a", "Wave", "", .Sent) }) == [.Sent]
+    assert sent_by({ v => item_value(mut v, "a", "Language", "English", .Sent) }) == [.Sent]
+}
+
+test "a line that only says something cannot be pressed" {
+    let html = html_of({ v => item_text(mut v, "a", "Version", "1.2") })
+    assert !html.contains("<button") && !html.contains("rubro-item-arrow") && html.contains("1.2")
+}
+
+test "a switch is one line that sends its new state" {
+    let html = html_of({ v => item_switch(mut v, "wifi", "Wi-Fi", "", true, { on => .On(on) }) })
+    assert html.starts_with("<label") && html.contains("role=\"switch\"") && html.contains(" checked")
+    assert sent_with("", false, { v => item_switch(mut v, "wifi", "Wi-Fi", "", true, { on => .On(on) }) }) == [.On(false)]
+    assert sent_with("", true, { v => item_switch(mut v, "wifi", "Wi-Fi", "", false, { on => .On(on) }) }) == [.On(true)]
+}
+
+test "a disabled line says so" {
+    assert html_of({ v => item_with(mut v, "a", "Wave", "Sold out", true, .Sent) }).contains(" disabled")
+    assert html_of({ v => item_value_with(mut v, "a", "Wave", "1", true, .Sent) }).contains(" disabled")
+    assert html_of({ v => item_switch_with(mut v, "a", "Wi-Fi", "", true, true, { on => .On(on) }) }).contains(" disabled")
+}

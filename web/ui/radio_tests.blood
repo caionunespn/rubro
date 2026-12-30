@@ -1,0 +1,22 @@
+namespace app.rubro
+
+priv fn ways() -> Vec<RadioOption> { [RadioOption { title: "By post", detail: "Free" }, RadioOption { title: "By boat", disabled: true }] }
+
+priv fn radio_html(picked: Option<u64>, state: InputState) -> str { html_of({ v => radio_with(mut v, "how", "Delivery", ways(), picked, state, { i => .At(i) }) }) }
+
+test "a radio is one group of options with a name" {
+    let html = radio_html(.Some(0), .Ready)
+    assert html.contains("role=\"radiogroup\"") && html.contains("<legend") && times(html, "type=\"radio\"") == 2 && times(html, " name=\"") == 2
+    assert times(html, " checked") == 1 && html.contains("Free") && !radio_html(.None, .Ready).contains(" checked")
+    assert sent_by({ v => radio(mut v, "how", "Delivery", ways(), .None, { i => .At(i) }) }) == [.At(0), .At(1)]
+}
+
+test "one option or all of them can be disabled" {
+    assert times(radio_html(.None, .Ready), " disabled") == 1
+    assert times(radio_html(.None, .Disabled), " disabled") == 2
+}
+
+test "an error belongs to the group" {
+    let html = radio_html(.None, .Error("Choose one"))
+    assert html.contains("aria-invalid=\"true\"") && names(html, "aria-describedby")
+}

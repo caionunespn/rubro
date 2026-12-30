@@ -1,0 +1,10 @@
+namespace app.rubro
+
+test "skeletons are one thing with a name" {
+    let html = html_of({ v => skeletons(mut v, "wait", "Loading records") { v => skeleton(mut v, "a", "width: 48px; height: 48px") } })
+    assert html.contains("role=\"status\"") && html.contains("Loading records") && html.contains("style=\"width: 48px; height: 48px\"")
+}
+
+test "a text has as many lines as it is told" {
+    for lines in 0..4 { assert times(html_of({ v => skeleton_text(mut v, "t", lines) }), "rubro-skeleton\"") == lines }
+}

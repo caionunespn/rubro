@@ -1,0 +1,238 @@
+namespace docs
+
+// What is around every page: the head, the bar at the top and the foot.
+
+/// The addresses of the files that all pages load.
+pub struct Files {
+    pub styles: str
+    pub script: str
+}
+
+/// What the head and the other language need to know about a page.
+priv struct About {
+    path: str
+    title: str
+    name: str
+    description: str
+    card: str
+    facts: str
+    look: str
+}
+
+priv fn raw(mut v: web.View<web.Empty>, html: str) { v.html(web.Html.trusted(html)) }
+
+priv fn property(name: str, content: str) -> web.Tag {
+    web.Tag { kind: "meta", attrs: [("property", name.clone()), ("content", content.clone())] }
+}
+
+priv fn link(rel: str, href: str, more: (str, str)) -> web.Tag {
+    let (name, value) = more
+    let tag = web.Tag.link(rel, href)
+    if name.is_empty() { tag } else { web.Tag.attr(move tag, name, value) }
+}
+
+priv fn head_tags(d: Data, files: Files) -> Vec<web.Tag> {
+    [
+        web.Tag { kind: "script", attrs: [], body: d.early.clone() }
+        web.Tag.meta("color-scheme", "light dark")
+        web.Tag { kind: "link", attrs: [("rel", "preload"), ("href", "${d.base}fonts/atkinson.woff2"), ("as", "font"), ("type", "font/woff2"), ("crossorigin", "")] }
+        web.Tag.link("stylesheet", files.styles)
+        web.Tag { kind: "script", attrs: [("src", files.script.clone()), ("type", "module")] }
+        link("icon", "${d.base}favicon.svg", ("type", "image/svg+xml"))
+        link("icon", "${d.base}favicon.png", ("sizes", "48x48"))
+        web.Tag.link("apple-touch-icon", "${d.base}touch-icon.png")
+    ]
+}
+
+priv fn frame(d: Data, l: Language, about: About, files: Files, body: (mut web.View<web.Empty>) -> ()) -> str {
+    let w = l.words
+    let address = "${d.origin}${d.base}${w.path}${about.path}"
+    let other = "${d.origin}${d.base}${w.other_path}${about.path}"
+    let english = if w.path.is_empty() { address.clone() } else { other.clone() }
+    let more = head_tags(d, files)
+    // `canonical` of web.Head writes nothing in this version of blood-web.
+    more.push(link("canonical", address, ("", "")))
+    more.push(link("alternate", address, ("hreflang", w.lang.clone())))
+    more.push(link("alternate", other, ("hreflang", w.other_lang.clone())))
+    more.push(link("alternate", english, ("hreflang", "x-default")))
+    if about.path.is_empty() { more.push(web.Tag.meta("google-site-verification", d.google)) }
+    let image = "${d.origin}${d.base}${about.card}"
+    let said = if about.path.is_empty() { "Rubro. ${w.tagline}" } else { "${about.name}. ${about.description}" }
+    let cards: [(str, str); 11] = [
+        ("og:type", "website"), ("og:site_name", "Rubro"), ("og:locale", w.locale.clone()), ("og:locale:alternate", w.other_locale.clone())
+        ("og:title", about.title.clone()), ("og:description", about.description.clone()), ("og:url", address.clone()), ("og:image", move image)
+        ("og:image:width", "1200"), ("og:image:height", "630"), ("og:image:alt", move said)
+    ]
+    for (name, content) in cards { more.push(property(name, content)) }
+    more.push(web.Tag.meta("twitter:card", "summary_large_image"))
+    more.push(web.Tag { kind: "script", attrs: [("type", "application/ld+json")], body: about.facts.clone() })
+    web.page(web.Head { title: about.title, description: about.description, lang: w.lang, more: move more }) { v =>
+        v.div(class: about.look) { v =>
+            v.link("#content", class: "skip") { v => v.text(w.skip) }
+            top(d, l, about.path, mut v)
+            body(mut v)
+            foot(d, l, mut v)
+            v.leaf("p", id: "said", class: "rubro-unseen", role: "status")
+        }
+    }
+}
+
+priv fn top(d: Data, l: Language, path: str, mut v: web.View<web.Empty>) {
+    let w = l.words
+    v.header(class: "top") { v =>
+        v.link("${d.base}${w.path}", class: "brand") { v => raw(mut v, d.wordmark) }
+        v.nav(label: w.nav) { v =>
+            v.ul { v =>
+                for group in w.groups {
+                    for item in group.items {
+                        if item.path != "installation" && item.path != "usage" && item.path != "components" { continue }
+                        v.li { v =>
+                            v.link("${d.base}${w.path}${item.path}/") { v =>
+                                if path.starts_with(item.path) { v.attr("aria-current", "true") }
+                                v.text(if item.path == "components" { group.title } else { item.label })
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        v.div(class: "tools") { v =>
+            // The browser remembers the choice, and hides what is about the other kit.
+            v.div(class: "kit") { v =>
+                rubro.select(mut v, "kit", w.kit, ["Blood Native", "blood-web"], .Some(0), "", { _ => web.Empty {} })
+            }
+            v.link("${d.base}${w.other_path}${path}", class: "tool") { v =>
+                v.attr("lang", w.other_lang)
+                v.attr("hreflang", w.other_lang)
+                v.attr("data-short", w.other_short)
+                v.text(w.other_name)
+            }
+            v.el("button", class: "tool", label: w.theme) { v =>
+                v.attr("type", "button")
+                v.attr("data-theme-button", "")
+                v.attr("aria-pressed", "false")
+                raw(mut v, d.sun)
+            }
+        }
+    }
+}
+
+priv fn foot(d: Data, l: Language, mut v: web.View<web.Empty>) {
+    let w = l.words
+    v.footer(class: "foot") { v =>
+        v.div { v =>
+            raw(mut v, d.wordmark)
+            v.p { v => v.text(w.footer) }
+            v.p { v => v.text(w.apart) }
+        }
+        v.ul { v =>
+            for group in w.groups {
+                for item in group.items {
+                    if item.path.starts_with("components/") { continue }
+                    v.li { v => v.link("${d.base}${w.path}${item.path}/") { v => v.text(item.label) } }
+                }
+            }
+            v.li { v => v.link(w.native_url) { v => v.text("Blood Native") } }
+            v.li { v => v.link(w.web_url) { v => v.text("blood-web") } }
+            v.li { v => v.link(w.repo_url) { v => v.text(w.repo) } }
+        }
+    }
+}
+
+/// A host serves this one page for any address, so it speaks both languages.
+pub fn missing_page(d: Data, files: Files) -> str {
+    let title = "${d.missing.title} · Rubro"
+    web.page(web.Head { title, description: d.missing.parts[0].lead, noindex: true, more: head_tags(d, files) }) { v =>
+        v.div(class: "missing") { v =>
+            v.main_el { v =>
+                v.link(d.base, class: "brand") { v => raw(mut v, d.wordmark) }
+                for i in 0..d.missing.parts.len() {
+                    let part = d.missing.parts[i]
+                    v.section(lang: part.lang) { v =>
+                        v.el(if i == 0 { "h1" } else { "h2" }) { v => v.text(part.title) }
+                        v.p { v => v.text(part.lead) }
+                        v.p(class: "ways") { v =>
+                            v.link("${d.base}${part.path}") { v => v.text(part.home) }
+                            v.link("${d.base}${part.path}components/") { v => v.text(part.components) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// The real component, running: the gallery of each kit in a frame of its own.
+priv fn phones(d: Data, w: Words, name: str, mut v: web.View<web.Empty>) {
+    phone(w, "native", "${d.base}demo/index.html#/$name", name, mut v)
+    phone(w, "web", "${d.base}demo-web/index.html#/$name", name, mut v)
+}
+
+priv fn phone(w: Words, kit: str, src: str, name: str, mut v: web.View<web.Empty>) {
+    only(kit, mut v) { v =>
+        let title = "${w.live} $name"
+        v.el("figure", class: "phone") { v =>
+            v.el("iframe", title: title) { v =>
+                // A frame that is not shown does not load.
+                v.attr("loading", "lazy")
+                v.attr("src", src)
+            }
+            v.el("noscript") { v => v.text(w.no_script) }
+        }
+    }
+}
+
+/// Something about one kit. The page hides it when the reader chose the other one.
+/// Without JavaScript both are there, and each says what it is about.
+priv fn only(kit: str, mut v: web.View<web.Empty>, body: (mut web.View<web.Empty>) -> ()) {
+    if kit.is_empty() {
+        body(mut v)
+        return
+    }
+    let look = "only only-$kit"
+    v.div(class: look) { v =>
+        v.p(class: "only-name") { v => v.text(if kit == "web" { "blood-web" } else { "Blood Native" }) }
+        body(mut v)
+    }
+}
+
+/// The pictures of some components, each with a link to its page.
+priv fn listing(d: Data, l: Language, components: [Component], mut v: web.View<web.Empty>) {
+    v.ul(class: "listing") { v =>
+        for c in components {
+            v.li { v =>
+                v.link("${d.base}${l.words.path}components/${c.name}/") { v =>
+                    v.span(class: "shot") { v =>
+                        // The button in the bar changes the mode too. The browser loads only the one it shows.
+                        for mode in ["light", "dark"] {
+                            v.el("img", class: mode) { v =>
+                                v.attr("loading", "lazy")
+                                v.attr("alt", "")
+                                v.attr("width", "810")
+                                v.attr("height", "540")
+                                v.attr("src", "${d.base}shots/${c.name}-$mode.png")
+                            }
+                        }
+                    }
+                    v.el("strong") { v => v.text(c.title) }
+                    if c.fresh { rubro.badge(mut v, "fresh", l.words.fresh, .Neutral) }
+                    v.span(class: "about") { v => raw(mut v, c.about) }
+                }
+            }
+        }
+    }
+}
+
+/// `text` goes to the clipboard. The script does it, and says so.
+priv fn copy_button(w: Words, text: str, mut v: web.View<web.Empty>) {
+    v.div(class: "copy") { v =>
+        v.attr("data-copy", text)
+        v.attr("data-done", w.copied)
+        v.attr("data-failed", w.failed)
+        rubro.button(mut v, "copy", w.copy, .Soft, web.Empty {})
+    }
+}
+
+priv fn code_text(mut v: web.View<web.Empty>, html: str) {
+    v.pre(tab: .Yes) { v => v.code { v => raw(mut v, html) } }
+}

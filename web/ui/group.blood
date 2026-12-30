@@ -1,0 +1,16 @@
+namespace app.rubro
+
+// The level of the title of a group. Change it if your page has others in between.
+const GROUP_HEADING: str = "h3"
+
+/// Lines that belong together in one box, as on a settings page, with a title
+/// above. An empty `title` leaves only the box. Between the lines, use `divider`.
+pub fn group<Msg: std.Storable>(mut v: web.View<Msg>, key: str, title: str, body: |mut web.View<Msg>| -> ()) {
+    v.div(key: key, class: "rubro-group") { v =>
+        if !title.is_empty() { v.el(GROUP_HEADING, class: "rubro-group-title") { v => v.text(title) } }
+        v.div(class: "rubro-group-box") { v => body(mut v) }
+    }
+}
+
+/// A thin line between two lines of a group.
+pub fn divider<Msg: std.Storable>(mut v: web.View<Msg>, key: str) { v.leaf("div", key: key, class: "rubro-divider") }

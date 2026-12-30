@@ -1,0 +1,74 @@
+.rubro-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 12px 0;
+  border: 0;
+  background: transparent;
+  color: var(--rubro-ink);
+  font: inherit;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  text-align: start;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.rubro-item-press { border-radius: 10px; cursor: pointer; }
+/* A phone keeps the hover on the last thing that was touched. */
+@media (hover: hover) {
+  .rubro-item-press:hover { opacity: 0.7; }
+}
+.rubro-item-press:active { opacity: 0.6; }
+.rubro-item-press:disabled,
+.rubro-item-press:has(:disabled) { color: var(--rubro-soft); cursor: default; opacity: 1; }
+
+/* Three parts for the title and two for the value, so neither can push the other out. */
+.rubro-item-texts { flex: 3; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rubro-item-value { flex: 2; min-width: 0; color: var(--rubro-soft); text-align: end; }
+.rubro-item-detail { color: var(--rubro-soft); font-size: 0.9375rem; line-height: 1.4; }
+
+.rubro-item-arrow {
+  flex: none;
+  width: 8px;
+  height: 14px;
+  background: var(--rubro-soft);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 14' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2L7 7L2 12'/%3E%3C/svg%3E") center / contain no-repeat;
+  print-color-adjust: exact;
+}
+.rubro-item-arrow:dir(rtl) { scale: -1 1; }
+
+.rubro-item-switch {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 48px;
+  height: 28px;
+  margin: 0;
+  border: 2px solid var(--rubro-soft);
+  border-radius: 14px;
+  background: transparent;
+  cursor: inherit;
+  transition: background-color 0.16s, border-color 0.16s;
+}
+.rubro-item-switch::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-start: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--rubro-soft);
+  transition: inset-inline-start 0.16s, scale 0.16s, background-color 0.16s;
+}
+.rubro-item-switch:checked { border-color: var(--rubro-accent); background: var(--rubro-accent); }
+.rubro-item-switch:checked::before { inset-inline-start: 24px; background: var(--rubro-on-accent); scale: 1.25; }
+.rubro-item-switch:disabled { opacity: 0.5; }
+@media (prefers-reduced-motion: reduce) {
+  .rubro-item-switch,
+  .rubro-item-switch::before { transition: none; }
+}
+@media (forced-colors: active) { .rubro-item-arrow { forced-color-adjust: none; background: ButtonText; } .rubro-item-switch { appearance: auto; } .rubro-item-switch::before { content: none; } }

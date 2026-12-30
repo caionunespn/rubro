@@ -1,0 +1,55 @@
+namespace app.rubro
+
+@derive(Eq)
+priv enum RatingSent { Give(u64) }
+
+priv fn draw_rating(s: u64, mut v: native.View<RatingSent>) {
+    v.col("page", native.Style {}) { v =>
+        rating(mut v, "stars", "How was it?", s, if s == 0 { .Error("Give it a star.") } else { .Ready }, { n => .Give(n) })
+        rating(mut v, "off", "How was it?", 2, .Disabled, { n => .Give(n) })
+    }
+}
+
+priv fn on_rating(mut s: u64, move msg: RatingSent, mut cmds: native.Cmds<RatingSent>) {
+    let _ = cmds
+    match move msg { .Give(n) => { s = n } }
+}
+
+priv fn rating_app() -> native.Test<u64, RatingSent> { native.Test.open<u64, RatingSent>(0, draw_rating, on_rating) }
+
+test "a star fills itself and the ones before it" {
+    let t = rating_app()
+    let empty = t.prop("page/stars/stars/1/star/shape", "fill")
+    t.tap("page/stars/stars/3")
+    assert t.app.state == 3
+    for n in [1u64, 2, 3] { assert t.prop("page/stars/stars/$n/star/shape", "fill") != empty }
+    assert t.prop("page/stars/stars/4/star/shape", "fill") == empty
+    t.tap("page/stars/stars/1")
+    assert t.app.state == 1
+}
+
+test "a screen reader meets one choice of five" {
+    let t = rating_app()
+    t.tap("page/stars/stars/3")
+    assert t.prop("page/stars/stars", "accessibilityRole") == "radiogroup"
+    assert t.prop("page/stars/stars/3", "accessibilityRole") == "radio"
+    assert t.prop("page/stars/stars/3", "accessibilityLabel") == "3 of 5 stars"
+    assert t.prop("page/stars/stars/3", "accessibilityState").contains("\"checked\":true")
+    assert t.prop("page/stars/stars/2", "accessibilityState").contains("\"checked\":false")
+}
+
+test "an error goes with the first star, and a disabled rating stays" {
+    let t = rating_app()
+    assert t.has("page/stars/error")
+    t.tap("page/off/stars/4")
+    assert t.app.state == 0
+    assert t.prop("page/off/stars/4", "accessibilityState").contains("\"disabled\":true")
+    t.tap("page/stars/stars/5")
+    assert !t.has("page/stars/error")
+}
+
+test "a star takes a finger on 48 points" {
+    let t = rating_app()
+    assert t.prop("page/stars/stars/1", "width") == "48.0"
+    assert t.prop("page/stars/stars/1", "height") == "48.0"
+}

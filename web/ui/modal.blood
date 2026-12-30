@@ -1,0 +1,34 @@
+namespace app.rubro
+
+/// The base of `sheet`, `dialog` and `menu`, for a window of your own over the page.
+/// Draw it for as long as it is open, with a `modal_title` in its `body`. `look` is a
+/// class of yours for the window. The keyboard stays inside, and goes back to the
+/// button that opened it. `close` is sent by Escape, by Android's back and by a press
+/// beside it. With `v.attr("role", "alertdialog")` first in `body`, that press does
+/// nothing. It needs `modal.js` on the page.
+pub fn modal<Msg: std.Clone + std.Storable>(mut v: web.View<Msg>, key: str, look: str, move close: Msg, body: |mut web.View<Msg>| -> ()) {
+    v.el("rubro-modal", key: key) { v =>
+        v.el("dialog", class: "rubro-modal", tab: .Skip) { v =>
+            v.class(look)
+            v.aria(.LabelledBy(v.child_id("title")))
+            // The script opens it again as a modal one. Without the script, it is at least there.
+            v.attr("open", "")
+            body(mut v)
+            // What the script presses for Escape and the like.
+            v.el("button", key: "close", hidden: true) { v =>
+                v.attr("type", "button")
+                v.attr("data-close", "")
+                v.on_click(close.clone())
+            }
+        }
+    }
+}
+
+/// The title of a `modal`, which a screen reader says when it opens. `look` is a class
+/// of yours. Draw it outside of anything else that has a `key`.
+pub fn modal_title<Msg: std.Storable>(mut v: web.View<Msg>, look: str, text: str) {
+    v.h2(key: "title", class: look) { v =>
+        v.attr("id", "bw-${v.scope_id().raw()}")
+        v.text(text)
+    }
+}

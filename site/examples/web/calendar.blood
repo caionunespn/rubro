@@ -1,0 +1,40 @@
+namespace app
+
+@derive(Default, web.Wire)
+pub struct State {
+    today: Option<rubro.Day> = .None
+    month: Option<rubro.Day> = .None
+    day: Option<rubro.Day> = .None
+}
+
+@derive(Eq)
+pub enum Msg {
+    Today(rubro.Day)
+    Month(rubro.Day)
+    Pick(rubro.Day)
+}
+
+pub fn on(mut s: State, move msg: Msg, mut _cmds: web.Cmds<Msg>) {
+    match move msg {
+        .Today(day) => { s.today = .Some(day) }
+        .Month(month) => { s.month = .Some(month) }
+        .Pick(day) => { s.day = .Some(day) }
+    }
+}
+
+pub fn draw(s: State, mut v: web.View<Msg>) {
+    v.main_el { v =>
+        rubro.today(mut v, "today", { day => .Today(day) })
+        if s.today is .Some(today) {
+            let month = match s.month { .Some(month) => month, .None => today }
+            // Three months from today on, without Sundays.
+            let page = rubro.CalendarPage { month, picked: s.day, first: today, last: today.months(3), today: s.today }
+            rubro.calendar(mut v, "day", page, { d => d.weekday() != 0 }, { d => .Month(d) }, { d => .Pick(d) })
+        }
+    }
+}
+
+priv fn islands(mut b: web.Bundle) { b.add(web.Part.new("app", draw, on)) }
+
+@export("bw_call")
+pub fn bw_call(op: u32, h: u64, arg: u32, input: [u8], mut out: [u8]) -> u64 { web.abi.serve(islands, op, h, arg, input, mut out) }

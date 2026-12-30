@@ -1,0 +1,42 @@
+namespace app.rubro
+
+/// Tabs for two to four views of the same content. `open` is the place of the
+/// open one, from 0: `rubro.tabs(mut v, "view", ["Songs", "About"], s.view, { i => .View(i) })`.
+/// Draw the open view in a `tabs_panel` below. The arrow keys open the next one, for
+/// which `arrows.js` has to be on the page.
+pub fn tabs<Msg: std.Storable>(mut v: web.View<Msg>, key: str, titles: Vec<str>, open: u64, send: |u64| -> Msg) {
+    tabs_with(mut v, key, titles, open, [], send)
+}
+
+/// Tabs of which some cannot be opened now: `disabled` holds their places.
+pub fn tabs_with<Msg: std.Storable>(mut v: web.View<Msg>, key: str, titles: Vec<str>, open: u64, disabled: Vec<u64>, send: |u64| -> Msg) {
+    v.el("rubro-arrows", key: key, class: "rubro-tabs", role: "tablist") { v =>
+        let panel = v.child_id("panel")
+        v.attr("data-way", "row")
+        v.attr("data-press", "")
+        for i in 0..titles.len() {
+            let place = "$i"
+            v.el("button", key: place, class: "rubro-tab", role: "tab", tab: if i == open { .Yes } else { .Skip }, disabled: disabled.contains(i)) { v =>
+                v.attr("type", "button")
+                v.attr("id", "bw-${v.scope_id().raw()}")
+                v.attr("data-stop", "")
+                v.aria(.Selected(i == open))
+                if i == open { v.aria(.Controls(panel)) }
+                v.on_click(send(i))
+                v.text(titles[i])
+            }
+        }
+    }
+}
+
+/// The view that is open. Draw it beside its `tabs`, with the same `key` and `open`:
+/// `rubro.tabs_panel(mut v, "view", s.view) { v => .. }`.
+pub fn tabs_panel<Msg: std.Storable>(mut v: web.View<Msg>, key: str, open: u64, body: |mut web.View<Msg>| -> ()) {
+    let all = v.child_id(key)
+    let own = "$key-panel"
+    v.div(key: own, class: "rubro-tabs-panel", role: "tabpanel", tab: .Yes) { v =>
+        v.attr("id", "bw-${all.child("panel").raw()}")
+        v.aria(.LabelledBy(all.child("$open")))
+        body(mut v)
+    }
+}

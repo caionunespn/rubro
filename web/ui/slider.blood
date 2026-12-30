@@ -1,0 +1,45 @@
+namespace app.rubro
+
+/// The values of a slider. The arrow keys go by `step`.
+@derive(Copy, Eq)
+pub struct SliderScale {
+    pub low: i64 = 0
+    pub high: i64 = 100
+    pub step: i64 = 5
+    pub disabled: bool = false
+}
+
+/// A value that is easier to find by hand than to type, such as a volume. `shown`
+/// is the value in words, such as "40%". `send` gets the new value while it is dragged:
+/// `rubro.slider(mut v, "volume", "Volume", "${s.volume}%", s.volume, rubro.SliderScale {}, { n => .Volume(n) })`.
+pub fn slider<Msg: std.Storable>(mut v: web.View<Msg>, key: str, label: str, shown: str, value: i64, scale: SliderScale, send: |i64| -> Msg) {
+    v.div(key: key, class: if scale.disabled { "rubro-slider rubro-slider-off" } else { "rubro-slider" }) { v =>
+        let input = v.child_id("input")
+        v.div(class: "rubro-slider-words") { v =>
+            v.label(class: "rubro-slider-label") { v =>
+                v.attr("for", "bw-${input.raw()}")
+                v.text(label)
+            }
+            v.span(class: "rubro-slider-value", decorative: true) { v => v.text(shown) }
+        }
+        v.el("input", key: "input", class: "rubro-slider-line", disabled: scale.disabled) { v =>
+            v.attr("type", "range")
+            v.attr("id", "bw-${input.raw()}")
+            v.attr("min", "${scale.low}")
+            v.attr("max", "${scale.high}")
+            v.attr("step", "${std.num.max(scale.step, 1)}")
+            v.attr("aria-valuetext", shown)
+            v.attr("style", "--rubro-slider: ${scale.share(value)}")
+            v.value("$value")
+            v.on(web.INPUT) { ev =>
+                let now = std.num.parse_i64(ev.value) catch { _ => return .None }
+                .Some(send(now))
+            }
+        }
+    }
+}
+
+fn SliderScale.share(s: SliderScale, value: i64) -> f32 {
+    if s.high <= s.low { return 0.0 }
+    (std.num.clamp(value, s.low, s.high) - s.low).to_f32() / (s.high - s.low).to_f32()
+}

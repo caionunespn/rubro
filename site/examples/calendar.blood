@@ -1,0 +1,31 @@
+namespace app
+
+@derive(Eq, std.Json)
+pub struct State { month: Option<rubro.Day> = .None, day: Option<rubro.Day> = .None }
+
+@derive(Eq)
+pub enum Msg { Month(rubro.Day), Pick(rubro.Day) }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    cmds.haptic(.Select)
+    match move msg {
+        .Month(month) => { s.month = .Some(month) }
+        .Pick(day) => { s.day = .Some(day) }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.col("page", native.Style {
+        flex: 1.0
+        padding_x: 20.0
+        padding_top: v.env.top + 24.0
+        gap: 16.0
+        background: rubro.theme(v.env.dark).page
+    }) { v =>
+        let today = rubro.Day.of(v.clock())
+        let month = match s.month { .Some(month) => month, .None => today }
+        // Three months from today on, without Sundays.
+        let page = rubro.CalendarPage { month, picked: s.day, first: today, last: today.months(3) }
+        rubro.calendar(mut v, "day", page, { d => d.weekday() != 0 }, { d => .Month(d) }, { d => .Pick(d) })
+    }
+}

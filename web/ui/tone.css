@@ -1,0 +1,5 @@
+/* `ink` is for text and icons on `back`, and needs a contrast of 4.5 with it. */
+.rubro-tone-neutral { --rubro-tone-ink: var(--rubro-ink); --rubro-tone-back: var(--rubro-fill); }
+.rubro-tone-success { --rubro-tone-ink: light-dark(#1b6b3a, #7bd99a); --rubro-tone-back: light-dark(#e0f2e6, #17301f); }
+.rubro-tone-warning { --rubro-tone-ink: light-dark(#774900, #f2c063); --rubro-tone-back: light-dark(#fbeed0, #352808); }
+.rubro-tone-danger { --rubro-tone-ink: var(--rubro-danger); --rubro-tone-back: color-mix(in srgb, var(--rubro-card), var(--rubro-danger) 10%); }

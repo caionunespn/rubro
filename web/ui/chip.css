@@ -1,0 +1,29 @@
+.rubro-chips { display: flex; flex-wrap: wrap; gap: 12px 8px; }
+.rubro-chip {
+  position: relative;
+  max-width: 100%;
+  margin: 0;
+  padding: 7px 13px;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  background: var(--rubro-fill);
+  color: var(--rubro-ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.34;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+/* It looks 36 pixels tall, and takes a finger on 48. */
+.rubro-chip::after { content: ""; position: absolute; inset: -7px -1px; }
+.rubro-chip[aria-pressed="true"] { background: var(--rubro-accent); color: var(--rubro-on-accent); }
+/* A phone keeps the hover on the last thing that was touched. */
+@media (hover: hover) {
+  .rubro-chip:hover { background: color-mix(in srgb, var(--rubro-fill), var(--rubro-ink) 8%); }
+  .rubro-chip[aria-pressed="true"]:hover { background: color-mix(in srgb, var(--rubro-accent), black 12%); }
+}
+.rubro-chip:active { opacity: 0.7; }
+.rubro-chip:disabled { border-color: var(--rubro-line); background: transparent; color: var(--rubro-soft); cursor: default; opacity: 1; }
+.rubro-chip[aria-pressed="true"]:disabled { border-color: var(--rubro-soft); }
+@media (forced-colors: active) { .rubro-chip[aria-pressed="true"] { border: 2px solid Highlight; } }

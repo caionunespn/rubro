@@ -1,0 +1,28 @@
+.rubro-accordion-heading { margin: 0; font: inherit; }
+.rubro-accordion-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 12px 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--rubro-ink);
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.42;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.rubro-accordion-head > :not(.rubro-icon) { flex: 1; min-width: 0; }
+.rubro-accordion-head > .rubro-icon { color: var(--rubro-soft); }
+/* A phone keeps the hover on the last thing that was touched. */
+@media (hover: hover) { .rubro-accordion-head:hover { opacity: 0.7; } }
+.rubro-accordion-head:active { opacity: 0.6; }
+.rubro-accordion-head:disabled { color: var(--rubro-soft); cursor: default; opacity: 1; }
+.rubro-accordion-body { display: flex; flex-direction: column; gap: 12px; padding-bottom: 16px; }

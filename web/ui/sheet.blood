@@ -1,0 +1,23 @@
+namespace app.rubro
+
+// The text of the button that closes the sheet. Change it for an app in another language.
+const CLOSE_LABEL: str = "Close"
+
+/// A panel over the dimmed page: from the bottom on a phone, and in the middle of a
+/// wide window. Draw it last on the page, for as long as it is open. `close` is sent
+/// by its button, by Escape or Android's back, and by a press beside it.
+pub fn sheet<Msg: std.Clone + std.Storable>(mut v: web.View<Msg>, key: str, title: str, move close: Msg, body: |mut web.View<Msg>| -> ()) {
+    sheet_of(mut v, key, title, false, move close, body)
+}
+
+// `near` puts it at the button that opened it, if the window is wide.
+priv fn sheet_of<Msg: std.Clone + std.Storable>(mut v: web.View<Msg>, key: str, title: str, near: bool, move close: Msg, body: |mut web.View<Msg>| -> ()) {
+    modal(mut v, key, "rubro-sheet", close.clone()) { v =>
+        if near { v.attr("data-near", "") }
+        v.div(class: "rubro-sheet-header") { v =>
+            modal_title(mut v, "rubro-sheet-title", title)
+            v.button("done", CLOSE_LABEL, close.clone(), class: "rubro-sheet-close")
+        }
+        v.div(class: "rubro-sheet-body") { v => body(mut v) }
+    }
+}

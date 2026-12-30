@@ -1,0 +1,23 @@
+namespace app.rubro
+
+priv fn code_html(value: str, state: InputState) -> str { html_of({ v => code(mut v, "c", "Code", value, 6, state, { move text => .Text(text) }) }) }
+
+test "each digit has its box, and the next one is marked" {
+    let html = code_html("12", .Ready)
+    assert times(html, "rubro-code-box") - 1 == 6 && html.contains(">1</span>") && html.contains(">2</span>")
+    assert times(html, "rubro-code-here") == 1 && html.contains("rubro-code-here\"></span>")
+    assert code_html("123456", .Ready).contains("rubro-code-here\">6</span>")
+}
+
+test "a pasted code loses its spaces, dashes and letters" {
+    for (pasted, digits) in [("12-3 4a", "1234"), ("1234567", "123456"), ("código", "")] {
+        assert sent_with(pasted, false, { v => code(mut v, "c", "Code", "", 6, .Ready, { move text => .Text(text) }) }) == [.Text(digits.clone())]
+    }
+}
+
+test "the phone offers the code of a message, and a screen reader meets one input" {
+    let html = code_html("", .Error("Wrong"))
+    assert times(html, "<input") == 1 && html.contains("autocomplete=\"one-time-code\"") && html.contains("inputmode=\"numeric\"")
+    assert html.contains("aria-label=\"Code, 6 digits\"") && html.contains("aria-invalid=\"true\"") && names(html, "aria-describedby") && html.contains("Wrong")
+    assert code_html("", .Disabled).contains(" disabled")
+}

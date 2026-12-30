@@ -1,0 +1,15 @@
+namespace app.rubro
+
+test "the open tab is the only stop of the Tab key, and names its panel" {
+    let html = html_of({ v =>
+        tabs(mut v, "view", ["Songs", "About", "Similar"], 1, { i => .At(i) })
+        tabs_panel(mut v, "view", 1) { v => v.text("Text") }
+    })
+    assert html.contains("role=\"tablist\"") && times(html, "role=\"tab\"") == 3 && times(html, "aria-selected=\"true\"") == 1 && times(html, "tabindex=\"-1\"") == 2
+    assert names(html, "aria-controls") && html.contains("role=\"tabpanel\"") && names(html, "aria-labelledby")
+}
+
+test "a press opens a tab, and a disabled one says so" {
+    assert sent_by({ v => tabs(mut v, "view", ["Songs", "About"], 0, { i => .At(i) }) }) == [.At(0), .At(1)]
+    assert times(html_of({ v => tabs_with(mut v, "view", ["Songs", "About"], 0, [1], { i => .At(i) }) }), " disabled") == 1
+}

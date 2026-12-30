@@ -1,0 +1,60 @@
+namespace app.rubro
+
+@derive(Eq)
+priv enum TextareaSent { Typed(str) }
+
+priv fn draw_textarea(s: str, mut v: native.View<TextareaSent>) {
+    v.col("page", native.Style {}) { v =>
+        textarea(mut v, "about", "About you", s, 10, .Hint("Others see it."), native.Field {}, { move text => .Typed(move text) })
+        textarea(mut v, "free", "Notes", s, 0, .None, native.Field { editable: false }, { move text => .Typed(move text) })
+    }
+}
+
+priv fn on_textarea(mut s: str, move msg: TextareaSent, mut cmds: native.Cmds<TextareaSent>) {
+    let _ = cmds
+    match move msg { .Typed(text) => { s = move text } }
+}
+
+priv fn textarea_app(env: native.Env) -> native.Test<str, TextareaSent> {
+    native.Test.open_in<str, TextareaSent>("", env, draw_textarea, on_textarea)
+}
+
+test "a textarea takes more than one line, and grows" {
+    let t = textarea_app(native.Env {})
+    assert t.prop("page/about/input", "multiline") == "true"
+    assert t.prop("page/about/input", "minHeight") == "120.0"
+    assert t.prop("page/about/input", "height") == ""
+}
+
+test "a text that is too long is kept, and the count says so" {
+    let t = textarea_app(native.Env {})
+    t.type_text("page/about/input", "1234567890")
+    assert t.text("page/about/foot/count/text") == "10/10"
+    let fits = t.prop("page/about/foot/count/text", "color")
+    t.type_text("page/about/input", "12345678901")
+    assert t.app.state == "12345678901"
+    assert t.text("page/about/foot/count/text") == "11/10"
+    assert t.prop("page/about/foot/count/text", "color") != fits
+}
+
+test "a letter with an accent counts once" {
+    assert text_count("São") == 3
+    assert text_count("") == 0
+}
+
+test "a screen reader hears the note and the count" {
+    let t = textarea_app(native.Env { platform: .Android })
+    t.type_text("page/about/input", "samba")
+    assert t.prop("page/about/input", "accessibilityHint") == "About you, Others see it., 5 of 10 characters"
+    assert t.prop("page/about/foot/count", "accessibilityLabel") == "5 of 10 characters"
+    assert t.prop("page/about/foot/count", "accessibilityLiveRegion") == ""
+    t.type_text("page/about/input", "samba de roda")
+    assert t.prop("page/about/foot/count", "accessibilityLiveRegion") == "polite"
+}
+
+test "without a limit there is no count, and it can be disabled" {
+    let t = textarea_app(native.Env {})
+    assert !t.has("page/free/foot")
+    assert t.prop("page/free/input", "editable") == "false"
+    assert t.prop("page/free/input", "accessibilityState").contains("true")
+}

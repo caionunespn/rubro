@@ -1,0 +1,41 @@
+.rubro-code { position: relative; display: block; }
+.rubro-code-boxes { display: flex; gap: 8px; }
+.rubro-code-box {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  max-width: 56px;
+  min-height: 56px;
+  border: 1px solid var(--rubro-rim);
+  border-radius: 14px;
+  background: var(--rubro-card);
+  color: var(--rubro-ink);
+  font-size: 1.375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.rubro-code:focus-within .rubro-code-here { border-color: var(--rubro-ink); outline: 1px solid var(--rubro-ink); }
+.rubro-code:has([aria-invalid="true"]) .rubro-code-box { border-color: var(--rubro-danger); }
+.rubro-code:has(:disabled) .rubro-code-box { border-color: var(--rubro-line); background: var(--rubro-page); color: var(--rubro-soft); }
+
+/* It takes the finger, the keyboard and the paste, and the boxes show its text. It is
+   clear and not hidden, or an iPhone would not offer to paste. */
+.rubro-code-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font: inherit;
+  font-size: 16px;
+  forced-color-adjust: none;
+}
+.rubro-code-input:focus-visible { outline: none; }
+.rubro-code-input::selection { background: transparent; color: transparent; }
+/* The browser paints what it filled in, over the boxes. */
+.rubro-code-input:autofill { opacity: 0; }

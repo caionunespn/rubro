@@ -1,0 +1,27 @@
+namespace app
+
+@derive(Default, web.Wire)
+pub struct State { step: u64 = 0 }
+
+@derive(Eq)
+pub enum Msg { Next, Back }
+
+pub fn on(mut s: State, move msg: Msg, mut _cmds: web.Cmds<Msg>) {
+    match move msg {
+        .Next => { s.step += 1 }
+        .Back => { s.step -= 1 }
+    }
+}
+
+pub fn draw(s: State, mut v: web.View<Msg>) {
+    v.main_el { v =>
+        rubro.steps(mut v, "steps", ["Address", "Payment", "Review"], s.step)
+        if s.step < 2 { rubro.button(mut v, "next", "Continue", .Primary, .Next) }
+        if s.step > 0 { rubro.button(mut v, "back", "Back", .Plain, .Back) }
+    }
+}
+
+priv fn islands(mut b: web.Bundle) { b.add(web.Part.new("app", draw, on)) }
+
+@export("bw_call")
+pub fn bw_call(op: u32, h: u64, arg: u32, input: [u8], mut out: [u8]) -> u64 { web.abi.serve(islands, op, h, arg, input, mut out) }

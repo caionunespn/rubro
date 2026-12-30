@@ -1,0 +1,3 @@
+.rubro-note { margin: 0; color: var(--rubro-soft); font-size: 0.875rem; line-height: 1.43; overflow-wrap: anywhere; }
+.rubro-note-error { display: flex; gap: 6px; color: var(--rubro-danger); }
+.rubro-note-mark { font-weight: 700; }

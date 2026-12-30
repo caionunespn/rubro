@@ -7,29 +7,42 @@ pub struct Page {
     pub about: str
 }
 
-pub const PAGES: [Page; 25] = [
+pub const PAGES: [Page; 38] = [
     Page { name: "accordion", about: "Answers that open under their questions" }
     Page { name: "avatar", about: "A picture with initials as a fallback" }
     Page { name: "badge", about: "A label for a status or a count" }
     Page { name: "banner", about: "A message that stays on the page" }
     Page { name: "button", about: "Primary, secondary and destructive actions" }
+    Page { name: "calendar", about: "One day of a month" }
     Page { name: "card", about: "A box for related content" }
     Page { name: "checkbox", about: "A box to check with a text" }
     Page { name: "chip", about: "A compact button for an option" }
+    Page { name: "code", about: "The code of a text message" }
+    Page { name: "combobox", about: "A long list with a search" }
     Page { name: "dialog", about: "A question to answer before going on" }
+    Page { name: "editable", about: "A text that is edited where it stands" }
     Page { name: "empty", about: "A page without content" }
     Page { name: "field", about: "A text input with a hint or error" }
     Page { name: "group", about: "Lines in a box with a title" }
     Page { name: "icon", about: "Icons, and buttons with only an icon" }
     Page { name: "item", about: "A list row with an arrow, a value or a switch" }
+    Page { name: "menu", about: "What can be done with one thing" }
+    Page { name: "modal", about: "A window of your own over the page" }
+    Page { name: "note", about: "Help and errors under an input" }
+    Page { name: "password", about: "A password that can be shown" }
     Page { name: "progress", about: "How much of a task is complete" }
     Page { name: "radio", about: "One choice from a few options" }
+    Page { name: "rating", about: "One to five stars" }
     Page { name: "search", about: "Filter a list while you type" }
     Page { name: "select", about: "One choice from a longer list" }
     Page { name: "sheet", about: "A panel from the bottom of the screen" }
     Page { name: "skeleton", about: "A placeholder for loading content" }
+    Page { name: "slider", about: "A value to find by hand" }
+    Page { name: "sortable", about: "A list to put in order" }
     Page { name: "stepper", about: "A small number, one by one" }
+    Page { name: "steps", about: "How far somebody is in a few pages" }
     Page { name: "tabs", about: "Views of the same content" }
+    Page { name: "textarea", about: "A longer text with a count" }
     Page { name: "theme", about: "Colors in light and dark mode" }
     Page { name: "toast", about: "A message that closes by itself" }
     Page { name: "tone", about: "The colors of a status" }
@@ -52,6 +65,18 @@ const RECORDS: [Record; 6] = [
     Record { title: "Clara Nunes", artist: "Clara Nunes", genre: 1, year: 1971 }
     Record { title: "Racional", artist: "Tim Maia", genre: 2, year: 1975 }
 ]
+
+@derive(Eq, std.Json)
+pub struct Song {
+    pub id: u64
+    pub title: rubro.Edit
+}
+
+priv fn tonight() -> Vec<Song> {
+    let out: Vec<Song> = []
+    for title in SONGS_1976 { out.push(Song { id: out.len() + 1, title: rubro.Edit { text: title.clone() } }) }
+    out
+}
 
 @derive(Eq, std.Json)
 pub struct State {
@@ -86,6 +111,26 @@ pub struct State {
     tickets: i64 = 2
     playing: bool = false
     liked: bool = false
+    month: Option<rubro.Day> = .None
+    day: Option<rubro.Day> = .None
+    code: str = ""
+    city: Option<u64> = .None
+    letters: str = ""
+    listing: bool = false
+    acting: Option<u64> = .None
+    gone: Vec<u64> = []
+    tried: bool = false
+    pass: str = ""
+    shown: bool = false
+    stars: u64 = 0
+    volume: rubro.Slide = rubro.Slide { value: 40 }
+    bass: rubro.Slide = rubro.Slide { value: 0 }
+    mute: bool = false
+    step: u64 = 0
+    review: str = ""
+    list: Vec<Song> = tonight()
+    sort: rubro.Sort = rubro.Sort {}
+    wrong: u64 = 0
 }
 
 @derive(Eq)
@@ -126,6 +171,26 @@ pub enum Msg {
     Tickets(i64)
     PlayPause
     Like
+    Turn(rubro.Day)
+    PickDay(rubro.Day)
+    Code(str)
+    Listing(bool)
+    Letters(str)
+    PickCity(u64)
+    Act(Option<u64>)
+    Did(u64)
+    Try
+    Pass(str)
+    Shown
+    SignUp
+    Stars(u64)
+    Volume(rubro.Slide)
+    Bass(rubro.Slide)
+    Mute(bool)
+    Step(u64)
+    Review(str)
+    Sorted(rubro.Sort)
+    Title(u64, rubro.Edit)
 }
 
 const TITLE: native.Style = native.Style { font_size: 32.0, line_height: 38.0, weight: .Bold, letter_spacing: -0.6 }
@@ -255,6 +320,70 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
             cmds.haptic(.Light)
             s.liked = !s.liked
         }
+        .Turn(month) => { s.month = .Some(month) }
+        .PickDay(day) => {
+            cmds.haptic(.Select)
+            s.day = .Some(day)
+        }
+        .Code(text) => {
+            s.code = move text
+            if s.code == RIGHT_CODE {
+                cmds.haptic(.Success)
+                cmds.blur()
+            }
+        }
+        .Listing(open) => {
+            s.listing = open
+            s.letters = ""
+        }
+        .Letters(text) => { s.letters = move text }
+        .PickCity(i) => {
+            cmds.haptic(.Select)
+            s.city = .Some(i)
+            s.listing = false
+            s.letters = ""
+        }
+        .Act(on) => { s.acting = on }
+        .Did(i) => {
+            cmds.haptic(.Select)
+            if s.acting is .Some(record) {
+                if i == 2 { s.gone.push(record) }
+                s.toast = if i == 0 { "Playing ${RECORDS[record].title}" } else { "Removed ${RECORDS[record].title}" }
+            }
+            s.acting = .None
+        }
+        .Try => { s.tried = true }
+        .Pass(text) => {
+            s.pass = move text
+            s.checked = false
+        }
+        .Shown => { s.shown = !s.shown }
+        .SignUp => {
+            s.checked = true
+            s.shown = false
+            if s.pass.len() >= 8 { s.toast = "Password saved" }
+        }
+        .Stars(n) => {
+            cmds.haptic(.Select)
+            s.stars = n
+        }
+        .Volume(to) => { s.volume = to }
+        .Bass(to) => { s.bass = to }
+        .Mute(on) => { s.mute = on }
+        .Step(n) => {
+            cmds.haptic(.Select)
+            s.step = n
+        }
+        .Review(text) => { s.review = move text }
+        .Sorted(sort) => {
+            if sort.drop is .Some(_) { cmds.haptic(.Select) }
+            s.sort = sort.settle(mut s.list)
+        }
+        .Title(i, title) => {
+            let empty = title.draft is .None && title.text == ""
+            if empty { s.wrong = s.list[i].id } else if s.wrong == s.list[i].id { s.wrong = 0 }
+            s.list[i].title = if empty { rubro.Edit { text: s.list[i].title.text.clone(), draft: .Some("") } } else { move title }
+        }
     }
 }
 
@@ -287,8 +416,27 @@ pub fn draw(s: State, mut v: native.View<Msg>) {
                 rubro.button(mut v, "show", "Show records", .Primary, .Choose(false))
             }
         }
+        if s.page == "modal" && s.choosing {
+            rubro.modal(mut v, "cover", native.Style { max_width: 300.0 }, .Choose(false)) { v =>
+                sleeve(mut v, std.num.min(v.env.width - 48.0, 300.0), 2)
+                v.col("words", native.Style { padding: 20.0, gap: 16.0 }) { v =>
+                    rubro.modal_title(mut v, native.Style {}, "Wave, the cover")
+                    rubro.button(mut v, "close", "Close", .Soft, .Choose(false))
+                }
+            }
+        }
         if s.page == "select" && s.picking {
             rubro.select_sheet(mut v, "options", "Genre", ["All", "Samba", "Soul", "Bossa nova", "Rock"], .Some(s.genre), .Picking(false), { i => .PickGenre(i) })
+        }
+        if s.page == "combobox" && s.listing {
+            rubro.combobox(mut v, "cities", "City", cities(), s.city, s.letters, .Listing(false), { move text => .Letters(move text) }, { i => .PickCity(i) })
+        }
+        if s.page == "menu" && s.acting is .Some(i) {
+            rubro.menu(mut v, "actions", RECORDS[i].title, [
+                rubro.MenuItem { title: "Play", icon: .Some(.Play) }
+                rubro.MenuItem { title: "Share, once it is out", icon: .Some(.Share), disabled: true }
+                rubro.MenuItem { title: "Remove from collection", icon: .Some(.Trash), danger: true }
+            ], .Act(.None), { did => .Did(did) })
         }
         if s.page == "dialog" && s.asking {
             rubro.dialog(mut v, "sure", "Remove Racional?", "It leaves your collection on all your devices. You can add it again later.", .Ask(false)) { v =>
@@ -324,23 +472,36 @@ priv fn page(s: State, mut v: native.View<Msg>) {
     else if s.page == "badge" { badge_page(s, mut v) }
     else if s.page == "banner" { banner_page(mut v) }
     else if s.page == "button" { button_page(s, mut v) }
+    else if s.page == "calendar" { calendar_page(s, mut v) }
     else if s.page == "card" { card_page(s, mut v) }
     else if s.page == "checkbox" { checkbox_page(s, mut v) }
     else if s.page == "chip" { chip_page(s, mut v) }
+    else if s.page == "code" { code_page(s, mut v) }
+    else if s.page == "combobox" { combobox_page(s, mut v) }
     else if s.page == "dialog" { dialog_page(s, mut v) }
+    else if s.page == "editable" { editable_page(s, mut v) }
     else if s.page == "empty" { empty_page(s, mut v) }
     else if s.page == "field" { field_page(s, mut v) }
     else if s.page == "group" { group_page(s, mut v) }
     else if s.page == "icon" { icon_page(s, mut v) }
     else if s.page == "item" { item_page(s, mut v) }
+    else if s.page == "menu" { menu_page(s, mut v) }
+    else if s.page == "modal" { modal_page(mut v) }
+    else if s.page == "note" { note_page(s, mut v) }
+    else if s.page == "password" { password_page(s, mut v) }
     else if s.page == "progress" { progress_page(s, mut v) }
     else if s.page == "radio" { radio_page(s, mut v) }
+    else if s.page == "rating" { rating_page(s, mut v) }
     else if s.page == "search" { search_page(s, mut v) }
     else if s.page == "select" { select_page(s, mut v) }
     else if s.page == "sheet" { sheet_page(s, mut v) }
     else if s.page == "skeleton" { skeleton_page(s, mut v) }
+    else if s.page == "slider" { slider_page(s, mut v) }
+    else if s.page == "sortable" { sortable_page(s, mut v) }
     else if s.page == "stepper" { stepper_page(s, mut v) }
+    else if s.page == "steps" { steps_page(s, mut v) }
     else if s.page == "tabs" { tabs_page(s, mut v) }
+    else if s.page == "textarea" { textarea_page(s, mut v) }
     else if s.page == "theme" { theme_page(mut v) }
     else if s.page == "toast" { toast_page(mut v) }
     else if s.page == "tone" { tone_page(mut v) }
@@ -413,7 +574,9 @@ priv fn item_page(s: State, mut v: native.View<Msg>) {
         rubro.divider(mut v, "line")
         rubro.item_value(mut v, "alarm", "Sound of the email", "Vinyl", .Say("Vinyl is the only sound"))
         rubro.divider(mut v, "line2")
-        rubro.item_text(mut v, "version", "Version", "0.1.5")
+        rubro.item_with(mut v, "lyrics", "Lyrics", "Not in your country yet", true, .Quality)
+        rubro.divider(mut v, "line3")
+        rubro.item_text(mut v, "version", "Version", "0.1.6")
     }
 }
 
@@ -516,6 +679,32 @@ priv fn dialog_page(s: State, mut v: native.View<Msg>) {
         rubro.button(mut v, "back", "Add it again", .Soft, .Ask(false))
     } else {
         rubro.button(mut v, "ask", "Remove from collection", .Danger, .Ask(true))
+    }
+}
+
+priv fn modal_page(mut v: native.View<Msg>) {
+    v.col("record", native.Style { gap: 20.0 }) { v =>
+        sleeve(mut v, 148.0, 2)
+        head(mut v, "Wave", "Tom Jobim, 1967. Bossa nova.")
+    }
+    rubro.button(mut v, "open", "See the cover", .Soft, .Choose(true))
+}
+
+priv fn sortable_page(s: State, mut v: native.View<Msg>) {
+    head(mut v, "Songs for tonight", "Drag a song by its handle, or tap the handle and then the one of another song")
+    let rows: Vec<rubro.SortRow> = []
+    for song in s.list { rows.push(rubro.SortRow { key: "${song.id}", name: song.title.text.clone() }) }
+    rubro.sortable(mut v, "songs", rows, s.sort, { move sort => .Sorted(move sort) }) { v, i => rubro.card_title(mut v, "title", s.list[i].title.text) }
+}
+
+priv fn editable_page(s: State, mut v: native.View<Msg>) {
+    head(mut v, "Songs for tonight", "Tap a title to change it")
+    rubro.group(mut v, "songs", "") { v =>
+        for i in 0..s.list.len() {
+            if i > 0 { rubro.divider(mut v, "line$i") }
+            let id = s.list[i].id
+            rubro.editable(mut v, "song-$id", "Title", s.list[i].title, if s.wrong == id { "Write a title." } else { "" }, { move title => .Title(i, move title) })
+        }
     }
 }
 
@@ -694,7 +883,7 @@ priv fn group_page(s: State, mut v: native.View<Msg>) {
         rubro.item_switch(mut v, "wifi", "Download on Wi-Fi only", "", s.wifi, { on => .Wifi(on) })
     }
     rubro.group(mut v, "about", "About") { v =>
-        rubro.item_text(mut v, "version", "Version", "0.1.5")
+        rubro.item_text(mut v, "version", "Version", "0.1.6")
         rubro.divider(mut v, "line")
         rubro.item(mut v, "license", "License", "", .Say("MIT-0"))
     }
@@ -732,6 +921,7 @@ priv fn radio_page(s: State, mut v: native.View<Msg>) {
     rubro.radio(mut v, "how", "Delivery", [
         rubro.RadioOption { title: "By post", detail: "Five days, free" }
         rubro.RadioOption { title: "By motorcycle", detail: "Today, only in Fortaleza" }
+        rubro.RadioOption { title: "By boat", detail: "Not in the rainy season", disabled: true }
         rubro.RadioOption { title: "I pick it up" }
     ], s.delivery, { i => .Delivery(i) })
     rubro.button_with(mut v, "send", "Continue", .Primary, if s.delivery is .None { .Disabled } else { .Ready }, .Say("Delivery chosen"))
@@ -780,5 +970,126 @@ priv fn tone_page(mut v: native.View<Msg>) {
         v.col("t$i", native.Style { background: c.back, radius: 16.0, padding: 20.0 }) { v =>
             v.text("name", names[i], native.Style { color: c.ink, ..HEAD })
         }
+    }
+}
+
+priv fn calendar_page(s: State, mut v: native.View<Msg>) {
+    let today = rubro.Day.of(v.clock())
+    let month = match s.month { .Some(month) => month, .None => today }
+    head(mut v, "Pick up your order", match s.day { .Some(day) => rubro.day_text(day), .None => "The shop is closed on Sundays" })
+    rubro.card(mut v, "days") { v =>
+        rubro.calendar(mut v, "calendar", rubro.CalendarPage { month, picked: s.day, first: today, last: today.months(3) }, { d => d.weekday() != 0 }, { d => .Turn(d) }, { d => .PickDay(d) })
+    }
+    rubro.button_with(mut v, "send", "Continue", .Primary, if s.day is .None { .Disabled } else { .Ready }, .Say("We wait for you"))
+}
+
+const RIGHT_CODE: str = "123456"
+
+priv fn code_page(s: State, mut v: native.View<Msg>) {
+    head(mut v, "Look at your messages", "The code of this page is 123 456.")
+    let state: rubro.InputState = if s.code.len() < 6 || s.code == RIGHT_CODE { .Ready } else { .Error("That is not the code. Try again.") }
+    rubro.code(mut v, "code", "Code", s.code, 6, state, { move text => .Code(move text) })
+    if s.code == RIGHT_CODE { rubro.banner(mut v, "done", .Success, "The code is right", "") { _ => } }
+}
+
+priv fn cities() -> Vec<str> {
+    [
+        "Aracaju", "Belém", "Belo Horizonte", "Boa Vista", "Brasília", "Campo Grande", "Cuiabá", "Curitiba", "Florianópolis"
+        "Fortaleza", "Goiânia", "João Pessoa", "Macapá", "Maceió", "Manaus", "Natal", "Palmas", "Porto Alegre"
+        "Porto Velho", "Recife", "Rio Branco", "Rio de Janeiro", "Salvador", "São Luís", "São Paulo", "Teresina", "Vitória"
+    ]
+}
+
+priv fn combobox_page(s: State, mut v: native.View<Msg>) {
+    head(mut v, "Where do we send it?", "Accents make no difference: try “sao”.")
+    let city = match s.city { .Some(i) => cities()[i].clone(), .None => "" }
+    rubro.select(mut v, "city", "City", city, "Choose a city", .Listing(true))
+}
+
+priv fn menu_page(s: State, mut v: native.View<Msg>) {
+    head(mut v, "Collection", "")
+    v.col("list", native.Style { gap: 12.0 }) { v =>
+        for i in 0..4 {
+            if s.gone.contains(i) { continue }
+            rubro.card(mut v, "r$i") { v =>
+                v.row("row", native.Style { gap: 14.0, align: .Center }) { v =>
+                    sleeve(mut v, 48.0, i)
+                    v.col("words", native.Style { flex: 1.0 }) { v =>
+                        rubro.card_title(mut v, "title", RECORDS[i].title)
+                        rubro.card_text(mut v, "text", RECORDS[i].artist)
+                    }
+                    rubro.icon_button(mut v, "more", .More, "More about ${RECORDS[i].title}", .Act(.Some(i)))
+                }
+            }
+        }
+    }
+}
+
+priv fn State.missing(s: State, bad: bool, text: str) -> rubro.InputState { if s.tried && bad { .Error(text.clone()) } else { .Ready } }
+
+priv fn note_page(s: State, mut v: native.View<Msg>) {
+    head(mut v, "Borrow a record", "Press Borrow to see what is missing")
+    v.col("form", native.Style { gap: 20.0 }) { v =>
+        rubro.radio_with(mut v, "how", "Delivery", [rubro.RadioOption { title: "By post" }, rubro.RadioOption { title: "I pick it up" }], s.delivery, s.missing(s.delivery is .None, "Choose one of the two."), { i => .Delivery(i) })
+        rubro.checkbox_with(mut v, "terms", "I bring it back in the sleeve it came in", if s.terms { .On } else { .Off }, s.missing(!s.terms, "Accept this to borrow it."), { on => .Terms(on) })
+        v.col("send", native.Style { gap: 8.0 }) { v =>
+            rubro.button(mut v, "borrow", "Borrow", .Primary, if s.terms && s.delivery is .Some(_) { .Say("Bring it back in a week") } else { .Try })
+            rubro.note(mut v, "help", "You have it for a week.")
+        }
+    }
+}
+
+priv fn password_page(s: State, mut v: native.View<Msg>) {
+    head(mut v, "A new password", "")
+    let about: rubro.FieldNote = if s.checked && s.pass.len() < 8 { .Error("Use 8 characters or more.") } else { .Hint("8 characters or more.") }
+    v.col("form", native.Style { gap: 16.0 }) { v =>
+        rubro.password(mut v, "pass", "Password", s.pass, .New, about, s.shown, .Shown, { move text => .Pass(move text) })
+        rubro.button(mut v, "send", "Save", .Primary, .SignUp)
+    }
+}
+
+priv fn rating_page(s: State, mut v: native.View<Msg>) {
+    v.col("record", native.Style { gap: 20.0 }) { v =>
+        sleeve(mut v, 148.0, 2)
+        head(mut v, "Wave", "Tom Jobim, 1967. Bossa nova.")
+    }
+    rubro.rating(mut v, "stars", "How do you like it?", s.stars, .Ready, { n => .Stars(n) })
+    rubro.button_with(mut v, "send", "Send", .Primary, if s.stars == 0 { .Disabled } else { .Ready }, .Say("Thank you"))
+}
+
+priv fn slider_page(s: State, mut v: native.View<Msg>) {
+    let width = v.env.width - v.env.left - v.env.right - 74.0
+    head(mut v, "Sound", "")
+    rubro.card(mut v, "sound") { v =>
+        rubro.slider(mut v, "volume", "Volume", "${s.volume.value}%", s.volume, rubro.SliderScale { width, disabled: s.mute }, { to => .Volume(to) })
+        rubro.slider(mut v, "bass", "Bass", "${s.bass.value}", s.bass, rubro.SliderScale { low: -6, high: 6, step: 1, width, disabled: s.mute }, { to => .Bass(to) })
+        rubro.item_switch(mut v, "mute", "Mute", "", s.mute, { on => .Mute(on) })
+    }
+}
+
+const PAGES_TO_PAY: [str; 4] = ["Address", "Delivery", "Payment", "Review"]
+const PAY_TEXTS: [str; 4] = ["Rua da Vitória 40, Fortaleza", "By post, in five days", "With the card that ends in 1976", "One record, R$$ 80"]
+
+priv fn steps_page(s: State, mut v: native.View<Msg>) {
+    rubro.steps(mut v, "steps", ["Address", "Delivery", "Payment", "Review"], s.step)
+    rubro.card(mut v, "page") { v =>
+        rubro.card_title(mut v, "title", PAGES_TO_PAY[s.step])
+        rubro.card_text(mut v, "text", PAY_TEXTS[s.step])
+    }
+    v.col("buttons", native.Style { gap: 12.0 }) { v =>
+        let last = s.step == 3
+        rubro.button(mut v, "next", if last { "Buy" } else { "Continue" }, .Primary, if last { .Say("Your record is on its way") } else { .Step(s.step + 1) })
+        if s.step > 0 { rubro.button(mut v, "back", "Back", .Plain, .Step(s.step - 1)) }
+    }
+}
+
+const REVIEW_MOST: u64 = 140
+
+priv fn textarea_page(s: State, mut v: native.View<Msg>) {
+    head(mut v, "What do you think of Wave?", "")
+    v.col("form", native.Style { gap: 16.0 }) { v =>
+        rubro.textarea(mut v, "review", "Review", s.review, REVIEW_MOST, .Hint("Everybody can read it."), native.Field {}, { move text => .Review(move text) })
+        let count = rubro.text_count(s.review)
+        rubro.button_with(mut v, "send", "Publish", .Primary, if count == 0 || count > REVIEW_MOST { .Disabled } else { .Ready }, .Say("Your review is out"))
     }
 }

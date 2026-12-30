@@ -1,0 +1,7 @@
+/* Where a browser cannot grow it with its text, it can be pulled by hand. */
+textarea.rubro-field-input { min-height: 120px; field-sizing: content; resize: vertical; }
+
+.rubro-textarea-foot { position: relative; display: flex; gap: 12px; }
+.rubro-textarea-foot > .rubro-note { flex: 1; min-width: 0; }
+.rubro-textarea-count { flex: none; margin-inline-start: auto; color: var(--rubro-soft); font-size: 0.875rem; font-variant-numeric: tabular-nums; line-height: 1.43; }
+.rubro-textarea-over { color: var(--rubro-danger); font-weight: 700; }

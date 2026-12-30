@@ -1,0 +1,23 @@
+namespace app.rubro
+
+/// Goes around skeletons, which a screen reader does not see, and is one thing
+/// for it: `rubro.skeletons(mut v, "wait", "Loading records") { v => .. }`.
+pub fn skeletons<Msg: std.Storable>(mut v: web.View<Msg>, key: str, label: str, body: |mut web.View<Msg>| -> ()) {
+    v.div(key: key, class: "rubro-skeletons", role: "status") { v =>
+        v.span(class: "rubro-unseen") { v => v.text(label) }
+        body(mut v)
+    }
+}
+
+/// A block that keeps the place of a picture or a button. `shape` is its size in
+/// CSS, and its radius if 6 pixels are not enough: `"width: 48px; height: 48px"`.
+pub fn skeleton<Msg: std.Storable>(mut v: web.View<Msg>, key: str, shape: str) {
+    v.div(key: key, class: "rubro-skeleton") { v => v.attr("style", shape) }
+}
+
+/// Keeps the place of `lines` lines of `card_text`, at any size of letters.
+pub fn skeleton_text<Msg: std.Storable>(mut v: web.View<Msg>, key: str, lines: u64) {
+    v.div(key: key, class: "rubro-skeleton-text") { v =>
+        for _ in 0..lines { v.leaf("div", class: "rubro-skeleton") }
+    }
+}

@@ -1,0 +1,28 @@
+namespace app.rubro
+
+priv fn tasks(mut v: web.View<Sent>) {
+    let rows: Vec<SortRow> = [SortRow { key: "a", name: "Task A" }, SortRow { key: "b", name: "Task B" }, SortRow { key: "c", name: "Task C" }]
+    sortable(mut v, "list", rows, { from, to => .Moved(from, to) }) { v, i => v.text(rows[i].key) }
+}
+
+test "every row has a named grip, and the script has its texts" {
+    let html = html_of({ v => tasks(mut v) })
+    assert html.contains("role=\"list\"") && html.contains("aria-label=\"Move Task B\"") && html.contains("role=\"status\"")
+    assert times(html, "data-name=") == 3 && times(html, " data-say-") == 6
+}
+
+test "a move is sent with both places, and one that is not in the list is not" {
+    assert sent_with("2,0", false, { v => tasks(mut v) }) == [.Moved(2, 0)]
+    for move_text in ["", "1", "a,b", "3,0", "0,3", "-1,0", "0,1,2"] { assert sent_with(move_text, false, { v => tasks(mut v) }).is_empty() }
+}
+
+test "a row goes to its new place, and a wrong place changes nothing" {
+    let moves: [(u64, u64, str); 5] = [(0, 2, "BCA"), (2, 0, "CAB"), (1, 1, "ABC"), (0, 3, "ABC"), (3, 0, "ABC")]
+    for (from, to, order) in moves {
+        let names = ["A", "B", "C"]
+        let list: Vec<str> = []
+        for name in names { list.push(name.clone()) }
+        move_row(mut list, from, to)
+        assert std.text.join(list, "") == order
+    }
+}

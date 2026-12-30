@@ -1,0 +1,14 @@
+namespace app.rubro
+
+test "an avatar takes the first letters of the first and the last name" {
+    let names: [(str, str); 6] = [("Maria da Graça Costa", "MC"), ("ana", "A"), ("  érica  lima ", "ÉL"), ("", ""), ("山田\u{3000}太郎", "山太"), ("E\u{301}rica", "E\u{301}")]
+    for (name, letters) in names { assert initials(name) == letters }
+}
+
+test "an avatar is one picture with the name, and keeps the initials under it" {
+    let html = html_of({ v => avatar(mut v, "a", "Tim Maia", "/tim.jpg", 48.0) })
+    assert html.contains("role=\"img\"") && html.contains("aria-label=\"Tim Maia\"") && html.contains("src=\"/tim.jpg\"")
+    assert html.contains("--rubro-avatar: 48.0px")
+    assert !html_of({ v => avatar(mut v, "a", "Tim Maia", "", 48.0) }).contains("<img")
+    assert !html_of({ v => avatar(mut v, "a", "", "", 48.0) }).contains("role=")
+}

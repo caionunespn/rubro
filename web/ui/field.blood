@@ -1,0 +1,84 @@
+namespace app.rubro
+
+/// The line under a field: some help, or what is wrong with the text. A screen
+/// reader reads it with the input, and an error at once when it comes.
+@derive(Eq)
+pub enum FieldNote { None, Hint(str), Error(str) }
+
+/// A text input with its name above and a note below. `send` gets the new text with
+/// every change.
+///
+/// `input` is what your field needs, such as its kind, a placeholder or
+/// `disabled: true`. Say what it is for with `autocomplete`, so that the browser can
+/// fill it in:
+/// `rubro.field(mut v, "email", "Email", s.email, .None, web.FieldOptions { kind: .Email, autocomplete: "email" }, { move text => .Email(text) })`.
+///
+/// Its place for the focus is the `key` and then "input":
+/// `cmds.focus(cmds.child_id("email").child("input"))`.
+pub fn field<Msg: std.Storable>(mut v: web.View<Msg>, key: str, label: str, value: str, note: FieldNote, move input: web.FieldOptions, send: |move str| -> Msg) {
+    v.div(key: key, class: "rubro-field") { v =>
+        let about = field_about(v, note)
+        field_label(mut v, label)
+        v.el("input", key: "input", class: "rubro-field-input", disabled: input.disabled) { v =>
+            v.attr("type", match input.kind {
+                .Text | .Area => "text"
+                .Email => "email"
+                .Number => "number"
+                .Search => "search"
+                .Tel => "tel"
+                .Url => "url"
+                .Date => "date"
+            })
+            field_input(mut v, value, note, about, send)
+            field_options(mut v, key, input)
+        }
+        field_note(mut v, note)
+    }
+}
+
+// The name above an input that has the key "input".
+priv fn field_label<Msg: std.Storable>(mut v: web.View<Msg>, label: str) {
+    let input = v.child_id("input")
+    v.label(class: "rubro-field-label") { v =>
+        v.attr("for", "bw-${input.raw()}")
+        v.text(label)
+    }
+}
+
+// What every input of text has. `about` are the ids of what tells about it.
+priv fn field_input<Msg: std.Storable>(mut v: web.View<Msg>, value: str, note: FieldNote, about: str, send: |move str| -> Msg) {
+    v.attr("id", "bw-${v.scope_id().raw()}")
+    if about != "" { v.attr("aria-describedby", about) }
+    if note is .Error(_) { v.aria(.Invalid(true)) }
+    v.value(value)
+    // A word that is still being put together, as in Japanese, is not sent.
+    v.on(web.INPUT) { ev => if ev.composing { .None } else { .Some(send(ev.value.clone())) } }
+}
+
+priv fn field_options<Msg: std.Storable>(mut v: web.View<Msg>, key: str, input: web.FieldOptions) {
+    v.class(input.class)
+    v.attr("name", key)
+    if !input.name.is_empty() { v.attr("name", input.name) }
+    if !input.placeholder.is_empty() { v.attr("placeholder", input.placeholder) }
+    if !input.autocomplete.is_empty() { v.attr("autocomplete", input.autocomplete) }
+    if !input.inputmode.is_empty() { v.attr("inputmode", input.inputmode) }
+    if input.required { v.attr("required", "") }
+    if input.readonly { v.attr("readonly", "") }
+}
+
+// Ask for it where the note is drawn, and not inside of the input.
+priv fn field_about<Msg: std.Storable>(v: web.View<Msg>, note: FieldNote) -> str {
+    match note {
+        .None => ""
+        .Hint(_) => "bw-${v.child_id("hint").raw()}"
+        .Error(_) => "bw-${v.child_id("error").raw()}"
+    }
+}
+
+priv fn field_note<Msg: std.Storable>(mut v: web.View<Msg>, about: FieldNote) {
+    match about {
+        .None => {}
+        .Hint(text) => { note(mut v, "hint", text) }
+        .Error(text) => { note_error(mut v, "error", text) }
+    }
+}

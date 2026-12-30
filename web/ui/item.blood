@@ -1,0 +1,73 @@
+namespace app.rubro
+
+/// One line of a list that opens something. An empty `detail` leaves only the
+/// title. For a page with an address of its own, give a `v.link` the class `rubro-item`.
+pub fn item<Msg: std.Clone + std.Storable>(mut v: web.View<Msg>, key: str, title: str, detail: str, move msg: Msg) {
+    item_with(mut v, key, title, detail, false, move msg)
+}
+
+/// An item that can also be disabled. Say why in its `detail`.
+pub fn item_with<Msg: std.Clone + std.Storable>(mut v: web.View<Msg>, key: str, title: str, detail: str, disabled: bool, move msg: Msg) {
+    item_press(mut v, key, disabled, move msg) { v => item_texts(mut v, title, detail) }
+}
+
+/// One line of a list with a value at its end, which it opens to change:
+/// `rubro.item_value(mut v, "language", "Language", "English", .Languages)`.
+pub fn item_value<Msg: std.Clone + std.Storable>(mut v: web.View<Msg>, key: str, title: str, value: str, move msg: Msg) {
+    item_value_with(mut v, key, title, value, false, move msg)
+}
+
+/// An `item_value` that can also be disabled.
+pub fn item_value_with<Msg: std.Clone + std.Storable>(mut v: web.View<Msg>, key: str, title: str, value: str, disabled: bool, move msg: Msg) {
+    item_press(mut v, key, disabled, move msg) { v =>
+        item_texts(mut v, title, "")
+        item_end(mut v, value)
+    }
+}
+
+/// One line of a list that only says something, such as the version of the app.
+pub fn item_text<Msg: std.Storable>(mut v: web.View<Msg>, key: str, title: str, value: str) {
+    v.div(key: key, class: "rubro-item") { v =>
+        item_texts(mut v, title, "")
+        item_end(mut v, value)
+    }
+}
+
+/// One line of a list with a switch. The whole line turns it, and a screen
+/// reader meets it as one switch: `rubro.item_switch(mut v, "wifi", "Wi-Fi", "", s.wifi, { on => .Wifi(on) })`.
+pub fn item_switch<Msg: std.Storable>(mut v: web.View<Msg>, key: str, title: str, detail: str, on: bool, send: |bool| -> Msg) {
+    item_switch_with(mut v, key, title, detail, on, false, send)
+}
+
+/// An `item_switch` that can also be disabled. Say why in its `detail`.
+pub fn item_switch_with<Msg: std.Storable>(mut v: web.View<Msg>, key: str, title: str, detail: str, on: bool, disabled: bool, send: |bool| -> Msg) {
+    v.label(key: key, class: "rubro-item rubro-item-press") { v =>
+        item_texts(mut v, title, detail)
+        v.el("input", key: "input", class: "rubro-item-switch", role: "switch", disabled: disabled) { v =>
+            v.attr("type", "checkbox")
+            v.core.set_bool_prop("checked", on)
+            v.on(web.CHANGE) { ev => .Some(send(ev.checked)) }
+        }
+    }
+}
+
+// A line that opens something: its `body` and an arrow.
+priv fn item_press<Msg: std.Clone + std.Storable>(mut v: web.View<Msg>, key: str, disabled: bool, move msg: Msg, body: |mut web.View<Msg>| -> ()) {
+    v.el("button", key: key, class: "rubro-item rubro-item-press", disabled: disabled) { v =>
+        v.attr("type", "button")
+        v.on_click(msg.clone())
+        body(mut v)
+        v.leaf("span", class: "rubro-item-arrow", decorative: true)
+    }
+}
+
+priv fn item_texts<Msg: std.Storable>(mut v: web.View<Msg>, title: str, detail: str) {
+    v.span(class: "rubro-item-texts") { v =>
+        v.span { v => v.text(title) }
+        if !detail.is_empty() { v.span(class: "rubro-item-detail") { v => v.text(detail) } }
+    }
+}
+
+priv fn item_end<Msg: std.Storable>(mut v: web.View<Msg>, value: str) {
+    v.span(class: "rubro-item-value") { v => v.text(value) }
+}

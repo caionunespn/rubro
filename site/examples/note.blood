@@ -1,0 +1,30 @@
+namespace app
+
+@derive(Eq, std.Json)
+pub struct State { terms: bool = false, tried: bool = false }
+
+@derive(Eq)
+pub enum Msg { Terms(bool), Send }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    let _ = cmds
+    match move msg {
+        .Terms(on) => { s.terms = on }
+        .Send => { s.tried = true }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.col("page", native.Style {
+        flex: 1.0
+        padding_x: 20.0
+        padding_top: v.env.top + 24.0
+        gap: 16.0
+        background: rubro.theme(v.env.dark).page
+    }) { v =>
+        let state: rubro.InputState = if s.tried && !s.terms { .Error("Accept the terms to go on.") } else { .Ready }
+        rubro.checkbox_with(mut v, "terms", "I accept the terms", if s.terms { .On } else { .Off }, state, { on => .Terms(on) })
+        rubro.button(mut v, "send", "Send", .Primary, .Send)
+        rubro.note(mut v, "help", "You can leave at any time.")
+    }
+}

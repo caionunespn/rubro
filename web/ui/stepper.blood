@@ -1,0 +1,38 @@
+namespace app.rubro
+
+// What a screen reader says for the two buttons. Change them for an app in another language.
+const STEP_LESS: str = "Decrease"
+const STEP_MORE: str = "Increase"
+
+/// A small number to change one by one, from `low` to `high`:
+/// `rubro.stepper(mut v, "tickets", "Tickets", s.tickets, 1, 6, { n => .Tickets(n) })`.
+pub fn stepper<Msg: std.Clone + std.Storable>(mut v: web.View<Msg>, key: str, label: str, value: i64, low: i64, high: i64, send: |i64| -> Msg) {
+    stepper_with(mut v, key, label, value, low, high, false, send)
+}
+
+/// A stepper that can also be disabled.
+pub fn stepper_with<Msg: std.Clone + std.Storable>(mut v: web.View<Msg>, key: str, label: str, value: i64, low: i64, high: i64, disabled: bool, send: |i64| -> Msg) {
+    v.div(key: key, class: if disabled { "rubro-stepper rubro-stepper-off" } else { "rubro-stepper" }, role: "group") { v =>
+        let name = v.child_id("label")
+        v.aria(.LabelledBy(name))
+        v.span(class: "rubro-stepper-label") { v =>
+            v.attr("id", "bw-${name.raw()}")
+            v.text(label)
+        }
+        v.div(class: "rubro-stepper-control") { v =>
+            step(mut v, "less", .Minus, "$STEP_LESS, $label", !disabled && value > low, send(if value > low { value - 1 } else { value }))
+            // An `output` is said when it changes.
+            v.el("output", class: "rubro-stepper-value") { v => v.text("$value") }
+            step(mut v, "more", .Plus, "$STEP_MORE, $label", !disabled && value < high, send(if value < high { value + 1 } else { value }))
+        }
+    }
+}
+
+priv fn step<Msg: std.Clone + std.Storable>(mut v: web.View<Msg>, key: str, what: Icon, label: str, works: bool, move msg: Msg) {
+    v.el("button", key: key, class: "rubro-stepper-button", label: label) { v =>
+        v.attr("type", "button")
+        // At the end of the range the button keeps the focus, which a disabled one loses.
+        if works { v.on_click(msg.clone()) } else { v.attr("aria-disabled", "true") }
+        icon(mut v, "icon", what, 20.0)
+    }
+}

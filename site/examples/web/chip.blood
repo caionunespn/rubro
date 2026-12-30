@@ -1,0 +1,29 @@
+namespace app
+
+@derive(Copy, Eq, web.Wire)
+pub enum Genre { All, Samba, Soul }
+
+@derive(Default, web.Wire)
+pub struct State { genre: Genre = .All }
+
+@derive(Eq)
+pub enum Msg { Pick(Genre) }
+
+pub fn on(mut s: State, move msg: Msg, mut _cmds: web.Cmds<Msg>) {
+    match move msg { .Pick(genre) => { s.genre = genre } }
+}
+
+pub fn draw(s: State, mut v: web.View<Msg>) {
+    v.main_el { v =>
+        rubro.chips(mut v, "genres") { v =>
+            rubro.chip(mut v, "all", "All", s.genre is .All, .Pick(.All))
+            rubro.chip(mut v, "samba", "Samba", s.genre is .Samba, .Pick(.Samba))
+            rubro.chip(mut v, "soul", "Soul", s.genre is .Soul, .Pick(.Soul))
+        }
+    }
+}
+
+priv fn islands(mut b: web.Bundle) { b.add(web.Part.new("app", draw, on)) }
+
+@export("bw_call")
+pub fn bw_call(op: u32, h: u64, arg: u32, input: [u8], mut out: [u8]) -> u64 { web.abi.serve(islands, op, h, arg, input, mut out) }

@@ -1,0 +1,22 @@
+.rubro-editable { display: block; min-width: 0; }
+
+.rubro-editable-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--rubro-ink);
+  font: inherit;
+  text-overflow: ellipsis;
+}
+/* A phone keeps the hover on the last thing that was touched. */
+@media (hover: hover) {
+  .rubro-editable-input:hover { background: var(--rubro-fill); }
+}
+.rubro-editable-input:focus { background: var(--rubro-card); border-color: var(--rubro-soft); }
+.rubro-editable-input[aria-invalid="true"] { border-color: var(--rubro-danger); }
+.rubro-editable-input:focus-visible { outline: 2px solid var(--rubro-accent); outline-offset: 1px; }
+.rubro-editable .rubro-note { margin-inline: 12px; }

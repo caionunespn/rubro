@@ -1,0 +1,13 @@
+namespace app.rubro
+
+priv fn steps_html(now: u64) -> str { html_of({ v => steps(mut v, "s", ["Address", "Payment", "Review"], now) }) }
+
+test "steps say the place and the title" {
+    let html = steps_html(1)
+    assert html.contains("role=\"status\"") && html.contains("Step 2 of 3") && html.contains("Payment") && times(html, "rubro-steps-done") == 2 && times(html, "rubro-steps-next") == 1
+}
+
+test "past the end is the last step, and no titles draw nothing" {
+    assert steps_html(9).contains("Step 3 of 3")
+    assert !html_of({ v => steps(mut v, "s", [], 0) }).contains("Step")
+}

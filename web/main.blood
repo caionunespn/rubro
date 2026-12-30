@@ -1,0 +1,969 @@
+/// Shows the components for blood-web, one page for each, with the same records as
+/// the gallery for Blood Native. The name of the page is what the island is given.
+namespace app
+
+pub struct Page {
+    pub name: str
+    pub about: str
+}
+
+pub const PAGES: [Page; 38] = [
+    Page { name: "accordion", about: "Answers that open under their questions" }
+    Page { name: "avatar", about: "A picture with initials as a fallback" }
+    Page { name: "badge", about: "A label for a status or a count" }
+    Page { name: "banner", about: "A message that stays on the page" }
+    Page { name: "button", about: "Primary, secondary and destructive actions" }
+    Page { name: "calendar", about: "One day of a month" }
+    Page { name: "card", about: "A box for related content" }
+    Page { name: "checkbox", about: "A box to check with a text" }
+    Page { name: "chip", about: "A compact button for an option" }
+    Page { name: "code", about: "The code of a text message" }
+    Page { name: "combobox", about: "A long list with a search" }
+    Page { name: "dialog", about: "A question to answer before going on" }
+    Page { name: "editable", about: "A text that is edited where it stands" }
+    Page { name: "empty", about: "A page without content" }
+    Page { name: "field", about: "A text input with a hint or error" }
+    Page { name: "group", about: "Lines in a box with a title" }
+    Page { name: "icon", about: "Icons, and buttons with only an icon" }
+    Page { name: "item", about: "A list row with an arrow, a value or a switch" }
+    Page { name: "menu", about: "What can be done with one thing" }
+    Page { name: "modal", about: "A window of your own over the page" }
+    Page { name: "note", about: "Help and errors under an input" }
+    Page { name: "password", about: "A password that can be shown" }
+    Page { name: "progress", about: "How much of a task is complete" }
+    Page { name: "radio", about: "One choice from a few options" }
+    Page { name: "rating", about: "One to five stars" }
+    Page { name: "search", about: "Filter a list while you type" }
+    Page { name: "select", about: "One choice from a longer list" }
+    Page { name: "sheet", about: "A panel over the page" }
+    Page { name: "skeleton", about: "A placeholder while content loads" }
+    Page { name: "slider", about: "A value found by hand" }
+    Page { name: "sortable", about: "A list to put in order" }
+    Page { name: "stepper", about: "A small number, one by one" }
+    Page { name: "steps", about: "How far somebody is" }
+    Page { name: "tabs", about: "Two to four views of the same content" }
+    Page { name: "textarea", about: "A text of more than one line" }
+    Page { name: "theme", about: "The colors of all components" }
+    Page { name: "toast", about: "A short message that goes away" }
+    Page { name: "tone", about: "The colors of a status" }
+]
+
+pub struct Record {
+    pub title: str
+    pub artist: str
+    pub genre: u64
+    pub year: u32
+}
+
+const GENRES: [str; 5] = ["All", "Samba", "Soul", "Bossa nova", "Rock"]
+
+const RECORDS: [Record; 6] = [
+    Record { title: "Cartola", artist: "Cartola", genre: 1, year: 1976 }
+    Record { title: "Tim Maia", artist: "Tim Maia", genre: 2, year: 1970 }
+    Record { title: "Wave", artist: "Tom Jobim", genre: 3, year: 1967 }
+    Record { title: "Fruto Proibido", artist: "Rita Lee & Tutti Frutti", genre: 4, year: 1975 }
+    Record { title: "Clara Nunes", artist: "Clara Nunes", genre: 1, year: 1971 }
+    Record { title: "Racional", artist: "Tim Maia", genre: 2, year: 1975 }
+]
+
+@derive(web.Wire)
+pub struct Song {
+    pub id: u64
+    pub title: str
+}
+
+@derive(web.Wire)
+pub struct State {
+    page: str = ""
+    genre: u64 = 0
+    plays: u64 = 0
+    saving: bool = false
+    saved: bool = false
+    email: str = ""
+    checked: bool = false
+    loading: bool = false
+    songs: u64 = 0
+    choosing: bool = false
+    loaded: bool = false
+    toast: str = ""
+    wifi: bool = true
+    news: bool = false
+    high: bool = true
+    friend: u64 = 0
+    terms: bool = false
+    packed: Vec<bool> = [true, false, false]
+    asking: bool = false
+    removed: bool = false
+    view: u64 = 0
+    faq: Vec<bool> = [true, false, false]
+    failed: bool = true
+    delivery: Option<u64> = .None
+    find: str = ""
+    tickets: i64 = 2
+    playing: bool = false
+    liked: bool = false
+    today: Option<rubro.Day> = .None
+    month: Option<rubro.Day> = .None
+    day: Option<rubro.Day> = .None
+    code: str = ""
+    city: Option<u64> = .None
+    letters: str = ""
+    listing: bool = false
+    acting: Option<u64> = .None
+    gone: Vec<u64> = []
+    tried: bool = false
+    pass: str = ""
+    shown: bool = false
+    stars: u64 = 0
+    volume: i64 = 40
+    bass: i64 = 0
+    mute: bool = false
+    step: u64 = 0
+    review: str = ""
+    /// The song that was left without a title, or 0.
+    wrong: u64 = 0
+    list: Vec<Song> = []
+}
+
+/// What a toast of the gallery says.
+@derive(Copy, Eq)
+pub enum Said { Kept, Vinyl, License, Lent, Paid, Chosen, Tickets, Wait, Thanks, Ordered, Published }
+
+@derive(Eq)
+pub enum Msg {
+    Genre(u64)
+    Play
+    Save
+    Remove
+    Email(str)
+    Check
+    Load
+    Choose(bool)
+    Again
+    Say(Said)
+    ToastGone
+    Wifi(bool)
+    News(bool)
+    Quality
+    Friend(u64)
+    Terms(bool)
+    Pack(u64)
+    Ask(bool)
+    RemoveRecord
+    View(u64)
+    Faq(u64)
+    Retry
+    Delivery(u64)
+    Find(str)
+    Tickets(i64)
+    PlayPause
+    Like
+    Turn(rubro.Day)
+    PickDay(rubro.Day)
+    Code(str)
+    Listing(bool)
+    Letters(str)
+    PickCity(u64)
+    Act(Option<u64>)
+    Did(u64)
+    Try
+    Pass(str)
+    Shown
+    SignUp
+    Stars(u64)
+    Volume(i64)
+    Bass(i64)
+    Mute(bool)
+    Step(u64)
+    Review(str)
+    Moved(u64, u64)
+    Title(u64, str)
+    Saved
+    Song
+    Loaded
+    Today(rubro.Day)
+}
+
+const SONGS: u64 = 10
+const RIGHT_CODE: str = "123456"
+const NOT_EMAIL: str = "Enter a valid email address."
+
+pub fn start(move page: str) -> State {
+    let titles = ["O Mundo é um Moinho", "Minha", "Sala de Recepção", "Não Posso Viver Sem Ela", "Preciso me Encontrar"]
+    let list: Vec<Song> = []
+    for i in 0..titles.len() { list.push(Song { id: i + 1, title: titles[i].clone() }) }
+    let known = false
+    for p in PAGES { if p.name == page { known = true } }
+    State { page: if known { page } else { "" }, list: move list }
+}
+
+priv fn State.played(s: State, never: str) -> str {
+    if s.plays == 0 { never.clone() } else if s.plays == 1 { "Played once" } else { "Played ${s.plays} times" }
+}
+
+priv fn State.email_works(s: State) -> bool { s.email.contains("@") && s.email.contains(".") }
+
+priv fn State.rows(s: State) -> Vec<rubro.SortRow> {
+    let out: Vec<rubro.SortRow> = []
+    for i in 0..s.list.len() { out.push(rubro.SortRow { key: "${s.list[i].id}", name: s.list[i].title.clone() }) }
+    out
+}
+
+priv fn Said.text(said: Said) -> str {
+    match said {
+        .Kept => "Saved for later"
+        .Vinyl => "Vinyl is the only sound"
+        .License => "MIT-0"
+        .Lent => "Bring it back in a week"
+        .Paid => "Wave is paid"
+        .Chosen => "Delivery chosen"
+        .Tickets => "See you on Saturday"
+        .Wait => "We wait for you"
+        .Thanks => "Thank you"
+        .Ordered => "Your record is on its way"
+        .Published => "Your review is out"
+    }
+}
+
+pub fn on(mut s: State, move msg: Msg, mut _cmds: web.Cmds<Msg>) {
+    match move msg {
+        .Genre(i) => { s.genre = i }
+        .Play => { s.plays += 1 }
+        .Save => { s.saving = true }
+        .Saved => {
+            s.saving = false
+            s.saved = true
+        }
+        .Remove => { s.saved = false }
+        .Email(text) => {
+            s.email = text
+            s.checked = false
+        }
+        .Check => { s.checked = true }
+        .Load => {
+            s.songs = 0
+            s.loading = true
+        }
+        .Song => {
+            s.songs += 1
+            s.loading = s.songs < SONGS
+        }
+        .Choose(open) => { s.choosing = open }
+        .Again => { s.loaded = false }
+        .Loaded => { s.loaded = true }
+        .Say(said) => { s.toast = said.text() }
+        .ToastGone => { s.toast = "" }
+        .Wifi(on) => { s.wifi = on }
+        .News(on) => { s.news = on }
+        .Quality => { s.high = !s.high }
+        .Friend(i) => { s.friend = i }
+        .Terms(on) => { s.terms = on }
+        .Pack(i) => { s.packed[i] = !s.packed[i] }
+        .Ask(open) => {
+            s.asking = open
+            s.removed = false
+        }
+        .RemoveRecord => {
+            s.asking = false
+            s.removed = true
+        }
+        .View(i) => { s.view = i }
+        .Faq(i) => { s.faq[i] = !s.faq[i] }
+        .Retry => { s.failed = !s.failed }
+        .Delivery(i) => { s.delivery = .Some(i) }
+        .Find(text) => { s.find = text }
+        .Tickets(n) => { s.tickets = n }
+        .PlayPause => { s.playing = !s.playing }
+        .Like => { s.liked = !s.liked }
+        .Turn(month) => { s.month = .Some(month) }
+        .PickDay(day) => { s.day = .Some(day) }
+        .Today(day) => { s.today = .Some(day) }
+        .Code(text) => { s.code = text }
+        .Listing(open) => {
+            s.listing = open
+            s.letters = ""
+        }
+        .Letters(text) => { s.letters = text }
+        .PickCity(i) => {
+            s.city = .Some(i)
+            s.listing = false
+            s.letters = ""
+        }
+        .Act(on) => { s.acting = on }
+        .Did(i) => {
+            if s.acting is .Some(record) {
+                if i == 2 { s.gone.push(record) }
+                s.toast = if i == 0 { "Playing ${RECORDS[record].title}" } else { "Removed ${RECORDS[record].title}" }
+            }
+            s.acting = .None
+        }
+        .Try => { s.tried = true }
+        .Pass(text) => {
+            s.pass = text
+            s.checked = false
+        }
+        .Shown => { s.shown = !s.shown }
+        .SignUp => {
+            s.checked = true
+            s.shown = false
+            if s.pass.len() >= 8 { s.toast = "Password saved" }
+        }
+        .Stars(n) => { s.stars = n }
+        .Volume(n) => { s.volume = n }
+        .Bass(n) => { s.bass = n }
+        .Mute(on) => { s.mute = on }
+        .Step(n) => { s.step = n }
+        .Review(text) => { s.review = text }
+        .Moved(from, to) => { rubro.move_row(mut s.list, from, to) }
+        .Title(id, text) => {
+            s.wrong = if text == "" { id } else { 0 }
+            for i in 0..s.list.len() { if s.list[i].id == id && text != "" { s.list[i].title = text.clone() } }
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: web.View<Msg>) {
+    v.main_el { v => if s.page == "" { home(mut v) } else { page(s, mut v) } }
+    if s.page == "sheet" && s.choosing {
+        rubro.sheet(mut v, "genres", "Genre", .Choose(false)) { v =>
+            rubro.chips(mut v, "chips") { v => genres(s, mut v) }
+            rubro.button(mut v, "show", "Show records", .Primary, .Choose(false))
+        }
+    }
+    if s.page == "modal" && s.choosing {
+        rubro.modal(mut v, "cover", "cover", .Choose(false)) { v =>
+            sleeve(mut v, 280, 2)
+            v.div(class: "cover-words") { v =>
+                rubro.modal_title(mut v, "name", "Wave, the cover")
+                rubro.button(mut v, "close", "Close", .Soft, .Choose(false))
+            }
+        }
+    }
+    if s.page == "combobox" && s.listing {
+        rubro.combobox(mut v, "cities", "City", cities(), s.city, s.letters, .Listing(false), { move text => .Letters(text) }, { i => .PickCity(i) })
+    }
+    if s.page == "menu" && s.acting is .Some(i) {
+        rubro.menu(mut v, "actions", RECORDS[i].title, [
+            rubro.MenuItem { title: "Play", icon: .Some(.Play) }
+            rubro.MenuItem { title: "Share, once it is out", icon: .Some(.Share), disabled: true }
+            rubro.MenuItem { title: "Remove from collection", icon: .Some(.Trash), danger: true }
+        ], .Act(.None), { did => .Did(did) })
+    }
+    if s.page == "dialog" && s.asking {
+        rubro.dialog(mut v, "sure", "Remove Racional?", "It leaves your collection on all your devices. You can add it again later.", .Ask(false)) { v =>
+            rubro.button(mut v, "remove", "Remove", .Danger, .RemoveRecord)
+            rubro.button(mut v, "cancel", "Cancel", .Plain, .Ask(false))
+        }
+    }
+    rubro.toast(mut v, "toast", s.toast, .ToastGone)
+}
+
+priv fn home(mut v: web.View<Msg>) {
+    head(mut v, "Rubro", "UI components for blood-web")
+    rubro.group(mut v, "list", "") { v =>
+        for i in 0..PAGES.len() {
+            if i > 0 { rubro.divider(mut v, "line$i") }
+            let there = "#/${PAGES[i].name}"
+            v.link(there, key: PAGES[i].name, class: "rubro-item rubro-item-press") { v =>
+                v.span(class: "rubro-item-texts") { v =>
+                    v.span { v => v.text(PAGES[i].name) }
+                    v.span(class: "rubro-item-detail") { v => v.text(PAGES[i].about) }
+                }
+            }
+        }
+    }
+}
+
+priv fn page(s: State, mut v: web.View<Msg>) {
+    if s.page == "accordion" { accordion_page(s, mut v) }
+    else if s.page == "avatar" { avatar_page(s, mut v) }
+    else if s.page == "badge" { badge_page(s, mut v) }
+    else if s.page == "banner" { banner_page(mut v) }
+    else if s.page == "button" { button_page(s, mut v) }
+    else if s.page == "calendar" { calendar_page(s, mut v) }
+    else if s.page == "card" { card_page(s, mut v) }
+    else if s.page == "checkbox" { checkbox_page(s, mut v) }
+    else if s.page == "chip" { chip_page(s, mut v) }
+    else if s.page == "code" { code_page(s, mut v) }
+    else if s.page == "combobox" { combobox_page(s, mut v) }
+    else if s.page == "dialog" { dialog_page(s, mut v) }
+    else if s.page == "editable" { editable_page(s, mut v) }
+    else if s.page == "empty" { empty_page(s, mut v) }
+    else if s.page == "field" { field_page(s, mut v) }
+    else if s.page == "group" { group_page(s, mut v) }
+    else if s.page == "icon" { icon_page(s, mut v) }
+    else if s.page == "item" { item_page(s, mut v) }
+    else if s.page == "menu" { menu_page(s, mut v) }
+    else if s.page == "modal" { modal_page(mut v) }
+    else if s.page == "note" { note_page(s, mut v) }
+    else if s.page == "password" { password_page(s, mut v) }
+    else if s.page == "progress" { progress_page(s, mut v) }
+    else if s.page == "radio" { radio_page(s, mut v) }
+    else if s.page == "rating" { rating_page(s, mut v) }
+    else if s.page == "search" { search_page(s, mut v) }
+    else if s.page == "select" { select_page(s, mut v) }
+    else if s.page == "sheet" { sheet_page(s, mut v) }
+    else if s.page == "skeleton" { skeleton_page(s, mut v) }
+    else if s.page == "slider" { slider_page(s, mut v) }
+    else if s.page == "sortable" { sortable_page(s, mut v) }
+    else if s.page == "stepper" { stepper_page(s, mut v) }
+    else if s.page == "steps" { steps_page(s, mut v) }
+    else if s.page == "tabs" { tabs_page(s, mut v) }
+    else if s.page == "textarea" { textarea_page(s, mut v) }
+    else if s.page == "theme" { theme_page(mut v) }
+    else if s.page == "toast" { toast_page(mut v) }
+    else if s.page == "tone" { tone_page(mut v) }
+}
+
+// A box with a class of gallery.css.
+priv fn box(mut v: web.View<Msg>, look: str, body: |mut web.View<Msg>| -> ()) {
+    v.div(class: look) { v => body(mut v) }
+}
+
+priv fn words(mut v: web.View<Msg>, look: str, text: str) {
+    v.p(class: look) { v =>
+        v.text(text)
+    }
+}
+
+priv fn head(mut v: web.View<Msg>, title: str, text: str) {
+    box(mut v, "head") { v =>
+        v.h1(class: "title") { v =>
+            v.text(title)
+        }
+        if text != "" { words(mut v, "soft", text) }
+    }
+}
+
+// A record sleeve without a picture: two flat shapes from the theme.
+priv fn sleeve(mut v: web.View<Msg>, side: u64, i: u64) {
+    v.span { v =>
+        v.class("sleeve sleeve-${i % 2} disc-${i % 3}")
+        v.attr("style", "--side: ${side}px")
+    }
+}
+
+priv fn record_head(mut v: web.View<Msg>, i: u64, title: str, text: str) {
+    box(mut v, "record") { v =>
+        sleeve(mut v, 148, i)
+        head(mut v, title, text)
+    }
+}
+
+const FRIENDS: [str; 4] = ["Ana Souza", "Davi Lima", "Maria da Graça", "Otto"]
+const PICTURES: [str; 4] = ["ana.png", "davi.png", "", ""]
+const LISTENS: [str; 4] = ["Clara Nunes", "Racional", "Wave", "Fruto Proibido"]
+
+priv fn avatar_page(s: State, mut v: web.View<Msg>) {
+    let i = s.friend
+    box(mut v, "record") { v =>
+        rubro.avatar(mut v, "big$i", FRIENDS[i], PICTURES[i], 112.0)
+        head(mut v, FRIENDS[i], "Listening to ${LISTENS[i]}")
+    }
+    box(mut v, "part") { v =>
+        v.h2 { v => v.text("Friends") }
+        for k in 0..FRIENDS.len() {
+            let key = "f$k"
+            let label = "${FRIENDS[k]}, ${LISTENS[k]}"
+            v.el("button", key: key, class: "friend", label: label) { v =>
+                v.attr("type", "button")
+                v.on_click(.Friend(k))
+                rubro.avatar(mut v, "avatar", FRIENDS[k], PICTURES[k], 48.0)
+                v.span(class: "rubro-item-texts") { v =>
+                    rubro.card_title(mut v, "name", FRIENDS[k])
+                    rubro.card_text(mut v, "text", LISTENS[k])
+                }
+            }
+        }
+    }
+}
+
+priv fn item_page(s: State, mut v: web.View<Msg>) {
+    head(mut v, "Settings", "")
+    rubro.group(mut v, "sound", "") { v =>
+        rubro.item(mut v, "quality", "Sound quality", if s.high { "High" } else { "Normal" }, .Quality)
+        rubro.divider(mut v, "line")
+        rubro.item_switch(mut v, "wifi", "Download on Wi-Fi only", "", s.wifi, { on => .Wifi(on) })
+    }
+    rubro.group(mut v, "news", "") { v =>
+        rubro.item_switch(mut v, "news", "New records", "One email a month", s.news, { on => .News(on) })
+        rubro.divider(mut v, "line")
+        rubro.item_value(mut v, "alarm", "Sound of the email", "Vinyl", .Say(.Vinyl))
+        rubro.divider(mut v, "line2")
+        rubro.item_with(mut v, "lyrics", "Lyrics", "Not in your country yet", true, .Quality)
+        rubro.divider(mut v, "line3")
+        rubro.item_text(mut v, "version", "Version", "0.1.6")
+    }
+}
+
+priv fn button_page(s: State, mut v: web.View<Msg>) {
+    if s.saving { v.after("saving", std.time.millis(1400), .Saved) }
+    record_head(mut v, 0, "Cartola", "Cartola, 1976. Samba.")
+    box(mut v, "stack") { v =>
+        let state: rubro.ButtonState = if s.saving { .Busy } else if s.saved { .Disabled } else { .Ready }
+        rubro.button_with(mut v, "save", if s.saving { "Adding" } else if s.saved { "In your collection" } else { "Add to collection" }, .Primary, state, .Save)
+        rubro.button(mut v, "play", s.played("Play a sample"), .Soft, .Play)
+        rubro.button(mut v, "later", "Save for later", .Outline, .Say(.Kept))
+        rubro.button(mut v, "other", "Play the other side", .Plain, .Play)
+        if s.saved { rubro.button(mut v, "remove", "Remove from collection", .Danger, .Remove) }
+    }
+}
+
+priv fn card_page(s: State, mut v: web.View<Msg>) {
+    head(mut v, "Tonight", "")
+    rubro.card_button(mut v, "press", "Play Tim Maia", .Play) { v =>
+        v.span(class: "line") { v =>
+            sleeve(mut v, 76, 1)
+            v.span(class: "rubro-item-texts") { v =>
+                rubro.card_title(mut v, "title", "Tim Maia")
+                rubro.card_text(mut v, "text", s.played("Press to play"))
+            }
+        }
+    }
+    rubro.card(mut v, "plain") { v =>
+        rubro.card_title(mut v, "title", "Side A")
+        rubro.card_text(mut v, "text", "Coroné Antonio Bento, Cristina, Jurema, Padre Cícero.")
+    }
+    rubro.card(mut v, "note") { v =>
+        rubro.card_header(mut v, "header", "Recorded in 1970", "His first album.")
+        rubro.card_footer(mut v, "footer") { v =>
+            rubro.button(mut v, "later", "Save for later", .Outline, .Say(.Kept))
+            rubro.button(mut v, "play", "Play", .Plain, .Play)
+        }
+    }
+}
+
+priv fn genres(s: State, mut v: web.View<Msg>) {
+    for i in 0..GENRES.len() { rubro.chip(mut v, "g$i", GENRES[i], s.genre == i, .Genre(i)) }
+}
+
+// The card of a record, with room for a button at its end.
+priv fn record(mut v: web.View<Msg>, i: u64, text: str, end: |mut web.View<Msg>| -> ()) {
+    rubro.card(mut v, "r$i") { v =>
+        box(mut v, "line") { v =>
+            sleeve(mut v, 48, i)
+            v.span(class: "rubro-item-texts") { v =>
+                rubro.card_title(mut v, "title", RECORDS[i].title)
+                rubro.card_text(mut v, "text", text)
+            }
+            end(mut v)
+        }
+    }
+}
+
+priv fn records(genre: u64, mut v: web.View<Msg>) {
+    box(mut v, "stack") { v =>
+        for i in 0..RECORDS.len() {
+            if genre == 0 || genre == RECORDS[i].genre { record(mut v, i, "${RECORDS[i].artist}, ${RECORDS[i].year}") { _ => } }
+        }
+    }
+}
+
+priv fn chip_page(s: State, mut v: web.View<Msg>) {
+    head(mut v, "Records", "")
+    rubro.chips(mut v, "genres") { v => genres(s, mut v) }
+    records(s.genre, mut v)
+}
+
+priv fn sheet_page(s: State, mut v: web.View<Msg>) {
+    head(mut v, "Records", if s.genre == 0 { "All genres" } else { GENRES[s.genre] })
+    rubro.button(mut v, "choose", "Choose a genre", .Soft, .Choose(true))
+    records(s.genre, mut v)
+}
+
+priv fn modal_page(mut v: web.View<Msg>) {
+    record_head(mut v, 2, "Wave", "Tom Jobim, 1967. Bossa nova.")
+    rubro.button(mut v, "open", "See the cover", .Soft, .Choose(true))
+}
+
+const THINGS: [str; 3] = ["Record player", "Speakers and their cables", "The box of samba records"]
+
+priv fn checkbox_page(s: State, mut v: web.View<Msg>) {
+    head(mut v, "Party on Saturday", "What to take")
+    rubro.group(mut v, "things", "") { v =>
+        for i in 0..THINGS.len() {
+            if i > 0 { rubro.divider(mut v, "line$i") }
+            rubro.checkbox(mut v, "t$i", THINGS[i], s.packed[i], { _ => .Pack(i) })
+        }
+    }
+    box(mut v, "stack") { v =>
+        rubro.checkbox(mut v, "agree", "I bring back what I borrow, in the sleeve it came in", s.terms, { on => .Terms(on) })
+        rubro.button_with(mut v, "send", "Borrow", .Primary, if s.terms { .Ready } else { .Disabled }, .Say(.Lent))
+    }
+}
+
+priv fn dialog_page(s: State, mut v: web.View<Msg>) {
+    record_head(mut v, 5, "Racional", if s.removed { "Removed from your collection" } else { "Tim Maia, 1975. Soul." })
+    if s.removed {
+        rubro.button(mut v, "ask", "Add it again", .Soft, .Ask(false))
+    } else {
+        rubro.button(mut v, "ask", "Remove from collection", .Danger, .Ask(true))
+    }
+}
+
+priv fn tabs_page(s: State, mut v: web.View<Msg>) {
+    box(mut v, "line") { v =>
+        sleeve(mut v, 76, 0)
+        head(mut v, "Cartola", "1976")
+    }
+    v.div { v =>
+        rubro.tabs(mut v, "view", ["Songs", "About", "Similar"], s.view, { i => .View(i) })
+        rubro.tabs_panel(mut v, "view", s.view) { v =>
+            if s.view == 0 {
+                v.el("ol") { v => for i in 0..s.list.len() { v.li { v => v.text(s.list[i].title) } } }
+            } else if s.view == 1 {
+                words(mut v, "", "Cartola was 67 when this record came out, his second. It has two of his best known songs.")
+            } else {
+                records(1, mut v)
+            }
+        }
+    }
+}
+
+priv fn progress_page(s: State, mut v: web.View<Msg>) {
+    if s.loading { v.after("song-${s.songs}", std.time.millis(500), .Song) }
+    record_head(mut v, 2, "Wave", "Tom Jobim, 1967. Bossa nova.")
+    box(mut v, "stack") { v =>
+        rubro.progress(mut v, "bar", "Download", s.songs.to_f32() / SONGS.to_f32())
+        words(mut v, "soft", if s.songs == SONGS { "All $SONGS songs are on this device" } else { "${s.songs} of $SONGS songs" })
+    }
+    rubro.button_with(mut v, "load", if s.songs == SONGS { "Download again" } else { "Download" }, .Primary, if s.loading { .Busy } else { .Ready }, .Load)
+}
+
+priv fn field_page(s: State, mut v: web.View<Msg>) {
+    head(mut v, "New records, by email", "")
+    let note: rubro.FieldNote = if s.checked && !s.email_works() { .Error(NOT_EMAIL.clone()) } else if s.checked { .Hint("You are signed up.") } else { .Hint("One email a month.") }
+    v.form("form", "#", { move _ => .Check }) { v =>
+        v.class("stack")
+        v.attr("novalidate", "")
+        rubro.field(mut v, "email", "Email", s.email, note, web.FieldOptions { kind: .Email, autocomplete: "email", placeholder: "you@example.com" }, { move text => .Email(text) })
+        rubro.button_submit(mut v, "send", "Sign up", .Primary, .Ready)
+    }
+}
+
+priv fn skeleton_page(s: State, mut v: web.View<Msg>) {
+    head(mut v, "Records", if s.loaded { "" } else { "Loading" })
+    if s.loaded {
+        records(0, mut v)
+        rubro.button(mut v, "again", "Load again", .Soft, .Again)
+        return
+    }
+    v.after("loading", std.time.millis(2600), .Loaded)
+    rubro.skeletons(mut v, "wait", "Loading records") { v =>
+        for i in 0..4 {
+            rubro.card(mut v, "r$i") { v =>
+                box(mut v, "line") { v =>
+                    rubro.skeleton(mut v, "sleeve", "width: 48px; height: 48px; border-radius: 10px")
+                    box(mut v, "rubro-item-texts") { v => rubro.skeleton_text(mut v, "text", 2) }
+                }
+            }
+        }
+    }
+}
+
+priv fn toast_page(mut v: web.View<Msg>) {
+    record_head(mut v, 3, "Fruto Proibido", "Rita Lee & Tutti Frutti, 1975. Rock.")
+    rubro.button(mut v, "keep", "Save for later", .Primary, .Say(.Kept))
+}
+
+priv fn swatch(mut v: web.View<Msg>, name: str, use_for: str) {
+    box(mut v, "line") { v =>
+        v.span(class: "swatch") { v =>
+            v.attr("style", "background: var(--rubro-$name)")
+        }
+        v.span(class: "rubro-item-texts") { v =>
+            rubro.card_title(mut v, "name", name)
+            rubro.card_text(mut v, "use", use_for)
+        }
+    }
+}
+
+priv fn theme_page(mut v: web.View<Msg>) {
+    box(mut v, "accent") { v =>
+        words(mut v, "title", "accent")
+        words(mut v, "", "Main color")
+    }
+    box(mut v, "part") { v =>
+        v.h2 { v => v.text("Surfaces") }
+        swatch(mut v, "page", "Background of the page")
+        swatch(mut v, "card", "Cards and fields")
+        swatch(mut v, "fill", "Soft buttons and chips")
+        swatch(mut v, "line", "Borders")
+    }
+    box(mut v, "part") { v =>
+        v.h2 { v => v.text("Text") }
+        swatch(mut v, "ink", "Main text")
+        swatch(mut v, "soft", "Secondary text")
+        swatch(mut v, "danger", "Errors and destructive actions")
+    }
+}
+
+const QUESTIONS: [str; 3] = ["How do I clean a record?", "Which way do I store them?", "What is a B side?"]
+const ANSWERS: [str; 3] = [
+    "With a soft brush, from the center to the edge, before each time you play it."
+    "Standing, like books. A pile bends the ones below."
+    "The other side of a single. It was for the song that nobody expected to be a hit."
+]
+
+priv fn accordion_page(s: State, mut v: web.View<Msg>) {
+    head(mut v, "Questions", "")
+    rubro.group(mut v, "list", "") { v =>
+        for i in 0..QUESTIONS.len() {
+            if i > 0 { rubro.divider(mut v, "line$i") }
+            rubro.accordion(mut v, "q$i", QUESTIONS[i], s.faq[i], .Faq(i)) { v => words(mut v, "soft", ANSWERS[i]) }
+        }
+    }
+}
+
+const ORDERS: [str; 4] = ["Delivered", "On its way", "Waiting for payment", "Canceled"]
+const ORDER_TONES: [rubro.Tone; 4] = [.Success, .Neutral, .Warning, .Danger]
+
+priv fn badge_page(s: State, mut v: web.View<Msg>) {
+    box(mut v, "line") { v =>
+        v.h1(class: "title") { v =>
+            v.text("Orders")
+        }
+        rubro.badge_count(mut v, "count", 4 + s.plays, "${4 + s.plays} orders")
+    }
+    box(mut v, "stack") { v =>
+        for i in 0..ORDERS.len() {
+            rubro.card(mut v, "o$i") { v =>
+                box(mut v, "line") { v =>
+                    sleeve(mut v, 56, i)
+                    box(mut v, "badged") { v =>
+                        rubro.card_title(mut v, "title", RECORDS[i].title)
+                        rubro.badge(mut v, "state", ORDERS[i], ORDER_TONES[i])
+                    }
+                }
+            }
+        }
+    }
+    rubro.button(mut v, "more", "Order another one", .Soft, .Play)
+}
+
+priv fn banner_page(mut v: web.View<Msg>) {
+    head(mut v, "Your orders", "")
+    rubro.banner(mut v, "pay", .Warning, "Wave is waiting for payment", "We keep it for you until Friday.") { v => rubro.button(mut v, "pay", "Pay now", .Outline, .Say(.Paid)) }
+    rubro.banner(mut v, "failed", .Danger, "The card was refused", "Try another card, or ask your bank.") { _ => }
+    rubro.banner(mut v, "done", .Success, "Cartola was delivered", "") { _ => }
+    rubro.banner(mut v, "closed", .Neutral, "The shop is closed today", "Orders leave on Monday.") { _ => }
+}
+
+priv fn empty_page(s: State, mut v: web.View<Msg>) {
+    head(mut v, "Collection", "")
+    if s.failed {
+        rubro.empty(mut v, "failed", .Error, "The records did not load", "Check your connection and try again.") { v => rubro.button(mut v, "retry", "Try again", .Soft, .Retry) }
+    } else {
+        rubro.empty(mut v, "none", .Heart, "No records yet", "The ones you like are kept here.") { v => rubro.button(mut v, "find", "Find a record", .Primary, .Retry) }
+    }
+}
+
+priv fn group_page(s: State, mut v: web.View<Msg>) {
+    head(mut v, "Settings", "")
+    rubro.group(mut v, "sound", "Sound") { v =>
+        rubro.item_value(mut v, "quality", "Quality", if s.high { "High" } else { "Normal" }, .Quality)
+        rubro.divider(mut v, "line")
+        rubro.item_switch(mut v, "wifi", "Download on Wi-Fi only", "", s.wifi, { on => .Wifi(on) })
+    }
+    rubro.group(mut v, "about", "About") { v =>
+        rubro.item_text(mut v, "version", "Version", "0.1.6")
+        rubro.divider(mut v, "line")
+        rubro.item(mut v, "license", "License", "", .Say(.License))
+    }
+}
+
+const ICONS: [rubro.Icon; 28] = [
+    .Bell, .Calendar, .Check, .Close, .Down, .Edit, .Error, .Eye, .EyeOff, .Heart, .Home, .Info, .Lock, .Menu
+    .Minus, .More, .Pause, .Play, .Plus, .Search, .Settings, .Share, .Star, .Success, .Trash, .Up, .User, .Warning
+]
+
+priv fn icon_page(s: State, mut v: web.View<Msg>) {
+    record(mut v, 0, if s.playing { "Playing" } else if s.liked { "You like it" } else { "Paused" }) { v =>
+        rubro.icon_button(mut v, "like", if s.liked { .Check } else { .Heart }, if s.liked { "Stop liking Cartola" } else { "Like Cartola" }, .Like)
+        rubro.icon_button(mut v, "play", if s.playing { .Pause } else { .Play }, if s.playing { "Pause" } else { "Play Cartola" }, .PlayPause)
+    }
+    box(mut v, "part") { v =>
+        v.h2 { v => v.text("All icons") }
+        box(mut v, "icons") { v => for i in 0..ICONS.len() { v.span { v => rubro.icon(mut v, "icon", ICONS[i], 24.0) } } }
+    }
+}
+
+priv fn radio_page(s: State, mut v: web.View<Msg>) {
+    head(mut v, "Cartola", "How do you want to get it?")
+    rubro.radio(mut v, "how", "Delivery", [
+        rubro.RadioOption { title: "By post", detail: "Five days, free" }
+        rubro.RadioOption { title: "By motorcycle", detail: "Today, only in Fortaleza" }
+        rubro.RadioOption { title: "By boat", detail: "Not in the rainy season", disabled: true }
+        rubro.RadioOption { title: "I pick it up" }
+    ], s.delivery, { i => .Delivery(i) })
+    rubro.button_with(mut v, "send", "Continue", .Primary, if s.delivery is .None { .Disabled } else { .Ready }, .Say(.Chosen))
+}
+
+priv fn search_page(s: State, mut v: web.View<Msg>) {
+    head(mut v, "Records", "")
+    rubro.search(mut v, "find", "Title or artist", s.find, { move text => .Find(text) })
+    let find = std.text.lower(s.find)
+    let none = true
+    box(mut v, "stack") { v =>
+        for i in 0..RECORDS.len() {
+            if !std.text.lower("${RECORDS[i].title} ${RECORDS[i].artist}").contains(find) { continue }
+            none = false
+            rubro.card(mut v, "r$i") { v =>
+                rubro.card_title(mut v, "title", RECORDS[i].title)
+                rubro.card_text(mut v, "text", "${RECORDS[i].artist}, ${RECORDS[i].year}")
+            }
+        }
+    }
+    if none { rubro.empty(mut v, "none", .Search, "No record found", "Try only a part of the name.") { _ => } }
+}
+
+priv fn select_page(s: State, mut v: web.View<Msg>) {
+    head(mut v, "Records", "")
+    rubro.select(mut v, "genre", "Genre", ["All", "Samba", "Soul", "Bossa nova", "Rock"], .Some(s.genre), "Choose a genre", { i => .Genre(i) })
+    records(s.genre, mut v)
+}
+
+priv fn stepper_page(s: State, mut v: web.View<Msg>) {
+    head(mut v, "Samba on Saturday", "R$$ 40 each, up to six for each person")
+    rubro.group(mut v, "buy", "") { v => rubro.stepper(mut v, "tickets", "Tickets", s.tickets, 1, 6, { n => .Tickets(n) }) }
+    words(mut v, "name", "Total: R$$ ${s.tickets * 40}")
+    rubro.button(mut v, "pay", "Buy", .Primary, .Say(.Tickets))
+}
+
+priv fn tone_page(mut v: web.View<Msg>) {
+    head(mut v, "Tones", "The text of each one can be read on its background")
+    let names = ["Neutral", "Success", "Warning", "Danger"]
+    let tones: [rubro.Tone; 4] = [.Neutral, .Success, .Warning, .Danger]
+    for i in 0..names.len() {
+        box(mut v, "tone ${rubro.tone(tones[i])}") { v => words(mut v, "name", names[i]) }
+    }
+}
+
+priv fn calendar_page(s: State, mut v: web.View<Msg>) {
+    head(mut v, "Pick up your order", match s.day { .Some(day) => rubro.day_text(day), .None => "The shop is closed on Sundays" })
+    rubro.today(mut v, "today", { day => .Today(day) })
+    if s.today is .Some(today) {
+        let month = match s.month { .Some(month) => month, .None => today }
+        rubro.card(mut v, "days") { v =>
+            rubro.calendar(mut v, "calendar", rubro.CalendarPage { month, picked: s.day, first: today, last: today.months(3), today: s.today }, { d => d.weekday() != 0 }, { d => .Turn(d) }, { d => .PickDay(d) })
+        }
+    }
+    rubro.button_with(mut v, "send", "Continue", .Primary, if s.day is .None { .Disabled } else { .Ready }, .Say(.Wait))
+}
+
+priv fn code_page(s: State, mut v: web.View<Msg>) {
+    head(mut v, "Look at your messages", "The code of this page is 123 456.")
+    let state: rubro.InputState = if s.code.len() < 6 || s.code == RIGHT_CODE { .Ready } else { .Error("That is not the code. Try again.") }
+    rubro.code(mut v, "code", "Code", s.code, 6, state, { move text => .Code(text) })
+    if s.code == RIGHT_CODE { rubro.banner(mut v, "done", .Success, "The code is right", "") { _ => } }
+}
+
+priv fn cities() -> Vec<str> {
+    [
+        "Aracaju", "Belém", "Belo Horizonte", "Boa Vista", "Brasília", "Campo Grande", "Cuiabá", "Curitiba", "Florianópolis"
+        "Fortaleza", "Goiânia", "João Pessoa", "Macapá", "Maceió", "Manaus", "Natal", "Palmas", "Porto Alegre"
+        "Porto Velho", "Recife", "Rio Branco", "Rio de Janeiro", "Salvador", "São Luís", "São Paulo", "Teresina", "Vitória"
+    ]
+}
+
+priv fn combobox_page(s: State, mut v: web.View<Msg>) {
+    head(mut v, "Where do we send it?", "Accents make no difference: try “sao”.")
+    let city = match s.city { .Some(i) => cities()[i].clone(), .None => "" }
+    rubro.select_button(mut v, "city", "City", city, "Choose a city", .Ready, .Listing(true))
+}
+
+priv fn menu_page(s: State, mut v: web.View<Msg>) {
+    head(mut v, "Collection", "")
+    box(mut v, "stack") { v =>
+        for i in 0..4 {
+            if s.gone.contains(i) { continue }
+            record(mut v, i, RECORDS[i].artist) { v => rubro.icon_button(mut v, "more", .More, "More about ${RECORDS[i].title}", .Act(.Some(i))) }
+        }
+    }
+}
+
+priv fn State.missing(s: State, bad: bool, text: str) -> rubro.InputState { if s.tried && bad { .Error(text.clone()) } else { .Ready } }
+
+priv fn note_page(s: State, mut v: web.View<Msg>) {
+    head(mut v, "Borrow a record", "Press Borrow to see what is missing")
+    rubro.radio_with(mut v, "how", "Delivery", [rubro.RadioOption { title: "By post" }, rubro.RadioOption { title: "I pick it up" }], s.delivery, s.missing(s.delivery is .None, "Choose one of the two."), { i => .Delivery(i) })
+    rubro.checkbox_with(mut v, "terms", "I bring it back in the sleeve it came in", if s.terms { .On } else { .Off }, s.missing(!s.terms, "Accept this to borrow it."), { on => .Terms(on) })
+    box(mut v, "stack") { v =>
+        rubro.button(mut v, "borrow", "Borrow", .Primary, if s.terms && s.delivery is .Some(_) { .Say(.Lent) } else { .Try })
+        rubro.note(mut v, "help", "You have it for a week.")
+    }
+}
+
+priv fn password_page(s: State, mut v: web.View<Msg>) {
+    head(mut v, "A new password", "")
+    let about: rubro.FieldNote = if s.checked && s.pass.len() < 8 { .Error("Use 8 characters or more.") } else { .Hint("8 characters or more.") }
+    v.form("form", "#", { move _ => .SignUp }) { v =>
+        v.class("stack")
+        rubro.password(mut v, "pass", "Password", s.pass, .New, about, s.shown, .Shown, { move text => .Pass(text) })
+        rubro.button_submit(mut v, "send", "Save", .Primary, .Ready)
+    }
+}
+
+priv fn rating_page(s: State, mut v: web.View<Msg>) {
+    record_head(mut v, 2, "Wave", "Tom Jobim, 1967. Bossa nova.")
+    rubro.rating(mut v, "stars", "How do you like it?", s.stars, .Ready, { n => .Stars(n) })
+    rubro.button_with(mut v, "send", "Send", .Primary, if s.stars == 0 { .Disabled } else { .Ready }, .Say(.Thanks))
+}
+
+priv fn slider_page(s: State, mut v: web.View<Msg>) {
+    head(mut v, "Sound", "")
+    rubro.card(mut v, "sound") { v =>
+        rubro.slider(mut v, "volume", "Volume", "${s.volume}%", s.volume, rubro.SliderScale { disabled: s.mute }, { n => .Volume(n) })
+        rubro.slider(mut v, "bass", "Bass", "${s.bass}", s.bass, rubro.SliderScale { low: -6, high: 6, step: 1, disabled: s.mute }, { n => .Bass(n) })
+        rubro.item_switch(mut v, "mute", "Mute", "", s.mute, { on => .Mute(on) })
+    }
+}
+
+const PAY_TITLES: [str; 4] = ["Address", "Delivery", "Payment", "Review"]
+const PAY_TEXTS: [str; 4] = ["Rua da Vitória 40, Fortaleza", "By post, in five days", "With the card that ends in 1976", "One record, R$$ 80"]
+
+priv fn steps_page(s: State, mut v: web.View<Msg>) {
+    rubro.steps(mut v, "steps", ["Address", "Delivery", "Payment", "Review"], s.step)
+    rubro.card(mut v, "page") { v =>
+        rubro.card_title(mut v, "title", PAY_TITLES[s.step])
+        rubro.card_text(mut v, "text", PAY_TEXTS[s.step])
+    }
+    box(mut v, "stack") { v =>
+        let last = s.step == 3
+        rubro.button(mut v, "next", if last { "Buy" } else { "Continue" }, .Primary, if last { .Say(.Ordered) } else { .Step(s.step + 1) })
+        if s.step > 0 { rubro.button(mut v, "back", "Back", .Plain, .Step(s.step - 1)) }
+    }
+}
+
+const REVIEW_MOST: u64 = 140
+
+priv fn textarea_page(s: State, mut v: web.View<Msg>) {
+    head(mut v, "What do you think of Wave?", "")
+    box(mut v, "stack") { v =>
+        rubro.textarea(mut v, "review", "Review", s.review, REVIEW_MOST, .Hint("Everybody can read it."), web.FieldOptions {}, { move text => .Review(text) })
+        let count = rubro.text_count(s.review)
+        rubro.button_with(mut v, "send", "Publish", .Primary, if count == 0 || count > REVIEW_MOST { .Disabled } else { .Ready }, .Say(.Published))
+    }
+}
+
+priv fn sortable_page(s: State, mut v: web.View<Msg>) {
+    head(mut v, "Songs for tonight", "Pull a line by its handle, or use the arrow keys on it")
+    rubro.sortable(mut v, "songs", s.rows(), { from, to => .Moved(from, to) }) { v, i => rubro.card_title(mut v, "title", s.list[i].title) }
+}
+
+priv fn editable_page(s: State, mut v: web.View<Msg>) {
+    head(mut v, "Songs for tonight", "Press a title to change it")
+    rubro.group(mut v, "songs", "") { v =>
+        for i in 0..s.list.len() {
+            if i > 0 { rubro.divider(mut v, "line$i") }
+            let id = s.list[i].id
+            rubro.editable(mut v, "song-$id", "Title", s.list[i].title, if s.wrong == id { "Write a title." } else { "" }, { move text => .Title(id, text) })
+        }
+    }
+}
+
+priv fn islands(mut b: web.Bundle) { b.add(web.Part.from("gallery", start, draw, on)) }
+
+/// What `blood-boot.js` of blood-web calls.
+@export("bw_call")
+pub fn bw_call(op: u32, h: u64, arg: u32, input: [u8], mut out: [u8]) -> u64 { web.abi.serve(islands, op, h, arg, input, mut out) }

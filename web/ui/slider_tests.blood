@@ -1,0 +1,20 @@
+namespace app.rubro
+
+priv fn slider_html(value: i64, scale: SliderScale) -> str { html_of({ v => slider(mut v, "s", "Volume", "$value%", value, scale, { n => .To(n) }) }) }
+
+test "a slider has its scale, and says its value in words" {
+    let html = slider_html(40, SliderScale {})
+    assert html.contains("type=\"range\"") && html.contains("min=\"0\"") && html.contains("max=\"100\"") && html.contains("step=\"5\"") && html.contains("value=\"40\"")
+    assert html.contains("aria-valuetext=\"40%\"") && names(html, "for") && html.contains("--rubro-slider: 0.4")
+    assert slider_html(40, SliderScale { disabled: true }).contains(" disabled")
+}
+
+test "a scale without room or without a step does not break" {
+    assert slider_html(3, SliderScale { low: 3, high: 3 }).contains("--rubro-slider: 0")
+    assert slider_html(3, SliderScale { step: 0 }).contains("step=\"1\"")
+    assert SliderScale { low: -6, high: 6 }.share(0) == 0.5 && SliderScale {}.share(200) == 1.0
+}
+
+test "a drag sends the new value" {
+    assert sent_with("-4", false, { v => slider(mut v, "s", "Volume", "9", 9, SliderScale { low: -9 }, { n => .To(n) }) }) == [.To(-4)]
+}

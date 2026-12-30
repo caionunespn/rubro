@@ -1,0 +1,30 @@
+namespace app
+
+const MOST: u64 = 200
+
+@derive(Eq, std.Json)
+pub struct State { review: str = "" }
+
+@derive(Eq)
+pub enum Msg { Review(str), Send }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Review(text) => { s.review = move text }
+        .Send => { cmds.haptic(.Success) }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.col("page", native.Style {
+        flex: 1.0
+        padding_x: 20.0
+        padding_top: v.env.top + 24.0
+        gap: 16.0
+        background: rubro.theme(v.env.dark).page
+    }) { v =>
+        rubro.textarea(mut v, "review", "Review", s.review, MOST, .Hint("Everybody can read it."), native.Field {}, { move text => .Review(move text) })
+        let count = rubro.text_count(s.review)
+        rubro.button_with(mut v, "send", "Publish", .Primary, if count == 0 || count > MOST { .Disabled } else { .Ready }, .Send)
+    }
+}

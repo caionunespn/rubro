@@ -1,0 +1,66 @@
+namespace app.rubro
+
+@derive(Eq, std.Json)
+priv struct MenuState { open: bool = false, did: Option<u64> = .None }
+
+@derive(Eq)
+priv enum MenuSent { Open(bool), Do(u64) }
+
+priv fn draw_menu(s: MenuState, mut v: native.View<MenuSent>) {
+    v.stack("stack") { v =>
+        v.screen("home", native.Screen {}) { v => icon_button(mut v, "more", .More, "More about Wave", .Open(true)) }
+        if s.open {
+            menu(mut v, "wave", "Wave", [
+                MenuItem { title: "Edit", icon: .Some(.Edit) }
+                MenuItem { title: "Share", disabled: true }
+                MenuItem { title: "Delete", icon: .Some(.Trash), danger: true }
+            ], .Open(false), { i => .Do(i) })
+        }
+    }
+}
+
+priv fn on_menu(mut s: MenuState, move msg: MenuSent, mut cmds: native.Cmds<MenuSent>) {
+    let _ = cmds
+    match move msg {
+        .Open(open) => { s.open = open }
+        .Do(i) => { s = MenuState { did: .Some(i) } }
+    }
+}
+
+priv fn menu_app() -> native.Test<MenuState, MenuSent> {
+    let t = native.Test.open<MenuState, MenuSent>(MenuState {}, draw_menu, on_menu)
+    t.tap("stack/home/more")
+    t
+}
+
+test "an action closes the menu and says which one it was" {
+    let t = menu_app()
+    t.tap("stack/wave/page/items/2")
+    assert t.app.state.did == .Some(2)
+    assert !t.has("stack/wave")
+}
+
+test "a disabled action does nothing, and closing does neither" {
+    let t = menu_app()
+    t.tap("stack/wave/page/items/1")
+    assert t.has("stack/wave")
+    t.tap("stack/wave/header/close")
+    assert !t.has("stack/wave")
+    assert t.app.state.did is .None
+}
+
+test "a screen reader hears a menu and its actions" {
+    let t = menu_app()
+    assert t.prop("stack/wave/page/items", "accessibilityRole") == "menu"
+    assert t.prop("stack/wave/page/items/0", "accessibilityRole") == "menuitem"
+    assert t.prop("stack/wave/page/items/2", "accessibilityLabel") == "Delete"
+    assert t.prop("stack/wave/page/items/1", "accessibilityState").contains("true")
+    assert t.prop("stack/wave/page/items/0", "minHeight") == "48.0"
+}
+
+test "an action can have no icon, and a dangerous one has its color" {
+    let t = menu_app()
+    assert t.has("stack/wave/page/items/0/icon")
+    assert !t.has("stack/wave/page/items/1/icon")
+    assert t.prop("stack/wave/page/items/2/title", "color") != t.prop("stack/wave/page/items/0/title", "color")
+}

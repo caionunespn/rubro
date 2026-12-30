@@ -1,0 +1,33 @@
+namespace app
+
+@derive(Eq, std.Json)
+pub struct State { open: bool = false }
+
+@derive(Eq)
+pub enum Msg { Open(bool) }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    let _ = cmds
+    match move msg { .Open(open) => { s.open = open } }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.stack("stack") { v =>
+        v.screen("home", native.Screen { header: false }) { v =>
+            v.col("page", native.Style {
+                flex: 1.0
+                padding_x: 20.0
+                padding_top: v.env.top + 24.0
+                background: rubro.theme(v.env.dark).page
+            }) { v =>
+                rubro.button(mut v, "open", "See the cover", .Soft, .Open(true))
+            }
+        }
+        if s.open {
+            rubro.modal(mut v, "cover", native.Style { padding: 24.0, gap: 20.0 }, .Open(false)) { v =>
+                rubro.modal_title(mut v, native.Style {}, "Wave, the cover")
+                rubro.button(mut v, "close", "Close", .Soft, .Open(false))
+            }
+        }
+    }
+}

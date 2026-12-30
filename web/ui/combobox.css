@@ -1,0 +1,42 @@
+.rubro-combobox { display: flex; flex-direction: column; }
+/* The search stays in sight while the options scroll. */
+.rubro-combobox > .rubro-search { position: sticky; top: -6px; z-index: 1; margin: -6px -4px 0; padding: 6px 4px 8px; background: var(--rubro-card); }
+.rubro-combobox-options { display: flex; flex-direction: column; }
+.rubro-combobox-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--rubro-line);
+  background: transparent;
+  color: var(--rubro-ink);
+  font: inherit;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.rubro-combobox-option:last-child { border-bottom: 0; }
+.rubro-combobox-option > :not(.rubro-icon) { flex: 1; min-width: 0; }
+.rubro-combobox-option[aria-selected="true"] { font-weight: 600; }
+.rubro-combobox-option > .rubro-icon { color: var(--rubro-accent); }
+.rubro-combobox-option:active { opacity: 0.6; }
+.rubro-combobox-option:focus-visible { outline-offset: -2px; }
+.rubro-combobox-end { margin: 0; color: var(--rubro-soft); font-size: 0.9375rem; line-height: 1.4; }
+.rubro-combobox-end:not(:empty) { padding: 12px 0; }
+
+/* On a phone the search stays where it is while the list gets shorter. */
+@media (max-width: 639.98px) {
+  .rubro-sheet:has(.rubro-combobox) { height: min(85dvh, var(--rubro-seen, 100dvh) - 12px); }
+}
+
+@media (min-width: 640px) {
+  .rubro-sheet[data-placed] .rubro-combobox-options { margin: 0 -8px; }
+  .rubro-sheet[data-placed] .rubro-combobox-option { min-height: 40px; padding: 8px; border: 0; border-radius: 10px; font-size: 1rem; }
+  .rubro-sheet[data-placed] .rubro-combobox-option:is(:hover, :focus) { background: var(--rubro-fill); }
+}

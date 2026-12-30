@@ -1,0 +1,18 @@
+namespace app.rubro
+
+// The level of the title. Change it if your page has others in between.
+const EMPTY_HEADING: str = "h2"
+
+/// What a page shows when it has nothing: an empty list, a search without a
+/// result, or something that failed to load. `body` draws what to do about it,
+/// such as a "Try again" button, and can be empty: `{ _ => }`.
+pub fn empty<Msg: std.Storable>(mut v: web.View<Msg>, key: str, what: Icon, title: str, text: str, body: |mut web.View<Msg>| -> ()) {
+    v.div(key: key, class: "rubro-empty") { v =>
+        v.span(class: "rubro-empty-circle") { v => icon(mut v, "icon", what, 32.0) }
+        v.div { v =>
+            v.el(EMPTY_HEADING, class: "rubro-empty-title") { v => v.text(title) }
+            if !text.is_empty() { v.p(class: "rubro-empty-text") { v => v.text(text) } }
+        }
+        body(mut v)
+    }
+}

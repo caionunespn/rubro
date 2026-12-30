@@ -1,0 +1,42 @@
+namespace app.rubro
+
+@derive(Eq)
+priv enum StepsSent { Go(u64) }
+
+priv fn draw_steps(s: u64, mut v: native.View<StepsSent>) {
+    v.col("page", native.Style {}) { v =>
+        steps(mut v, "steps", ["Address", "Payment", "Review"], s)
+        steps(mut v, "none", [], s)
+    }
+}
+
+priv fn on_steps(mut s: u64, move msg: StepsSent, mut cmds: native.Cmds<StepsSent>) {
+    let _ = cmds
+    match move msg { .Go(n) => { s = n } }
+}
+
+test "steps say the place and the title" {
+    let t = native.Test.open<u64, StepsSent>(1, draw_steps, on_steps)
+    assert t.text("page/steps/words/place") == "Step 2 of 3"
+    assert t.text("page/steps/words/title") == "Payment"
+    assert t.prop("page/steps", "accessibilityLabel") == "Step 2 of 3, Payment"
+    assert t.prop("page/steps", "accessible") == "true"
+}
+
+test "TalkBack hears the new place" {
+    let t = native.Test.open_in<u64, StepsSent>(1, native.Env { platform: .Android }, draw_steps, on_steps)
+    assert t.prop("page/steps", "accessibilityLiveRegion") == "polite"
+}
+
+test "the steps to come are thinner" {
+    let t = native.Test.open<u64, StepsSent>(1, draw_steps, on_steps)
+    assert t.prop("page/steps/bar/0", "height") == "6.0"
+    assert t.prop("page/steps/bar/1", "height") == "6.0"
+    assert t.prop("page/steps/bar/2", "height") == "2.0"
+}
+
+test "past the end is the last step, and no titles draw nothing" {
+    let t = native.Test.open<u64, StepsSent>(9, draw_steps, on_steps)
+    assert t.text("page/steps/words/place") == "Step 3 of 3"
+    assert !t.has("page/none")
+}

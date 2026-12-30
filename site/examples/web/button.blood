@@ -1,0 +1,41 @@
+namespace app
+
+@derive(Default, web.Wire)
+pub struct State {
+    saving: bool = false
+    saved: bool = false
+}
+
+@derive(Eq)
+pub enum Msg {
+    Save
+    Saved
+    Remove
+}
+
+pub fn on(mut s: State, move msg: Msg, mut _cmds: web.Cmds<Msg>) {
+    match move msg {
+        .Save => { s.saving = true }
+        .Saved => {
+            s.saving = false
+            s.saved = true
+        }
+        .Remove => { s.saved = false }
+    }
+}
+
+pub fn draw(s: State, mut v: web.View<Msg>) {
+    if s.saving { v.after("saving", std.time.millis(1400), .Saved) }
+    v.main_el { v =>
+        if !s.saved {
+            rubro.button_with(mut v, "save", "Add to collection", .Primary, if s.saving { .Busy } else { .Ready }, .Save)
+        } else {
+            rubro.button(mut v, "remove", "Remove from collection", .Danger, .Remove)
+        }
+    }
+}
+
+priv fn islands(mut b: web.Bundle) { b.add(web.Part.new("app", draw, on)) }
+
+@export("bw_call")
+pub fn bw_call(op: u32, h: u64, arg: u32, input: [u8], mut out: [u8]) -> u64 { web.abi.serve(islands, op, h, arg, input, mut out) }

@@ -1,0 +1,231 @@
+namespace docs
+
+// What `site/build.mjs` found in the repository: the texts, the examples, the
+// parameters of each component and what the command prints. Text called `html` is
+// already escaped.
+
+@derive(std.Json)
+pub struct Data {
+    pub origin: str
+    pub base: str
+    pub version: str
+    pub google: str
+    pub wordmark: str
+    pub signature: str
+    pub sun: str
+    pub styles: Vec<str>
+    pub script: str
+    /// Runs before the page is drawn, so that the mode and the kit do not change on it.
+    pub early: str
+    pub languages: Vec<Language>
+    pub missing: Missing
+}
+
+@derive(std.Json)
+pub struct Language {
+    pub words: Words
+    pub components: Vec<Component>
+    pub pages: Vec<Page>
+    pub home: Home
+}
+
+@derive(std.Json)
+pub struct Words {
+    pub lang: str
+    pub locale: str
+    pub other_lang: str
+    pub other_locale: str
+    pub other_name: str
+    pub other_short: str
+    /// What comes after the base in the address of this language, and of the other.
+    pub path: str
+    pub other_path: str
+    pub tagline: str
+    pub skip: str
+    pub nav: str
+    pub docs: str
+    pub menu: str
+    pub theme: str
+    pub kit: str
+    pub copy: str
+    pub copied: str
+    pub failed: str
+    pub previous: str
+    pub next: str
+    pub on_page: str
+    pub live: str
+    pub live_native: str
+    pub live_web: str
+    pub no_script: str
+    pub fresh: str
+    pub footer: str
+    pub apart: str
+    pub repo: str
+    pub repo_url: str
+    pub native_url: str
+    pub web_url: str
+    pub groups: Vec<Group>
+}
+
+/// A part of the menu.
+@derive(std.Json)
+pub struct Group {
+    pub title: str
+    pub items: Vec<Item>
+}
+
+@derive(std.Json)
+pub struct Item {
+    pub path: str
+    pub label: str
+}
+
+@derive(std.Json)
+pub struct Component {
+    pub name: str
+    pub title: str
+    pub about: str
+    pub fresh: bool
+}
+
+@derive(std.Json)
+pub struct Page {
+    pub path: str
+    pub title: str
+    pub name: str
+    pub description: str
+    pub lead: str
+    pub card: str
+    pub facts: str
+    /// The component with a demo beside the text, or nothing.
+    pub demo: str
+    pub places: Vec<Place>
+    pub blocks: Vec<Block>
+}
+
+/// A heading that the page links to.
+@derive(std.Json)
+pub struct Place {
+    pub id: str
+    pub html: str
+}
+
+/// `kit` is "native" or "web" for what is only about one of them, or empty.
+@derive(std.Json)
+pub struct Block {
+    pub kit: str
+    pub kind: Kind
+}
+
+@derive(std.Json)
+pub enum Kind {
+    Html(str)
+    /// A command to copy.
+    Command(str)
+    /// A command and what it prints.
+    Output(str)
+    Code(Code)
+    /// A file that is long, so it opens with a press.
+    Source(Code)
+    Note(Note)
+    Table(Table)
+    /// All components.
+    Listing
+}
+
+@derive(std.Json)
+pub struct Code {
+    pub file: str
+    pub text: str
+    pub html: str
+    pub wrap: bool
+    pub lines: str
+}
+
+@derive(std.Json)
+pub struct Note {
+    pub title: str
+    pub html: str
+}
+
+/// The parameters of a function, or the values of a type. `id` names the heading above.
+@derive(std.Json)
+pub struct Table {
+    pub id: str
+    pub heads: Vec<str>
+    pub rows: Vec<Vec<str>>
+}
+
+@derive(std.Json)
+pub struct Home {
+    pub title: str
+    pub description: str
+    pub facts: str
+    pub card: str
+    pub h1: str
+    pub lead: str
+    pub pick: str
+    pub picks: Vec<Item>
+    pub start: str
+    pub read: str
+    pub first: str
+    pub list_title: str
+    pub list_more: str
+    pub list_all: str
+    pub file_title: str
+    pub file_text: str
+    pub sheets: Vec<Sheet>
+    pub keep_title: str
+    pub keep_text: str
+    pub keep_caption: str
+    pub keep_outputs: Vec<Output>
+    pub tried_title: str
+    pub tried_text: str
+    pub tried: Vec<Tried>
+}
+
+/// What a command prints in an app of one kit.
+@derive(std.Json)
+pub struct Output {
+    pub kit: str
+    pub html: str
+}
+
+/// The start of a component, with notes beside its lines.
+@derive(std.Json)
+pub struct Sheet {
+    pub kit: str
+    pub file: str
+    pub rows: Vec<SheetRow>
+}
+
+@derive(std.Json)
+pub struct SheetRow {
+    pub note: str
+    pub html: str
+}
+
+@derive(std.Json)
+pub struct Tried {
+    pub place: str
+    pub native: str
+    pub web: str
+    pub native_ok: bool
+    pub web_ok: bool
+}
+
+@derive(std.Json)
+pub struct Missing {
+    pub title: str
+    pub parts: Vec<MissingPart>
+}
+
+@derive(std.Json)
+pub struct MissingPart {
+    pub lang: str
+    pub path: str
+    pub title: str
+    pub lead: str
+    pub home: str
+    pub components: str
+}

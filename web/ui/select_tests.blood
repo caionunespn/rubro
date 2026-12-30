@@ -1,0 +1,24 @@
+namespace app.rubro
+
+priv fn genre_html(picked: Option<u64>, state: InputState) -> str { html_of({ v => select_with(mut v, "g", "Genre", ["Samba", "Soul"], picked, "Choose a genre", state, { i => .At(i) }) }) }
+
+test "a select has its options, and the hint only before a choice" {
+    let html = genre_html(.Some(1), .Ready)
+    assert names(html, "for") && times(html, "<option") == 2 && times(html, " selected") == 1 && !html.contains("Choose a genre")
+    let empty = genre_html(.None, .Ready)
+    assert times(empty, "<option") == 3 && empty.contains("Choose a genre") && empty.contains("data-empty")
+    assert sent_with("4", false, { v => select(mut v, "g", "Genre", ["Samba"], .None, "Choose", { i => .At(i) }) }) == [.At(4)]
+    assert sent_with("", false, { v => select(mut v, "g", "Genre", ["Samba"], .None, "Choose", { i => .At(i) }) }).is_empty()
+}
+
+test "a select can be disabled or wrong" {
+    assert genre_html(.Some(0), .Disabled).contains(" disabled")
+    let html = genre_html(.None, .Error("Choose one"))
+    assert html.contains("aria-invalid=\"true\"") && names(html, "aria-describedby")
+}
+
+test "a select button says its label and its value, and that it opens something" {
+    let html = html_of({ v => select_button(mut v, "c", "City", "Natal", "Choose a city", .Ready, .Sent) })
+    assert html.contains("aria-haspopup=\"dialog\"") && names(html, "aria-labelledby") && html.contains("Natal") && !html.contains("Choose a city")
+    assert html_of({ v => select_button(mut v, "c", "City", "", "Choose a city", .Ready, .Sent) }).contains("Choose a city")
+}

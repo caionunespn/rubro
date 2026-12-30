@@ -1,0 +1,41 @@
+namespace app
+
+@derive(Default, web.Wire)
+pub struct State {
+    open: bool = false
+    songs: u64 = 3
+}
+
+@derive(Eq)
+pub enum Msg {
+    Open(bool)
+    Do(u64)
+}
+
+pub fn on(mut s: State, move msg: Msg, mut _cmds: web.Cmds<Msg>) {
+    match move msg {
+        .Open(open) => { s.open = open }
+        .Do(i) => {
+            s.open = false
+            if i == 1 { s.songs = 0 }
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: web.View<Msg>) {
+    v.main_el { v =>
+        rubro.card_text(mut v, "songs", "${s.songs} songs")
+        rubro.icon_button(mut v, "more", .More, "More about this playlist", .Open(true))
+    }
+    if s.open {
+        rubro.menu(mut v, "actions", "Playlist", [
+            rubro.MenuItem { title: "Share", icon: .Some(.Share) }
+            rubro.MenuItem { title: "Remove all songs", icon: .Some(.Trash), danger: true, disabled: s.songs == 0 }
+        ], .Open(false), { i => .Do(i) })
+    }
+}
+
+priv fn islands(mut b: web.Bundle) { b.add(web.Part.new("app", draw, on)) }
+
+@export("bw_call")
+pub fn bw_call(op: u32, h: u64, arg: u32, input: [u8], mut out: [u8]) -> u64 { web.abi.serve(islands, op, h, arg, input, mut out) }

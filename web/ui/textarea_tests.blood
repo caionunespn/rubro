@@ -1,0 +1,17 @@
+namespace app.rubro
+
+priv fn textarea_html(value: str, most: u64) -> str { html_of({ v => textarea(mut v, "t", "Review", value, most, .Hint("Everybody reads it"), web.FieldOptions {}, { move text => .Text(text) }) }) }
+
+test "a text that is too long is kept, and the count says so" {
+    let html = textarea_html("Olá", 2)
+    assert html.contains("<textarea") && html.contains("Olá") && html.contains("3/2") && html.contains("rubro-textarea-over") && html.contains("aria-live=\"polite\"")
+    let fits = textarea_html("Olá", 3)
+    assert fits.contains("3 of 3 characters") && !fits.contains("rubro-textarea-over") && !fits.contains("aria-live")
+}
+
+test "a letter with an accent counts once" { assert text_count("ação") == 4 && text_count("") == 0 }
+
+test "a screen reader hears the note and the count" {
+    assert names(textarea_html("", 10), "aria-describedby") && names(textarea_html("", 0), "aria-describedby")
+    assert !textarea_html("", 0).contains("rubro-textarea-count")
+}

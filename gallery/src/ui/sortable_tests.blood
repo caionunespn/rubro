@@ -1,0 +1,101 @@
+namespace app.rubro
+
+@derive(Eq)
+priv enum SortMsg { Sorted(Sort) }
+
+@derive(Eq)
+priv struct Songs { list: Vec<str> = ["Cristina", "Jurema", "Primavera", "Coroné"], sort: Sort = Sort {} }
+
+priv fn draw_songs(s: Songs, mut v: native.View<SortMsg>) {
+    v.scroll("page", native.Style {}) { v =>
+        let rows: Vec<SortRow> = []
+        for song in s.list { rows.push(SortRow { key: song.clone(), name: song.clone() }) }
+        sortable(mut v, "songs", rows, s.sort, { move sort => .Sorted(move sort) }) { v, i => v.text("title", s.list[i], native.Style {}) }
+    }
+}
+
+priv fn on_songs(mut s: Songs, move msg: SortMsg, mut cmds: native.Cmds<SortMsg>) {
+    let _ = cmds
+    match move msg { .Sorted(sort) => { s.sort = sort.settle(mut s.list) } }
+}
+
+priv fn songs(env: native.Env) -> native.Test<Songs, SortMsg> { native.Test.open_in<Songs, SortMsg>(Songs {}, env, draw_songs, on_songs) }
+
+priv fn order(t: native.Test<Songs, SortMsg>) -> str { std.text.join(t.app.state.list, " ") }
+
+test "a finger drags a row past the middle of others" {
+    let t = songs(native.Env {})
+    t.drag("page/songs/Cristina/grip", 0.0, 150.0, 200.0)
+    assert order(t) == "Jurema Primavera Cristina Coroné"
+    assert !t.app.state.sort.moving
+    t.drag("page/songs/Coroné/grip", 0.0, -900.0, 200.0)
+    assert order(t) == "Coroné Jurema Primavera Cristina"
+    t.drag("page/songs/Coroné/grip", 0.0, 30.0, 200.0)
+    assert order(t) == "Coroné Jurema Primavera Cristina"
+}
+
+test "the size of each row counts" {
+    let t = songs(native.Env {})
+    t.view_event("page/songs/Jurema", "onLayout", "{\"layout\":{\"x\":0,\"y\":66,\"width\":300,\"height\":200},\"target\":4}")
+    t.drag("page/songs/Cristina/grip", 0.0, 100.0, 200.0)
+    assert order(t) == "Cristina Jurema Primavera Coroné"
+    t.drag("page/songs/Cristina/grip", 0.0, 160.0, 200.0)
+    assert order(t) == "Jurema Cristina Primavera Coroné"
+}
+
+test "the page does not scroll while a finger is on a grip" {
+    let t = songs(native.Env {})
+    let still = "scrollEnabled=false"
+    assert !t.sketch().contains(still)
+    t.view_event("page/songs/Jurema/grip", "onTouchStart", "{}")
+    assert t.sketch().contains(still)
+    t.view_event("page/songs/Jurema/grip", "onTouchEnd", "{}")
+    assert !t.sketch().contains(still)
+}
+
+test "the other rows make room, and a drag that is taken away changes nothing" {
+    let t = songs(native.Env { reduce_motion: true })
+    t.press("page/songs/Cristina/grip")
+    t.move_by("page/songs/Cristina/grip", 0.0, 80.0, 100.0)
+    assert t.app.state.sort.moving
+    assert t.prop("page/songs/Jurema", "transform") != t.prop("page/songs/Primavera", "transform")
+    assert t.prop("page/songs/Coroné", "transform") == t.prop("page/songs/Primavera", "transform")
+    t.cancel("page/songs/Cristina/grip")
+    assert !t.app.state.sort.moving
+    assert order(t) == "Cristina Jurema Primavera Coroné"
+}
+
+test "a tap picks a row up and the next one puts it down" {
+    let t = songs(native.Env { platform: .Android })
+    assert t.prop("page/songs/Jurema/grip", "accessibilityLabel") == "Move Jurema"
+    assert t.prop("page/songs/said", "accessibilityLiveRegion") == "polite"
+    t.tap("page/songs/Jurema/grip")
+    assert t.prop("page/songs/Jurema/grip", "accessibilityState").contains("true")
+    assert t.prop("page/songs/Coroné/grip", "accessibilityLabel") == "Put Jurema at position 4"
+    t.tap("page/songs/Coroné/grip")
+    assert order(t) == "Cristina Primavera Coroné Jurema"
+    assert t.prop("page/songs/said", "accessibilityLabel") == "Jurema, dropped. Position 4 of 4."
+    t.tap("page/songs/Cristina/grip")
+    t.tap("page/songs/Cristina/grip")
+    assert order(t) == "Cristina Primavera Coroné Jurema"
+    assert t.prop("page/songs/said", "accessibilityLabel") == "Cristina is back at position 1."
+}
+
+test "a row that is gone is not picked up any more" {
+    let s = Sort { row: "gone" }
+    let rows: Vec<SortRow> = [SortRow { key: "a", name: "A" }, SortRow { key: "b", name: "B" }]
+    assert s.press(rows, 1).row == "b"
+}
+
+test "a move to nowhere changes nothing" {
+    let items: Vec<str> = ["a", "b"]
+    move_row(mut items, 0, 2)
+    move_row(mut items, 5, 0)
+    assert items == ["a", "b"]
+}
+
+test "the grips are big enough and follow dark mode" {
+    let light = songs(native.Env {})
+    assert light.prop("page/songs/Jurema/grip", "width") == "48.0"
+    assert light.prop("page/songs/Jurema", "backgroundColor") != songs(native.Env { dark: true }).prop("page/songs/Jurema", "backgroundColor")
+}

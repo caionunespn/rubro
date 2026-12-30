@@ -1,0 +1,28 @@
+namespace app
+
+@derive(Default, web.Wire)
+pub struct State { terms: bool = false, tried: bool = false }
+
+@derive(Eq)
+pub enum Msg { Terms(bool), Send }
+
+pub fn on(mut s: State, move msg: Msg, mut _cmds: web.Cmds<Msg>) {
+    match move msg {
+        .Terms(on) => { s.terms = on }
+        .Send => { s.tried = true }
+    }
+}
+
+pub fn draw(s: State, mut v: web.View<Msg>) {
+    v.main_el { v =>
+        let state: rubro.InputState = if s.tried && !s.terms { .Error("Accept the terms to go on.") } else { .Ready }
+        rubro.checkbox_with(mut v, "terms", "I accept the terms", if s.terms { .On } else { .Off }, state, { on => .Terms(on) })
+        rubro.button(mut v, "send", "Send", .Primary, .Send)
+        rubro.note(mut v, "help", "You can leave at any time.")
+    }
+}
+
+priv fn islands(mut b: web.Bundle) { b.add(web.Part.new("app", draw, on)) }
+
+@export("bw_call")
+pub fn bw_call(op: u32, h: u64, arg: u32, input: [u8], mut out: [u8]) -> u64 { web.abi.serve(islands, op, h, arg, input, mut out) }

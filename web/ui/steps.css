@@ -1,0 +1,8 @@
+.rubro-steps { min-width: 0; overflow-wrap: anywhere; }
+.rubro-steps-place { margin: 0; color: var(--rubro-soft); font-size: 0.9375rem; font-variant-numeric: tabular-nums; line-height: 1.4; }
+.rubro-steps-title { margin: 2px 0 10px; color: var(--rubro-ink); font-size: 1.25rem; font-weight: 600; line-height: 1.3; }
+.rubro-steps-bar { display: flex; align-items: center; gap: 6px; height: 6px; }
+/* The ones to come are thinner, so the place does not depend on the color. */
+.rubro-steps-done, .rubro-steps-next { flex: 1; height: 6px; border-radius: 3px; background: var(--rubro-accent); }
+.rubro-steps-next { height: 2px; background: var(--rubro-soft); }
+@media (forced-colors: active) { .rubro-steps-done, .rubro-steps-next { background: CanvasText; } }

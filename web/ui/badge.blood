@@ -1,0 +1,20 @@
+namespace app.rubro
+
+/// A small label for a status, such as "Paid" on an order. It cannot be pressed:
+/// that is `chip`.
+pub fn badge<Msg: std.Storable>(mut v: web.View<Msg>, key: str, text: str, kind: Tone) {
+    v.span(key: key, class: "rubro-badge") { v =>
+        v.class(tone(kind))
+        v.text(text)
+    }
+}
+
+/// How many things are new. Above 99 it shows "99+", and at 0 nothing. A screen
+/// reader says `label` instead, such as "3 new messages".
+pub fn badge_count<Msg: std.Storable>(mut v: web.View<Msg>, key: str, count: u64, label: str) {
+    if count == 0 { return }
+    v.span(key: key, class: "rubro-badge rubro-badge-count") { v =>
+        v.span(decorative: true) { v => v.text(if count > 99 { "99+" } else { "$count" }) }
+        v.span(class: "rubro-unseen") { v => v.text(label) }
+    }
+}

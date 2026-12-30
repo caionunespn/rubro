@@ -1,0 +1,7 @@
+.rubro-select { position: relative; display: block; }
+.rubro-field-input.rubro-select-box { appearance: none; padding-inline-end: 46px; text-align: start; text-overflow: ellipsis; cursor: pointer; }
+.rubro-select-box[data-empty] { color: var(--rubro-soft); }
+/* The list has the colors of the page, and not of the hint. */
+.rubro-select-box option { background: var(--rubro-card); color: var(--rubro-ink); }
+.rubro-select-box:disabled { cursor: default; }
+.rubro-select > .rubro-icon { position: absolute; inset-block: 0; inset-inline-end: 14px; margin-block: auto; color: var(--rubro-soft); pointer-events: none; }

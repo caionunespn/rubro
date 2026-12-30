@@ -1,0 +1,7 @@
+namespace app.rubro
+
+test "the title of a group is a heading, and an empty one leaves only the box" {
+    let html = html_of({ v => group(mut v, "g", "Sound", { v => divider(mut v, "line") }) })
+    assert html.contains("<h3 class=\"rubro-group-title\">Sound</h3>") && html.contains("rubro-divider")
+    assert !html_of({ v => group(mut v, "g", "", { _ => }) }).contains("<h3")
+}

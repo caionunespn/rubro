@@ -1,0 +1,61 @@
+namespace app.rubro
+
+@derive(Eq)
+priv enum ModalMsg { Open, Close }
+
+priv fn draw_modal(s: bool, mut v: native.View<ModalMsg>) {
+    v.stack("nav") { v =>
+        v.screen("home", native.Screen { header: false }) { v => v.button("open", "Open", .Open, native.Style {}) }
+        if s {
+            modal(mut v, "cover", native.Style { padding: 12.0, max_width: 300.0 }, .Close) { v =>
+                modal_title(mut v, native.Style { font_size: 30.0 }, "Wave")
+                v.button("close", "Close", .Close, native.Style {})
+            }
+        }
+    }
+}
+
+priv fn on_modal(mut s: bool, move msg: ModalMsg, mut cmds: native.Cmds<ModalMsg>) {
+    let _ = cmds
+    s = msg is .Open
+}
+
+priv fn modal_app(env: native.Env) -> native.Test<bool, ModalMsg> { native.Test.open_in<bool, ModalMsg>(true, env, draw_modal, on_modal) }
+
+test "a modal closes by its button, a tap beside it and the back button" {
+    let t = modal_app(native.Env { platform: .Android })
+    t.tap("nav/cover/middle/box/close")
+    assert !t.app.state
+    assert !t.has("nav/cover")
+    t.tap("nav/home/open")
+    t.tap("nav/cover/middle/beside")
+    assert !t.app.state
+    t.tap("nav/home/open")
+    t.back()
+    assert !t.app.state
+}
+
+test "a screen reader finds the title of a modal, and not the page beside it" {
+    let t = modal_app(native.Env {})
+    assert t.prop("nav/cover/middle/box/title", "accessibilityRole") == "header"
+    assert t.text("nav/cover/middle/box/title") == "Wave"
+    assert t.prop("nav/cover/middle/beside", "accessible") == "false"
+}
+
+test "the look of a modal wins, and the rest stays" {
+    let t = modal_app(native.Env {})
+    assert t.prop("nav/cover/middle/box", "maxWidth") == "300.0"
+    assert t.prop("nav/cover/middle/box", "padding") == "12.0"
+    assert t.prop("nav/cover/middle/box", "borderRadius") == "24.0"
+    assert t.prop("nav/cover/middle/box/title", "fontSize") == "30.0"
+    assert t.prop("nav/cover/middle/box/title", "lineHeight") == "26.0"
+}
+
+test "a modal stays above the keyboard" {
+    let t = modal_app(native.Env { keyboard: 300.0 })
+    assert t.prop("nav/cover/middle", "paddingBottom") == "324.0"
+}
+
+test "a modal follows dark mode" {
+    assert modal_app(native.Env {}).prop("nav/cover/middle/box", "backgroundColor") != modal_app(native.Env { dark: true }).prop("nav/cover/middle/box", "backgroundColor")
+}

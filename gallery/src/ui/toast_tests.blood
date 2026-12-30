@@ -103,3 +103,11 @@ test "a toast follows dark mode" {
     assert light.prop("toast", "backgroundColor") != dark.prop("toast", "backgroundColor")
     assert light.prop("toast/text", "color") != dark.prop("toast/text", "color")
 }
+
+test "TalkBack reads a toast from a place that is there before it" {
+    let t = toasted("", native.Env { platform: .Android })
+    assert t.prop("toast said", "accessibilityLiveRegion") == "polite"
+    t.tap("behind")
+    assert t.prop("toast said", "accessibilityLabel") == "Pressed 1 times"
+    assert !toasted("Saved", native.Env {}).has("toast said")
+}

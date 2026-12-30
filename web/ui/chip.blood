@@ -1,0 +1,21 @@
+namespace app.rubro
+
+/// A row of chips that goes on in the next line when it is full.
+pub fn chips<Msg: std.Storable>(mut v: web.View<Msg>, key: str, body: |mut web.View<Msg>| -> ()) {
+    v.div(key: key, class: "rubro-chips") { v => body(mut v) }
+}
+
+/// A short choice that is on or off. Your `on` decides if one or many can be on.
+pub fn chip<Msg: std.Clone + std.Storable>(mut v: web.View<Msg>, key: str, label: str, selected: bool, move msg: Msg) {
+    chip_with(mut v, key, label, selected, false, move msg)
+}
+
+/// A chip that can also be disabled. It then sends nothing.
+pub fn chip_with<Msg: std.Clone + std.Storable>(mut v: web.View<Msg>, key: str, label: str, selected: bool, disabled: bool, move msg: Msg) {
+    v.el("button", key: key, class: "rubro-chip", disabled: disabled) { v =>
+        v.attr("type", "button")
+        v.aria(.Pressed(selected))
+        v.on_click(msg.clone())
+        v.text(label)
+    }
+}

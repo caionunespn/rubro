@@ -1,0 +1,46 @@
+namespace app.rubro
+
+// What a screen reader says for the count: "12 of 200 characters". Change it for an app in another language.
+const TEXTAREA_OF: str = "of"
+const TEXTAREA_UNIT: str = "characters"
+
+/// A text input for more than one line, which grows with its text. `most` is how many
+/// characters fit, and 0 leaves out the count. `input` is what yours needs, as in
+/// `field`, but its kind is always a text.
+///
+/// A longer text is not cut, as nobody sees what a paste has lost: the count turns
+/// red. Before you send it, ask `rubro.text_count(s.about) <= 200`.
+pub fn textarea<Msg: std.Storable>(mut v: web.View<Msg>, key: str, label: str, value: str, most: u64, note: FieldNote, move input: web.FieldOptions, send: |move str| -> Msg) {
+    v.div(key: key, class: "rubro-field") { v =>
+        let count = v.child_id("count")
+        let about = if most == 0 { field_about(v, note) } else { "${field_about(v, note)} bw-${count.raw()}".trim() }
+        field_label(mut v, label)
+        v.el("textarea", key: "input", class: "rubro-field-input", disabled: input.disabled) { v =>
+            v.attr("rows", "4")
+            field_input(mut v, value, note, about, send)
+            field_options(mut v, key, input)
+        }
+        v.div(class: "rubro-textarea-foot") { v =>
+            field_note(mut v, note)
+            if most > 0 { textarea_count(mut v, count, text_count(value), most) }
+        }
+    }
+}
+
+priv fn textarea_count<Msg: std.Storable>(mut v: web.View<Msg>, id: web.Id, count: u64, most: u64) {
+    let over = count > most
+    v.div(key: "count", class: if over { "rubro-textarea-count rubro-textarea-over" } else { "rubro-textarea-count" }) { v =>
+        v.attr("id", "bw-${id.raw()}")
+        // It is said at once only when it is over: at every letter it would talk over the typing.
+        if over { v.aria(.Live(.Polite)) }
+        v.span(decorative: true) { v => v.text("$count/$most") }
+        v.span(class: "rubro-unseen") { v => v.text("$count $TEXTAREA_OF $most $TEXTAREA_UNIT") }
+    }
+}
+
+/// How many characters a text has, as `textarea` counts them.
+pub fn text_count(text: str) -> u64 {
+    let n: u64 = 0
+    for _ in text.chars() { n += 1 }
+    n
+}

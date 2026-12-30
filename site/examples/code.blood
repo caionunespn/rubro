@@ -1,0 +1,30 @@
+namespace app
+
+@derive(Eq, std.Json)
+pub struct State { code: str = "" }
+
+@derive(Eq)
+pub enum Msg { Code(str) }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Code(text) => {
+            s.code = move text
+            if s.code.len() == 6 { cmds.blur() }
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.col("page", native.Style {
+        flex: 1.0
+        padding_x: 20.0
+        padding_top: v.env.top + 24.0
+        gap: 16.0
+        background: rubro.theme(v.env.dark).page
+    }) { v =>
+        // An app asks its server if the code is right.
+        let wrong = s.code.len() == 6 && s.code != "123456"
+        rubro.code(mut v, "code", "Code", s.code, 6, if wrong { .Error("That is not the code. Try again.") } else { .Ready }, { move text => .Code(move text) })
+    }
+}

@@ -1,0 +1,37 @@
+namespace app.rubro
+
+// What a screen reader says for the button that clears the text. Change it for an app in another language.
+const SEARCH_CLEAR: str = "Clear"
+
+/// A text input to search or filter with, and a button that clears it. `label`
+/// shows while it is empty and is its name for a screen reader. `send` gets the new
+/// text with every change, and an empty one from the button. `search.js` then puts the
+/// focus back in the input.
+pub fn search<Msg: std.Storable>(mut v: web.View<Msg>, key: str, label: str, value: str, send: |move str| -> Msg) {
+    search_with(mut v, key, label, value, false, send)
+}
+
+/// A search that can also be disabled, such as while its list loads.
+pub fn search_with<Msg: std.Storable>(mut v: web.View<Msg>, key: str, label: str, value: str, disabled: bool, send: |move str| -> Msg) {
+    v.el("rubro-search", key: key, class: "rubro-search") { v =>
+        icon(mut v, "icon", .Search, 20.0)
+        v.el("input", key: "input", class: "rubro-search-input", label: label, disabled: disabled) { v =>
+            v.attr("type", "search")
+            v.attr("name", key)
+            v.attr("placeholder", label)
+            v.attr("enterkeyhint", "search")
+            v.attr("autocomplete", "off")
+            v.attr("autocapitalize", "none")
+            v.attr("spellcheck", "false")
+            v.value(value)
+            v.on(web.INPUT) { ev => if ev.composing { .None } else { .Some(send(ev.value.clone())) } }
+        }
+        if value != "" && !disabled {
+            v.el("button", key: "clear", class: "rubro-icon-button", label: SEARCH_CLEAR, title: SEARCH_CLEAR) { v =>
+                v.attr("type", "button")
+                v.on(web.CLICK) { _ => .Some(send("")) }
+                icon(mut v, "icon", .Close, 24.0)
+            }
+        }
+    }
+}

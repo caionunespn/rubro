@@ -1,0 +1,9 @@
+namespace app.rubro
+
+test "a chip says if it is on, and sends its message" {
+    assert html_of({ v => chip(mut v, "a", "Samba", true, .Sent) }).contains("aria-pressed=\"true\"")
+    assert html_of({ v => chip(mut v, "a", "Samba", false, .Sent) }).contains("aria-pressed=\"false\"")
+    assert sent_by({ v => chip(mut v, "a", "Samba", false, .Sent) }) == [.Sent]
+}
+
+test "a disabled chip says so" { assert html_of({ v => chips(mut v, "all") { v => chip_with(mut v, "a", "Samba", true, true, .Sent) } }).contains(" disabled") }

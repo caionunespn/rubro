@@ -1,0 +1,25 @@
+namespace app
+
+@derive(Default, web.Wire)
+pub struct State { delivery: Option<u64> = .None }
+
+@derive(Eq)
+pub enum Msg { Delivery(u64) }
+
+pub fn on(mut s: State, move msg: Msg, mut _cmds: web.Cmds<Msg>) {
+    match move msg { .Delivery(i) => { s.delivery = .Some(i) } }
+}
+
+pub fn draw(s: State, mut v: web.View<Msg>) {
+    v.main_el { v =>
+        rubro.radio(mut v, "how", "Delivery", [
+            rubro.RadioOption { title: "By post", detail: "Five days, free" }
+            rubro.RadioOption { title: "I pick it up" }
+        ], s.delivery, { i => .Delivery(i) })
+    }
+}
+
+priv fn islands(mut b: web.Bundle) { b.add(web.Part.new("app", draw, on)) }
+
+@export("bw_call")
+pub fn bw_call(op: u32, h: u64, arg: u32, input: [u8], mut out: [u8]) -> u64 { web.abi.serve(islands, op, h, arg, input, mut out) }

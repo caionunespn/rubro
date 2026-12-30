@@ -1,0 +1,10 @@
+.rubro-group { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.rubro-group-title { margin: 0; padding: 0 16px; color: var(--rubro-soft); font-size: 0.9375rem; font-weight: 600; line-height: 1.4; }
+.rubro-group-box {
+  padding: 0 16px;
+  border: 1px solid var(--rubro-line);
+  border-radius: 16px;
+  background: var(--rubro-card);
+  color: var(--rubro-ink);
+}
+.rubro-divider { height: 1px; background: var(--rubro-line); }

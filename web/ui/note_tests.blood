@@ -1,0 +1,7 @@
+namespace app.rubro
+
+test "an error is told when it comes, and its mark is only seen" {
+    let html = html_of({ v => note_error(mut v, "email-error", "Enter an email.") })
+    assert html.contains(" id=\"") && html.contains("role=\"alert\"") && html.contains("aria-hidden=\"true\">!</span>")
+    assert !html_of({ v => note(mut v, "email-hint", "We never share it.") }).contains("alert")
+}

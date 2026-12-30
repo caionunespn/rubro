@@ -44,3 +44,8 @@ test "the button is beside the input, not over it" {
     t.type_text("page/find/input", "tim")
     assert t.prop("page/find/end", "position") != "absolute"
 }
+
+test "in a browser, the input is over its box" {
+    assert search_app(native.Env { platform: .Web }).prop("page/find/input", "zIndex") == "1.0"
+    assert search_app(native.Env { platform: .Android }).prop("page/find/input", "zIndex") == ""
+}

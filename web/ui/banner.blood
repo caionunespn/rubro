@@ -1,0 +1,23 @@
+namespace app.rubro
+
+/// A message that stays on the page, such as "You are offline". Its icon says the
+/// status too, not the color alone. An empty `text` leaves only the title.
+/// `body` draws what comes below, such as a button, and can be empty: `{ _ => }`.
+/// A screen reader is told when one comes, and at once if it is `.Danger`. For a
+/// message that goes away by itself, use `toast`.
+pub fn banner<Msg: std.Storable>(mut v: web.View<Msg>, key: str, kind: Tone, title: str, text: str, body: |mut web.View<Msg>| -> ()) {
+    v.div(key: key, class: "rubro-banner", role: if kind is .Danger { "alert" } else { "status" }) { v =>
+        v.class(tone(kind))
+        icon(mut v, "icon", match kind {
+            .Neutral => .Info
+            .Success => .Success
+            .Warning => .Warning
+            .Danger => .Error
+        }, 24.0)
+        v.div(class: "rubro-banner-words") { v =>
+            v.p(class: "rubro-banner-title") { v => v.text(title) }
+            if !text.is_empty() { v.p(class: "rubro-banner-text") { v => v.text(text) } }
+            body(mut v)
+        }
+    }
+}
