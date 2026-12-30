@@ -18,18 +18,18 @@ npm run web
 
 `doctor` says what your computer is missing. `web` opens the gallery on port 4800 and reloads when you save.
 
-The gallery uses the released Blood Native, whose tools do not run on Windows yet. There, install Blood 0.0.25, put a build of its `main` branch in place after `npm ci`, and run the component tests in a "x64 Native Tools" prompt with LLVM in the `PATH`:
+The gallery uses the released Blood Native, whose tools do not run on Windows yet. There, install Blood 0.0.28, put a build of its `main` branch in place after `npm ci`, and run the component tests in a "x64 Native Tools" prompt with LLVM in the `PATH`:
 
 ```sh
 cd gallery
 npm install --no-save ./vendor/blood-native-main.tgz
 ```
 
-That build writes 0.0.25 into `gallery/workspace.blood`. Leave that change out of your commit: the file is for the released version.
+That build writes 0.0.28 into `gallery/workspace.blood`. Leave that change out of your commit: the file is for the released version.
 
 ### blood-web
 
-You need Node 22.13 or later, Git, Blood 0.0.26 and Chrome. This compiles the gallery and shows it on port 4812. Run it again after a change:
+You need Node 22.13 or later, Git, Blood 0.0.28 and Chrome. This compiles the gallery and shows it on port 4812. Run it again after a change:
 
 ```sh
 npm run gallery:web

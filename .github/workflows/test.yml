@@ -33,7 +33,7 @@ jobs:
       matrix:
         include:
           - { blood-native: released, blood: 0.0.23 }
-          - { blood-native: main, blood: 0.0.25 }
+          - { blood-native: main, blood: 0.0.28 }
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:

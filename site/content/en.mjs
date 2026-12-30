@@ -78,10 +78,10 @@ ${h.only('native', `<ul>
 <li>${h.a('https://git-scm.com', 'Git')}, only for <code>rubro diff</code></li>
 </ul>
 ${h.note('Windows', `<p>The tools of Blood Native 0.2.2 do not run on Windows. Use ${h.a('https://learn.microsoft.com/windows/wsl/install', 'WSL')} until the next release, which will add support.</p>`)}
-<p>The <code>main</code> branch of Blood Native uses Blood 0.0.25. Rubro is tested with it too.</p>`)}
+<p>The <code>main</code> branch of Blood Native uses Blood 0.0.28. Rubro is tested with it too.</p>`)}
 ${h.only('web', `<ul>
 <li>${h.web} v4. Rubro is tested with the commit <code>${h.rev.slice(0, 7)}</code></li>
-<li>${h.a('https://blood-lang.org', 'Blood')} 0.0.26</li>
+<li>${h.a('https://blood-lang.org', 'Blood')} 0.0.28</li>
 <li>${h.a('https://nodejs.org', 'Node')} 22.13 or later, only to run <code>rubro</code></li>
 <li>${h.a('https://git-scm.com', 'Git')}, only for <code>rubro diff</code></li>
 </ul>
@@ -241,7 +241,7 @@ ${h.code('body {\n  background: var(--rubro-page);\n  color: var(--rubro-ink);\n
     lead: 'Bug fixes, components and questions are welcome in English or Portuguese. Open an issue before you start a new component.',
     html: `
 <h2>Setup</h2>
-<p>You need Node 22.13 or later and Git. The components for Blood Native need Blood 0.0.23, and those for blood-web and this site need Blood 0.0.26.</p>
+<p>You need Node 22.13 or later and Git. The components for Blood Native need Blood 0.0.23, and those for blood-web and this site need Blood 0.0.28.</p>
 ${h.cmd(`git clone ${h.repoUrl}\ncd rubro\nnpm ci --prefix gallery\nnpm --prefix gallery run doctor\nnpm run web`)}
 <p><code>doctor</code> lists missing tools. <code>npm run web</code> opens the gallery, an app that shows every component, on port 4800. It reloads when you save a file.</p>
 <p><code>npm run gallery:web</code> opens the same gallery with the components for blood-web, on port 4812.</p>
