@@ -41,12 +41,12 @@ test "${name} shows its text" {
     assert t.text("page/it") == "Hello"
 }
 `)
-const registry = JSON.parse(readFileSync(at('registry.json'), 'utf8'))
+const registry = JSON.parse(readFileSync(at('gallery/registry.json'), 'utf8'))
 registry[name] = { about: 'Say in one line what it is for', needs: ['theme'] }
 const lines = Object.keys(registry).sort().map((key) => {
   const { about, needs } = registry[key]
   return `  ${JSON.stringify(key)}: { "about": ${JSON.stringify(about)}, "needs": [${needs.map((need) => JSON.stringify(need)).join(', ')}] }`
 })
-writeFileSync(at('registry.json'), `{\n${lines.join(',\n')}\n}\n`)
-console.log(`Made gallery/src/ui/${name}.blood and its tests, and a line in registry.json.
+writeFileSync(at('gallery/registry.json'), `{\n${lines.join(',\n')}\n}\n`)
+console.log(`Made gallery/src/ui/${name}.blood and its tests, and a line in gallery/registry.json.
 Next: write it, show it in gallery/src/main.blood, then run \`npm test\` and \`npm run test:components\`.`)

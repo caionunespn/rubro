@@ -1,4 +1,4 @@
-// Portuguese for texts that come from registry.json, CHANGELOG.md and the ///
+// Portuguese for texts that come from gallery/registry.json, CHANGELOG.md and the ///
 // lines of the source. The English text is the key: when it changes, the build
 // says so and the page shows the English until somebody translates it.
 export const portuguese = {
