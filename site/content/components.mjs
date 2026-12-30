@@ -472,6 +472,8 @@ export const meanings = {
 
   'toast.text': ['The message. Empty shows no toast.', 'A mensagem. Vazio, o toast não aparece.'],
   'toast.gone': ['The message sent when the toast closes. Clear the text when you receive it.', 'A mensagem enviada quando o toast fecha. Limpe o texto ao recebê-la.'],
+  'toast_time.sub': ['The <code>sub</code> that your <code>App.listen</code> gets.', 'O <code>sub</code> que o seu <code>App.listen</code> recebe.'],
+  'toast_time.gone': ['The same message as in <code>toast</code>.', 'A mesma mensagem do <code>toast</code>.'],
 
   'editable.label': ['The accessible name, which is not visible.', 'O nome acessível, que não aparece na tela.'],
   'editable.edit': ['The text and what was typed so far, kept in your state.', 'O texto e o que foi digitado até agora, guardados no seu estado.'],

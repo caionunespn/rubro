@@ -19,32 +19,32 @@ priv struct About {
     look: str
 }
 
-priv fn raw(mut v: web.View<web.Empty>, html: str) { v.html(web.Html.trusted(html)) }
+priv fn raw(mut v: web.View<()>, html: str) { v.html(web.Html.trusted(html)) }
 
-priv fn property(name: str, content: str) -> web.Tag {
-    web.Tag { kind: "meta", attrs: [("property", name.clone()), ("content", content.clone())] }
+priv fn property(name: str, content: str) -> web.Head.Tag {
+    web.Head.Tag { kind: "meta", attrs: [("property", name.clone()), ("content", content.clone())] }
 }
 
-priv fn link(rel: str, href: str, more: (str, str)) -> web.Tag {
+priv fn link(rel: str, href: str, more: (str, str)) -> web.Head.Tag {
     let (name, value) = more
-    let tag = web.Tag.link(rel, href)
-    if name.is_empty() { tag } else { web.Tag.attr(move tag, name, value) }
+    let tag = web.Head.Tag.link(rel, href)
+    if name.is_empty() { tag } else { web.Head.Tag.attr(move tag, name, value) }
 }
 
-priv fn head_tags(d: Data, files: Files) -> Vec<web.Tag> {
+priv fn head_tags(d: Data, files: Files) -> Vec<web.Head.Tag> {
     [
-        web.Tag { kind: "script", attrs: [], body: d.early.clone() }
-        web.Tag.meta("color-scheme", "light dark")
-        web.Tag { kind: "link", attrs: [("rel", "preload"), ("href", "${d.base}fonts/atkinson.woff2"), ("as", "font"), ("type", "font/woff2"), ("crossorigin", "")] }
-        web.Tag.link("stylesheet", files.styles)
-        web.Tag { kind: "script", attrs: [("src", files.script.clone()), ("type", "module")] }
+        web.Head.Tag { kind: "script", attrs: [], body: d.early.clone() }
+        web.Head.Tag.meta("color-scheme", "light dark")
+        web.Head.Tag { kind: "link", attrs: [("rel", "preload"), ("href", "${d.base}fonts/atkinson.woff2"), ("as", "font"), ("type", "font/woff2"), ("crossorigin", "")] }
+        web.Head.Tag.link("stylesheet", files.styles)
+        web.Head.Tag { kind: "script", attrs: [("src", files.script.clone()), ("type", "module")] }
         link("icon", "${d.base}favicon.svg", ("type", "image/svg+xml"))
         link("icon", "${d.base}favicon.png", ("sizes", "48x48"))
-        web.Tag.link("apple-touch-icon", "${d.base}touch-icon.png")
+        web.Head.Tag.link("apple-touch-icon", "${d.base}touch-icon.png")
     ]
 }
 
-priv fn frame(d: Data, l: Language, about: About, files: Files, body: (mut web.View<web.Empty>) -> ()) -> str {
+priv fn frame(d: Data, l: Language, about: About, files: Files, body: (mut web.View<()>) -> ()) -> str {
     let w = l.words
     let address = "${d.origin}${d.base}${w.path}${about.path}"
     let other = "${d.origin}${d.base}${w.other_path}${about.path}"
@@ -55,7 +55,7 @@ priv fn frame(d: Data, l: Language, about: About, files: Files, body: (mut web.V
     more.push(link("alternate", address, ("hreflang", w.lang.clone())))
     more.push(link("alternate", other, ("hreflang", w.other_lang.clone())))
     more.push(link("alternate", english, ("hreflang", "x-default")))
-    if about.path.is_empty() { more.push(web.Tag.meta("google-site-verification", d.google)) }
+    if about.path.is_empty() { more.push(web.Head.Tag.meta("google-site-verification", d.google)) }
     let image = "${d.origin}${d.base}${about.card}"
     let said = if about.path.is_empty() { "Rubro. ${w.tagline}" } else { "${about.name}. ${about.description}" }
     let cards: [(str, str); 11] = [
@@ -64,8 +64,8 @@ priv fn frame(d: Data, l: Language, about: About, files: Files, body: (mut web.V
         ("og:image:width", "1200"), ("og:image:height", "630"), ("og:image:alt", move said)
     ]
     for (name, content) in cards { more.push(property(name, content)) }
-    more.push(web.Tag.meta("twitter:card", "summary_large_image"))
-    more.push(web.Tag { kind: "script", attrs: [("type", "application/ld+json")], body: about.facts.clone() })
+    more.push(web.Head.Tag.meta("twitter:card", "summary_large_image"))
+    more.push(web.Head.Tag { kind: "script", attrs: [("type", "application/ld+json")], body: about.facts.clone() })
     web.page(web.Head { title: about.title, description: about.description, lang: w.lang, more: move more }) { v =>
         v.div(class: about.look) { v =>
             v.link("#content", class: "skip") { v => v.text(w.skip) }
@@ -77,7 +77,7 @@ priv fn frame(d: Data, l: Language, about: About, files: Files, body: (mut web.V
     }
 }
 
-priv fn top(d: Data, l: Language, path: str, mut v: web.View<web.Empty>) {
+priv fn top(d: Data, l: Language, path: str, mut v: web.View<()>) {
     let w = l.words
     v.header(class: "top") { v =>
         v.link("${d.base}${w.path}", class: "brand") { v => raw(mut v, d.wordmark) }
@@ -99,7 +99,7 @@ priv fn top(d: Data, l: Language, path: str, mut v: web.View<web.Empty>) {
         v.div(class: "tools") { v =>
             // The browser remembers the choice, and hides what is about the other kit.
             v.div(class: "kit") { v =>
-                rubro.select(mut v, "kit", w.kit, ["Blood Native", "blood-web"], .Some(0), "", { _ => web.Empty {} })
+                rubro.select(mut v, "kit", w.kit, ["Blood Native", "blood-web"], .Some(0), "", { _ => () })
             }
             v.link("${d.base}${w.other_path}${path}", class: "tool") { v =>
                 v.attr("lang", w.other_lang)
@@ -117,7 +117,7 @@ priv fn top(d: Data, l: Language, path: str, mut v: web.View<web.Empty>) {
     }
 }
 
-priv fn foot(d: Data, l: Language, mut v: web.View<web.Empty>) {
+priv fn foot(d: Data, l: Language, mut v: web.View<()>) {
     let w = l.words
     v.footer(class: "foot") { v =>
         v.div { v =>
@@ -163,12 +163,12 @@ pub fn missing_page(d: Data, files: Files) -> str {
 }
 
 /// The real component, running: the gallery of each kit in a frame of its own.
-priv fn phones(d: Data, w: Words, name: str, mut v: web.View<web.Empty>) {
+priv fn phones(d: Data, w: Words, name: str, mut v: web.View<()>) {
     phone(w, "native", "${d.base}demo/index.html#/$name", name, mut v)
     phone(w, "web", "${d.base}demo-web/index.html#/$name", name, mut v)
 }
 
-priv fn phone(w: Words, kit: str, src: str, name: str, mut v: web.View<web.Empty>) {
+priv fn phone(w: Words, kit: str, src: str, name: str, mut v: web.View<()>) {
     only(kit, mut v) { v =>
         let title = "${w.live} $name"
         v.el("figure", class: "phone") { v =>
@@ -184,7 +184,7 @@ priv fn phone(w: Words, kit: str, src: str, name: str, mut v: web.View<web.Empty
 
 /// Something about one kit. The page hides it when the reader chose the other one.
 /// Without JavaScript both are there, and each says what it is about.
-priv fn only(kit: str, mut v: web.View<web.Empty>, body: (mut web.View<web.Empty>) -> ()) {
+priv fn only(kit: str, mut v: web.View<()>, body: (mut web.View<()>) -> ()) {
     if kit.is_empty() {
         body(mut v)
         return
@@ -197,7 +197,7 @@ priv fn only(kit: str, mut v: web.View<web.Empty>, body: (mut web.View<web.Empty
 }
 
 /// The pictures of some components, each with a link to its page.
-priv fn listing(d: Data, l: Language, components: [Component], mut v: web.View<web.Empty>) {
+priv fn listing(d: Data, l: Language, components: [Component], mut v: web.View<()>) {
     v.ul(class: "listing") { v =>
         for c in components {
             v.li { v =>
@@ -224,15 +224,15 @@ priv fn listing(d: Data, l: Language, components: [Component], mut v: web.View<w
 }
 
 /// `text` goes to the clipboard. The script does it, and says so.
-priv fn copy_button(w: Words, text: str, mut v: web.View<web.Empty>) {
+priv fn copy_button(w: Words, text: str, mut v: web.View<()>) {
     v.div(class: "copy") { v =>
         v.attr("data-copy", text)
         v.attr("data-done", w.copied)
         v.attr("data-failed", w.failed)
-        rubro.button(mut v, "copy", w.copy, .Soft, web.Empty {})
+        rubro.button(mut v, "copy", w.copy, .Soft, ())
     }
 }
 
-priv fn code_text(mut v: web.View<web.Empty>, html: str) {
+priv fn code_text(mut v: web.View<()>, html: str) {
     v.pre(tab: .Yes) { v => v.code { v => raw(mut v, html) } }
 }

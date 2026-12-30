@@ -492,7 +492,7 @@ priv fn item_page(s: State, mut v: web.View<Msg>) {
         rubro.divider(mut v, "line2")
         rubro.item_with(mut v, "lyrics", "Lyrics", "Not in your country yet", true, .Quality)
         rubro.divider(mut v, "line3")
-        rubro.item_text(mut v, "version", "Version", "0.1.7")
+        rubro.item_text(mut v, "version", "Version", "0.1.6")
     }
 }
 
@@ -763,7 +763,7 @@ priv fn group_page(s: State, mut v: web.View<Msg>) {
         rubro.item_switch(mut v, "wifi", "Download on Wi-Fi only", "", s.wifi, { on => .Wifi(on) })
     }
     rubro.group(mut v, "about", "About") { v =>
-        rubro.item_text(mut v, "version", "Version", "0.1.7")
+        rubro.item_text(mut v, "version", "Version", "0.1.6")
         rubro.divider(mut v, "line")
         rubro.item(mut v, "license", "License", "", .Say(.License))
     }

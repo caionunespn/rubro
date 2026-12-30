@@ -51,14 +51,14 @@ pub fn doc_page(d: Data, l: Language, at: u64, files: Files) -> str {
     }
 }
 
-priv fn step(d: Data, l: Language, path: str, text: str, look: str, mut v: web.View<web.Empty>) {
+priv fn step(d: Data, l: Language, path: str, text: str, look: str, mut v: web.View<()>) {
     v.link("${d.base}${l.words.path}$path/", class: look) { v =>
         v.span { v => v.text(text) }
         if shown_page(l, path) is .Some(item) { v.text(item.label) }
     }
 }
 
-priv fn menu(d: Data, w: Words, here: str, mut v: web.View<web.Empty>) {
+priv fn menu(d: Data, w: Words, here: str, mut v: web.View<()>) {
     v.nav(class: "side", label: w.docs) { v =>
         v.el("details") { v =>
             v.el("summary") { v => v.text(w.menu) }
@@ -81,7 +81,7 @@ priv fn menu(d: Data, w: Words, here: str, mut v: web.View<web.Empty>) {
     }
 }
 
-priv fn block(d: Data, l: Language, kind: Kind, mut v: web.View<web.Empty>) {
+priv fn block(d: Data, l: Language, kind: Kind, mut v: web.View<()>) {
     let w = l.words
     match kind {
         .Html(html) => raw(mut v, html)
@@ -103,14 +103,14 @@ priv fn block(d: Data, l: Language, kind: Kind, mut v: web.View<web.Empty>) {
     }
 }
 
-priv fn command(w: Words, text: str, mut v: web.View<web.Empty>) {
+priv fn command(w: Words, text: str, mut v: web.View<()>) {
     v.div(class: "code cmd") { v =>
         v.pre(tab: .Yes) { v => v.code { v => v.text(text) } }
         copy_button(w, text, mut v)
     }
 }
 
-priv fn code_box(w: Words, code: Code, mut v: web.View<web.Empty>) {
+priv fn code_box(w: Words, code: Code, mut v: web.View<()>) {
     v.div(class: if code.wrap { "code wrap" } else { "code" }) { v =>
         v.div(class: "bar") { v =>
             v.span { v => v.text(code.file) }
@@ -122,7 +122,7 @@ priv fn code_box(w: Words, code: Code, mut v: web.View<web.Empty>) {
 
 // On a small screen the CSS turns the rows into blocks, which would hide the table
 // from a screen reader without the roles.
-priv fn table_of(t: Table, mut v: web.View<web.Empty>) {
+priv fn table_of(t: Table, mut v: web.View<()>) {
     v.el("table", class: if t.id.is_empty() { "plain" } else { "api" }, role: "table") { v =>
         if !t.id.is_empty() { v.attr("aria-labelledby", t.id) }
         v.el("thead", role: "rowgroup") { v =>
@@ -202,7 +202,7 @@ pub fn home_page(d: Data, l: Language, files: Files) -> str {
     }
 }
 
-priv fn tried(place: str, state: str, ok: bool, kit: str, mut v: web.View<web.Empty>) {
+priv fn tried(place: str, state: str, ok: bool, kit: str, mut v: web.View<()>) {
     let look = "only-$kit"
     v.el("tr", class: look) { v =>
         v.el("th") { v =>
@@ -214,14 +214,14 @@ priv fn tried(place: str, state: str, ok: bool, kit: str, mut v: web.View<web.Em
     }
 }
 
-priv fn words(title: str, html: str, mut v: web.View<web.Empty>) {
+priv fn words(title: str, html: str, mut v: web.View<()>) {
     v.div(class: "words") { v =>
         v.h2 { v => v.text(title) }
         raw(mut v, html)
     }
 }
 
-priv fn picker(d: Data, w: Words, h: Home, mut v: web.View<web.Empty>) {
+priv fn picker(d: Data, w: Words, h: Home, mut v: web.View<()>) {
     v.el("form", class: "picker") { v =>
         v.el("fieldset") { v =>
             v.el("legend") { v => v.text(h.pick) }
@@ -266,7 +266,7 @@ priv fn picker(d: Data, w: Words, h: Home, mut v: web.View<web.Empty>) {
     }
 }
 
-priv fn sheet_of(sheet: Sheet, mut v: web.View<web.Empty>) {
+priv fn sheet_of(sheet: Sheet, mut v: web.View<()>) {
     v.el("figure", class: "sheet") { v =>
         v.el("figcaption") { v => v.text(sheet.file) }
         for row in sheet.rows {
