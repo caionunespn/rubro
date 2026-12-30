@@ -217,9 +217,9 @@ test('every page looks the same with the styles in the opposite order', async ()
   }), null, 1)`
   const turn = `Promise.all([...document.querySelectorAll('link[href^="ui/"]')].map((link) => new Promise((done) => {
     const copy = link.cloneNode()
-    copy.onload = done
+    // Not before: without styles the page moves, and what gets under the mouse stays colored.
+    copy.onload = () => done(link.remove())
     document.head.prepend(copy)
-    link.remove()
   })))`
   await Promise.all([phone, desktop].map(async (page) => {
     for (const name of pages) {
