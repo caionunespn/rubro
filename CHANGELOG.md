@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.7 (30 December 2026)
+
+- The components for blood-web work with its newest version, of 30 December 2026, and Blood 0.0.28. For an older one, stay with Rubro 0.1.6.
+- `toast` for blood-web closes by itself only with `rubro.toast_time(mut sub, "toast", s.toast, .ToastGone)` in the `App.listen` of your app, where blood-web now has its timers
+- `radio` and `rating` for blood-web need `arrows.js` on the page. `rubro add` copies it and says so.
+- Components can also be installed with shadcn: `npx shadcn@latest add caionunespn/rubro/calendar`, or `calendar-web` for blood-web
+- Tested with Blood 0.0.28 and the `main` branch of Blood Native
+
 ## 0.1.6 (30 December 2026)
 
 - Rubro for blood-web: `rubro add` sees which of the two an app uses, and copies the components with their `.css` files, and `.js` for what needs it. 38 components, tested with blood-web v4 and Blood 0.0.26

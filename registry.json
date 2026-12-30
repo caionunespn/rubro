@@ -1210,6 +1210,7 @@
       "title": "radio (blood-web)",
       "description": "A list to choose exactly one option, for blood-web",
       "registryDependencies": [
+        "caionunespn/rubro/arrows-web",
         "caionunespn/rubro/note-web",
         "caionunespn/rubro/theme-web"
       ],
@@ -1233,6 +1234,7 @@
       "title": "rating (blood-web)",
       "description": "One to five stars, for blood-web",
       "registryDependencies": [
+        "caionunespn/rubro/arrows-web",
         "caionunespn/rubro/icon-web",
         "caionunespn/rubro/note-web",
         "caionunespn/rubro/theme-web"

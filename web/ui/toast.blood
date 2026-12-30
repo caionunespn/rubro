@@ -2,8 +2,8 @@ namespace app.rubro
 
 /// A short message at the bottom of the window. Draw it always, last on the page:
 /// `rubro.toast(mut v, "toast", s.toast, .ToastGone)`. An empty text shows nothing.
-/// `gone` comes after some seconds or a press, and empties it. A screen reader says a
-/// new message when it comes.
+/// `gone` comes with a press, or after some seconds with `toast_time`, and empties it.
+/// A screen reader says a new message when it comes.
 ///
 /// It has no action such as Undo: a button that goes away by itself is gone
 /// before everybody can reach it. Put that one on the page.
