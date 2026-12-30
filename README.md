@@ -12,7 +12,7 @@
 
 <p align="center"><a href="https://rubro-ui.pages.dev/"><b>Documentation and demos</b></a> · <a href="https://rubro-ui.pages.dev/components/">Components</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="CONTRIBUTING.md">Contributing</a> · <a href="LEIAME.md">Português</a></p>
 
-<p align="center"><a href="https://rubro-ui.pages.dev/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/banner.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/demo.webp" alt="Three phones with screens made with Rubro, in use: a song is dragged to another place in a list, a menu opens and closes, and a volume slider moves" width="100%"></picture></a></p>
+<p align="center"><a href="https://rubro-ui.pages.dev/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/banner.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/demo.webp" alt="A web page and a phone app made with Rubro, side by side and doing the same: a slider moves, a day is picked in a calendar, a menu opens, and a city is found in a list" width="100%"></picture></a></p>
 
 ## Start
 
@@ -81,7 +81,7 @@ These two lines are the same in both kits. In a blood-web app, your page also lo
 | | Blood Native | blood-web |
 | --- | --- | --- |
 | Version | 0.2.2 or later | v4, tested with [one commit](web/package.blood) |
-| Blood | 0.0.23, or 0.0.25 with its `main` branch | 0.0.26 |
+| Blood | 0.0.23, or 0.0.28 with its `main` branch | 0.0.28 |
 | Tested on | Chrome, Android emulator, Android phone | Chrome, Android emulator, Android phone |
 | Not tested on | iPhone | iPhone, Firefox, Safari |
 

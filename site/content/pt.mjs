@@ -78,10 +78,10 @@ ${h.only('native', `<ul>
 <li>${h.a('https://git-scm.com', 'Git')}, só para o <code>rubro diff</code></li>
 </ul>
 ${h.note('Windows', `<p>As ferramentas do Blood Native 0.2.2 não rodam no Windows. Use o ${h.a('https://learn.microsoft.com/windows/wsl/install', 'WSL')} até a próxima versão, que vai trazer o suporte.</p>`)}
-<p>A branch <code>main</code> do Blood Native usa o Blood 0.0.25. O Rubro também é testado com ela.</p>`)}
+<p>A branch <code>main</code> do Blood Native usa o Blood 0.0.28. O Rubro também é testado com ela.</p>`)}
 ${h.only('web', `<ul>
 <li>${h.web} v4. O Rubro é testado com o commit <code>${h.rev.slice(0, 7)}</code></li>
-<li>${h.a('https://blood-lang.org', 'Blood')} 0.0.26</li>
+<li>${h.a('https://blood-lang.org', 'Blood')} 0.0.28</li>
 <li>${h.a('https://nodejs.org', 'Node')} 22.13 ou superior, só para rodar o <code>rubro</code></li>
 <li>${h.a('https://git-scm.com', 'Git')}, só para o <code>rubro diff</code></li>
 </ul>
@@ -241,7 +241,7 @@ ${h.code('body {\n  background: var(--rubro-page);\n  color: var(--rubro-ink);\n
     lead: 'Correções, componentes e perguntas são bem-vindos, em português ou inglês. Abra uma issue antes de começar um componente novo.',
     html: `
 <h2>Configuração</h2>
-<p>Você precisa do Node 22.13 ou superior e do Git. Os componentes para Blood Native precisam do Blood 0.0.23, e os do blood-web e este site precisam do Blood 0.0.26.</p>
+<p>Você precisa do Node 22.13 ou superior e do Git. Os componentes para Blood Native precisam do Blood 0.0.23, e os do blood-web e este site precisam do Blood 0.0.28.</p>
 ${h.cmd(`git clone ${h.repoUrl}\ncd rubro\nnpm ci --prefix gallery\nnpm --prefix gallery run doctor\nnpm run web`)}
 <p>O <code>doctor</code> lista as ferramentas que faltam. O <code>npm run web</code> abre a galeria, um app que mostra todos os componentes, na porta 4800. Ela recarrega quando você salva um arquivo.</p>
 <p>O <code>npm run gallery:web</code> abre a mesma galeria com os componentes para blood-web, na porta 4812.</p>
