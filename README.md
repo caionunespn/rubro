@@ -10,7 +10,7 @@
 <a href="#license"><img src="https://img.shields.io/badge/license-MIT--0%20%2F%20MIT-555" alt="License: MIT-0, MIT"></a>
 </p>
 
-<p align="center"><a href="https://rubro-ui.pages.dev/"><b>Documentation and demos</b></a> · <a href="https://rubro-ui.pages.dev/components/">Components</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="CONTRIBUTING.md">Contributing</a> · <a href="LEIAME.md">Português</a> · <a href="https://x.com/rubroui">X</a></p>
+<p align="center"><a href="https://rubro-ui.pages.dev/"><b>Documentation and demos</b></a> · <a href="https://rubro-ui.pages.dev/components/">Components</a> · <a href="https://rubro-ui.pages.dev/stories/">Catalog</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="CONTRIBUTING.md">Contributing</a> · <a href="LEIAME.md">Português</a> · <a href="https://x.com/rubroui">X</a></p>
 
 <p align="center"><a href="https://rubro-ui.pages.dev/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/banner.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/demo.webp" alt="A web page and a phone app made with Rubro, side by side and doing the same: a slider moves, a day is picked in a calendar, a menu opens, and a city is found in a list" width="100%"></picture></a></p>
 
@@ -99,6 +99,8 @@ Two things to know if you do not use `rubro`:
 | **Colors** | [theme](https://rubro-ui.pages.dev/components/theme/), [tone](https://rubro-ui.pages.dev/components/tone/) |
 
 [All components, with live demos](https://rubro-ui.pages.dev/components/).
+
+Every state of the Blood Native components is in [the catalog](https://rubro-ui.pages.dev/stories/), where you can change their values. It is made with [Rubrica](https://rubrica-ui.pages.dev/).
 
 ## Requirements
 

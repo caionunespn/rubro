@@ -1,0 +1,34 @@
+namespace stories.menu
+
+pub struct State { pub open: bool = false }
+
+@derive(Eq)
+pub enum Msg { Open(bool), Pick(u64) }
+
+/// What can be done with one thing.
+pub fn closed() -> State { State {} }
+
+pub fn open() -> State { State { open: true } }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Open(open) => { s.open = open }
+        .Pick(_) => {
+            cmds.haptic(.Select)
+            s.open = false
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.stack("stack") { v =>
+        stories.look.screen(mut v) { v => stories.look.page(mut v) { v => app.rubro.icon_button(mut v, "more", .More, "More about Cartola", .Open(true)) } }
+        if s.open {
+            app.rubro.menu(mut v, "actions", "Cartola", [
+                app.rubro.MenuItem { title: "Play", icon: .Some(.Play) }
+                app.rubro.MenuItem { title: "Share, once it is out", icon: .Some(.Share), disabled: true }
+                app.rubro.MenuItem { title: "Remove from collection", icon: .Some(.Trash), danger: true }
+            ], .Open(false), { i => .Pick(i) })
+        }
+    }
+}

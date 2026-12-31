@@ -1,0 +1,26 @@
+namespace stories.banner
+
+pub struct State {
+    pub kind: app.rubro.Tone = .Neutral
+    pub title: str = "The shop is closed today"
+    pub text: str = "Orders leave on Monday."
+    /// The label of its button, or nothing.
+    pub action: str = ""
+}
+
+/// A message that stays on the page.
+pub fn neutral() -> State { State {} }
+
+pub fn success() -> State { State { kind: .Success, title: "Cartola was delivered", text: "" } }
+
+pub fn warning() -> State { State { kind: .Warning, title: "Wave is waiting for payment", text: "We keep it for you until Friday.", action: "Pay now" } }
+
+pub fn danger() -> State { State { kind: .Danger, title: "The card was refused", text: "Try another card, or ask your bank." } }
+
+pub fn draw(s: State, mut v: native.View<kit.Event>) {
+    stories.look.page(mut v) { v =>
+        app.rubro.banner(mut v, "banner", s.kind, s.title, s.text) { v =>
+            if s.action != "" { app.rubro.button(mut v, "action", s.action, .Outline, .Did("press")) }
+        }
+    }
+}

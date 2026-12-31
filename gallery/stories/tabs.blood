@@ -1,0 +1,28 @@
+namespace stories.tabs
+
+pub struct State {
+    pub open: u64 = 0
+    /// If the last one cannot be opened.
+    pub disabled: bool = false
+}
+
+@derive(Eq)
+pub enum Msg { Open(u64) }
+
+/// Views of the same content.
+pub fn three() -> State { State {} }
+
+pub fn one_disabled() -> State { State { disabled: true } }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Open(i) => {
+            cmds.haptic(.Select)
+            s.open = i
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    stories.look.page(mut v) { v => app.rubro.tabs_with(mut v, "view", ["Songs", "About", "Similar"], s.open, if s.disabled { [2] } else { [] }, { i => .Open(i) }) }
+}

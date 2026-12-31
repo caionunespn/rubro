@@ -1,0 +1,17 @@
+namespace stories.note
+
+pub struct State {
+    pub text: str = "You have it for a week."
+    pub error: bool = false
+}
+
+/// Help under an input.
+pub fn help() -> State { State {} }
+
+pub fn error() -> State { State { text: "Choose one of the two.", error: true } }
+
+pub fn draw(s: State, mut v: native.View<kit.Event>) {
+    stories.look.page(mut v) { v =>
+        if s.error { app.rubro.note_error(mut v, "note", s.text) } else { app.rubro.note(mut v, "note", s.text) }
+    }
+}

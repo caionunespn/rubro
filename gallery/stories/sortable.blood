@@ -1,0 +1,36 @@
+namespace stories.sortable
+
+pub struct State {
+    pub songs: Vec<str> = ["Cristina", "Jurema", "Primavera", "Azul da Cor do Mar"]
+    pub sort: app.rubro.Sort = app.rubro.Sort {}
+}
+
+@derive(Eq)
+pub enum Msg { Sorted(app.rubro.Sort) }
+
+/// A list to put in order. Drag a song by its handle, or tap the handle and then the one of another song.
+pub fn four() -> State { State {} }
+
+/// Longer than the screen, which does not scroll while a song is held.
+pub fn many() -> State {
+    let songs: Vec<str> = []
+    for i in 1..21 { songs.push("Song $i") }
+    State { songs: move songs }
+}
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Sorted(sort) => {
+            if sort.drop is .Some(_) { cmds.haptic(.Select) }
+            s.sort = sort.settle(mut s.songs)
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    stories.look.page(mut v) { v =>
+        let rows: Vec<app.rubro.SortRow> = []
+        for song in s.songs { rows.push(app.rubro.SortRow { key: song.clone(), name: song.clone() }) }
+        app.rubro.sortable(mut v, "songs", rows, s.sort, { move sort => .Sorted(move sort) }) { v, i => app.rubro.card_title(mut v, "title", s.songs[i]) }
+    }
+}

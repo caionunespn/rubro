@@ -253,7 +253,7 @@ ${h.code('body {\n  background: var(--rubro-page);\n  color: var(--rubro-ink);\n
   components: (h) => ({
     title: 'Componentes',
     description: `Os ${h.count} componentes do Rubro e as cores deles, com demonstração, exemplos e referência da API.`,
-    lead: `${h.counts.native} componentes para Blood Native e ${h.counts.web} para blood-web, e os dois arquivos com as cores deles.`,
+    lead: `${h.counts.native} componentes para Blood Native e ${h.counts.web} para blood-web, e os dois arquivos com as cores deles. Todos os estados dos nativos estão no ${h.a(h.catalog, 'catálogo')}.`,
   }),
 
   contributing: (h) => ({

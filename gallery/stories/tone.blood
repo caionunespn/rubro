@@ -1,0 +1,24 @@
+namespace stories.tone
+
+pub struct State {
+    pub text: str = "Neutral"
+    pub kind: app.rubro.Tone = .Neutral
+}
+
+/// The colors of a status. Its text can be read on its background.
+pub fn neutral() -> State { State {} }
+
+pub fn success() -> State { State { text: "Success", kind: .Success } }
+
+pub fn warning() -> State { State { text: "Warning", kind: .Warning } }
+
+pub fn danger() -> State { State { text: "Danger", kind: .Danger } }
+
+pub fn draw(s: State, mut v: native.View<kit.Event>) {
+    stories.look.page(mut v) { v =>
+        let c = app.rubro.tone(s.kind, v.env.dark)
+        v.col("tone", native.Style { background: c.back, radius: 16.0, padding: 20.0 }) { v =>
+            v.text("name", s.text, native.Style { color: c.ink, font_size: 20.0, line_height: 26.0, weight: .Bold })
+        }
+    }
+}

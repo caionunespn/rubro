@@ -41,6 +41,15 @@ const aboutOf = (name) => (kits.native.components[name] ?? kits.web.components[n
 const sourceOf = (kit, file) => read(`../${kits[kit].ui}/${file}`).trimEnd()
 const exampleOf = (kit, name) => read(`examples/${kit === 'web' ? 'web/' : ''}${name}.blood`).trimEnd()
 
+// Every state of the native components, from gallery/stories. Rubrica makes the catalog, and
+// its repository is beside this one.
+function buildStories() {
+  const rubrica = join(process.env.RUBRICA ?? at('../../rubrica'), 'bin/rubrica.mjs')
+  if (!existsSync(rubrica)) throw new Error('The catalog needs Rubrica, https://rubrica-ui.pages.dev/. Set RUBRICA to its folder.')
+  rmSync(join(dist, 'stories'), { recursive: true, force: true })
+  execFileSync(process.execPath, [rubrica, 'build', at('../gallery'), '--out', join(dist, 'stories')], { stdio: 'inherit' })
+}
+
 // Both demos are the galleries. They follow the mode of the page they are in.
 async function buildDemos() {
   for (const folder of ['demo', 'demo-web']) rmSync(join(dist, folder), { recursive: true, force: true })
@@ -56,7 +65,8 @@ async function buildDemos() {
   }
 }
 if (!process.argv.includes('--no-demo') || !existsSync(join(dist, 'demo/app.wasm')) || !existsSync(join(dist, 'demo-web/app.wasm'))) await buildDemos()
-for (const entry of readdirSync(dist)) if (!entry.startsWith('demo')) rmSync(join(dist, entry), { recursive: true, force: true })
+if (!process.argv.includes('--no-demo') || !existsSync(join(dist, 'stories/index.html'))) buildStories()
+for (const entry of readdirSync(dist)) if (!entry.startsWith('demo') && entry !== 'stories') rmSync(join(dist, entry), { recursive: true, force: true })
 
 // The default colors, from theme.blood. test/kits.test.mjs checks that theme.css has the same.
 const themes = Object.fromEntries(['LIGHT', 'DARK'].map((mode) => {
@@ -164,7 +174,7 @@ function helpers(lang) {
   const home = `${base}${lang === 'pt' ? 'pt/' : ''}`
   const a = (url, label) => `<a href="${url}">${label}</a>`
   return {
-    t, home, version, cli, only, a, repoUrl: site.repo,
+    t, home, catalog: `${base}stories/`, version, cli, only, a, repoUrl: site.repo,
     palette: palette(t),
     platforms: { en, pt }[lang].platforms,
     count: count(ready),
@@ -264,6 +274,7 @@ ${kit === 'web' ? `<p>${t.loads} ${names(styles)}.${scripts.length ? ` ${t.loads
     const short = calls(text, name) || (kit === 'web' ? 'main { background: var(--rubro-page); color: var(--rubro-ink); }' : `let t = rubro.${name}(v.env.dark)`)
     return `<p>${(note(kit)?.use ?? '').replaceAll('{root}', h.home)}</p>
 ${h.code(short, calls(text, name) || kit === 'native' ? undefined : 'src/app.css', true)}
+${kit === 'native' ? `<p>${h.a(`${base}stories/?story=${name}`, t.states)} ${t.statesNote}</p>` : ''}
 <h3 id="example-${kit}">${t.example}</h3><p>${t.exampleNote}</p>${h.code(text)}`
   }
   const api = (kit) => {
@@ -425,6 +436,8 @@ writeFileSync(join(dist, '_headers'), `/*
 /demo/*
   X-Robots-Tag: noindex
 /demo-web/*
+  X-Robots-Tag: noindex
+/stories/*
   X-Robots-Tag: noindex
 /assets/*
   Cache-Control: public, max-age=31536000, immutable

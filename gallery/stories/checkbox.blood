@@ -1,0 +1,37 @@
+namespace stories.checkbox
+
+pub struct State {
+    pub label: str = "I bring back what I borrow"
+    pub check: app.rubro.Check = .Off
+    pub disabled: bool = false
+    pub error: str = ""
+}
+
+@derive(Eq)
+pub enum Msg { Set(bool) }
+
+/// A box to check with a text.
+pub fn off() -> State { State {} }
+
+pub fn on_already() -> State { State { check: .On } }
+
+/// Some of the boxes under it are checked.
+pub fn part() -> State { State { label: "All records", check: .Part } }
+
+pub fn error() -> State { State { error: "Accept this to borrow it." } }
+
+pub fn disabled() -> State { State { check: .On, disabled: true } }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Set(on) => {
+            cmds.haptic(.Select)
+            s.check = if on { .On } else { .Off }
+            s.error = ""
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    stories.look.page(mut v) { v => app.rubro.checkbox_with(mut v, "checkbox", s.label, s.check, stories.look.state(s.disabled, s.error), { on => .Set(on) }) }
+}

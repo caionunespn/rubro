@@ -1,0 +1,18 @@
+namespace stories.avatar
+
+pub struct State {
+    pub name: str = "Ana Souza"
+    pub picture: str = "asset:ana.png"
+    pub size: f32 = 112.0
+}
+
+/// A picture with initials as a fallback.
+pub fn picture() -> State { State {} }
+
+pub fn initials() -> State { State { name: "Maria da Graça", picture: "" } }
+
+pub fn small() -> State { State { name: "Davi Lima", picture: "asset:davi.png", size: 48.0 } }
+
+pub fn draw(s: State, mut v: native.View<kit.Event>) {
+    stories.look.page(mut v) { v => app.rubro.avatar(mut v, "avatar", s.name, s.picture, s.size) }
+}

@@ -1,0 +1,33 @@
+namespace stories.chip
+
+const GENRES: [str; 5] = ["All", "Samba", "Soul", "Bossa nova", "Rock"]
+
+pub struct State {
+    pub picked: u64 = 1
+    pub disabled: bool = false
+}
+
+@derive(Eq)
+pub enum Msg { Pick(u64) }
+
+/// A compact button for an option.
+pub fn genres() -> State { State {} }
+
+pub fn disabled() -> State { State { disabled: true } }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Pick(i) => {
+            cmds.haptic(.Select)
+            s.picked = i
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    stories.look.page(mut v) { v =>
+        app.rubro.chips(mut v, "genres") { v =>
+            for i in 0..GENRES.len() { app.rubro.chip_with(mut v, "g$i", GENRES[i], s.picked == i, s.disabled, .Pick(i)) }
+        }
+    }
+}

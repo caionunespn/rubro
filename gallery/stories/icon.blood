@@ -1,0 +1,36 @@
+namespace stories.icon
+
+const ICONS: [app.rubro.Icon; 28] = [
+    .Bell, .Calendar, .Check, .Close, .Down, .Edit, .Error, .Eye, .EyeOff, .Heart, .Home, .Info, .Lock, .Menu
+    .Minus, .More, .Pause, .Play, .Plus, .Search, .Settings, .Share, .Star, .Success, .Trash, .Up, .User, .Warning
+]
+
+pub struct State {
+    pub icon: app.rubro.Icon = .Heart
+    pub label: str = "Like Cartola"
+    pub disabled: bool = false
+    /// Every icon, and not the button.
+    pub all: bool = false
+}
+
+/// A button with only an icon. Its label is for a screen reader.
+pub fn button() -> State { State {} }
+
+pub fn disabled() -> State { State { disabled: true } }
+
+pub fn all() -> State { State { all: true } }
+
+pub fn draw(s: State, mut v: native.View<kit.Event>) {
+    stories.look.page(mut v) { v =>
+        if !s.all {
+            app.rubro.icon_button_with(mut v, "button", s.icon, s.label, s.disabled, .Did("press"))
+            return
+        }
+        let t = app.rubro.theme(v.env.dark)
+        v.row("grid", native.Style { wrap: true, gap: 8.0 }) { v =>
+            for i in 0..ICONS.len() {
+                v.col("i$i", native.Style { width: 56.0, height: 56.0, radius: 14.0, align: .Center, justify: .Center, background: t.card }) { v => app.rubro.icon(mut v, "icon", ICONS[i], 24.0, t.ink) }
+            }
+        }
+    }
+}

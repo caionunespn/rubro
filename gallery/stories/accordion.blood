@@ -1,0 +1,34 @@
+namespace stories.accordion
+
+pub struct State {
+    pub title: str = "How do I clean a record?"
+    pub open: bool = false
+    pub disabled: bool = false
+}
+
+@derive(Eq)
+pub enum Msg { Press }
+
+/// Answers that open under their questions.
+pub fn closed() -> State { State {} }
+
+pub fn open() -> State { State { open: true } }
+
+pub fn disabled() -> State { State { disabled: true } }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Press => {
+            let _ = cmds
+            s.open = !s.open
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    stories.look.page(mut v) { v =>
+        app.rubro.group(mut v, "questions", "") { v =>
+            app.rubro.accordion_with(mut v, "question", s.title, s.open, s.disabled, .Press) { v => stories.look.words(mut v, "answer", "With a soft brush, from the center to the edge, before each time you play it.") }
+        }
+    }
+}

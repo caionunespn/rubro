@@ -1,0 +1,29 @@
+namespace stories.search
+
+pub struct State {
+    pub value: str = ""
+    pub disabled: bool = false
+}
+
+@derive(Eq)
+pub enum Msg { Find(str) }
+
+/// Filter a list while you type.
+pub fn empty() -> State { State {} }
+
+pub fn written() -> State { State { value: "Tim Maia" } }
+
+pub fn disabled() -> State { State { disabled: true } }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Find(text) => {
+            let _ = cmds
+            s.value = move text
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    stories.look.page(mut v) { v => app.rubro.search_with(mut v, "find", "Title or artist", s.value, s.disabled, { move text => .Find(move text) }) }
+}

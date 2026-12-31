@@ -10,7 +10,7 @@
 <a href="#licen%C3%A7a"><img src="https://img.shields.io/badge/licen%C3%A7a-MIT--0%20%2F%20MIT-555" alt="Licença: MIT-0, MIT"></a>
 </p>
 
-<p align="center"><a href="https://rubro-ui.pages.dev/pt/"><b>Documentação e demonstrações</b></a> · <a href="https://rubro-ui.pages.dev/pt/components/">Componentes</a> · <a href="CHANGELOG.md">Histórico de versões</a> · <a href="CONTRIBUTING.md">Como contribuir</a> · <a href="README.md">English</a> · <a href="https://x.com/rubroui">X</a></p>
+<p align="center"><a href="https://rubro-ui.pages.dev/pt/"><b>Documentação e demonstrações</b></a> · <a href="https://rubro-ui.pages.dev/pt/components/">Componentes</a> · <a href="https://rubro-ui.pages.dev/stories/">Catálogo</a> · <a href="CHANGELOG.md">Histórico de versões</a> · <a href="CONTRIBUTING.md">Como contribuir</a> · <a href="README.md">English</a> · <a href="https://x.com/rubroui">X</a></p>
 
 <p align="center"><a href="https://rubro-ui.pages.dev/pt/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/banner.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/demo.webp" alt="Uma página web e um app de celular feitos com o Rubro, lado a lado e fazendo o mesmo: um controle deslizante se move, um dia é escolhido no calendário, um menu abre, e uma cidade é encontrada em uma lista" width="100%"></picture></a></p>
 
@@ -99,6 +99,8 @@ Duas coisas a saber se você não usar o `rubro`:
 | **Cores** | [theme](https://rubro-ui.pages.dev/pt/components/theme/), [tone](https://rubro-ui.pages.dev/pt/components/tone/) |
 
 [Todos os componentes, com demonstrações](https://rubro-ui.pages.dev/pt/components/).
+
+Todos os estados dos componentes de Blood Native estão no [catálogo](https://rubro-ui.pages.dev/stories/), onde você pode mudar os valores. Ele é feito com o [Rubrica](https://rubrica-ui.pages.dev/pt/).
 
 ## Requisitos
 

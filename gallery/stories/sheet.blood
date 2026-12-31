@@ -1,0 +1,35 @@
+namespace stories.sheet
+
+pub struct State {
+    pub open: bool = false
+    pub title: str = "Genre"
+}
+
+@derive(Eq)
+pub enum Msg { Open(bool) }
+
+/// A panel from the bottom of the screen.
+pub fn closed() -> State { State {} }
+
+pub fn open() -> State { State { open: true } }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Open(open) => {
+            let _ = cmds
+            s.open = open
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.stack("stack") { v =>
+        stories.look.screen(mut v) { v => stories.look.page(mut v) { v => app.rubro.button(mut v, "choose", "Choose a genre", .Soft, .Open(true)) } }
+        if s.open {
+            app.rubro.sheet(mut v, "genres", s.title, .Open(false)) { v =>
+                stories.look.words(mut v, "text", "What you put here is yours.")
+                app.rubro.button(mut v, "show", "Show records", .Primary, .Open(false))
+            }
+        }
+    }
+}

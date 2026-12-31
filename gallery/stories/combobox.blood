@@ -1,0 +1,50 @@
+namespace stories.combobox
+
+pub struct State {
+    pub open: bool = false
+    pub find: str = ""
+    pub city: Option<u64> = .None
+}
+
+@derive(Eq)
+pub enum Msg { Open(bool), Find(str), Pick(u64) }
+
+/// A long list with a search. Accents make no difference: try "sao".
+pub fn closed() -> State { State {} }
+
+pub fn open() -> State { State { open: true } }
+
+pub fn searching() -> State { State { open: true, find: "sao" } }
+
+pub fn nothing_found() -> State { State { open: true, find: "xyz" } }
+
+priv fn cities() -> Vec<str> {
+    [
+        "Aracaju", "Belém", "Belo Horizonte", "Boa Vista", "Brasília", "Campo Grande", "Cuiabá", "Curitiba", "Florianópolis"
+        "Fortaleza", "Goiânia", "João Pessoa", "Macapá", "Maceió", "Manaus", "Natal", "Palmas", "Porto Alegre"
+        "Porto Velho", "Recife", "Rio Branco", "Rio de Janeiro", "Salvador", "São Luís", "São Paulo", "Teresina", "Vitória"
+    ]
+}
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Open(open) => {
+            s.open = open
+            s.find = ""
+        }
+        .Find(text) => { s.find = move text }
+        .Pick(i) => {
+            cmds.haptic(.Select)
+            s.city = .Some(i)
+            s.open = false
+            s.find = ""
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.stack("stack") { v =>
+        stories.look.screen(mut v) { v => stories.look.page(mut v) { v => app.rubro.select(mut v, "city", "City", if s.city is .Some(i) { cities()[i].clone() } else { "" }, "Choose a city", .Open(true)) } }
+        if s.open { app.rubro.combobox(mut v, "cities", "City", cities(), s.city, s.find, .Open(false), { move text => .Find(move text) }, { i => .Pick(i) }) }
+    }
+}

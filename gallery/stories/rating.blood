@@ -1,0 +1,33 @@
+namespace stories.rating
+
+pub struct State {
+    pub stars: u64 = 0
+    pub disabled: bool = false
+    pub error: str = ""
+}
+
+@derive(Eq)
+pub enum Msg { Rate(u64) }
+
+/// One to five stars.
+pub fn empty() -> State { State {} }
+
+pub fn four() -> State { State { stars: 4 } }
+
+pub fn error() -> State { State { error: "Choose one to five stars." } }
+
+pub fn disabled() -> State { State { stars: 3, disabled: true } }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Rate(stars) => {
+            cmds.haptic(.Select)
+            s.stars = stars
+            s.error = ""
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    stories.look.page(mut v) { v => app.rubro.rating(mut v, "stars", "How do you like it?", s.stars, stories.look.state(s.disabled, s.error), { n => .Rate(n) }) }
+}

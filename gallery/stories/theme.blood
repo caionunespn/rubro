@@ -1,0 +1,33 @@
+namespace stories.theme
+
+pub struct State {}
+
+/// Colors in light and dark mode.
+pub fn colors() -> State { State {} }
+
+pub fn draw(s: State, mut v: native.View<kit.Event>) {
+    let _ = s
+    let t = app.rubro.theme(v.env.dark)
+    stories.look.page(mut v) { v =>
+        swatch(mut v, "accent", "Main color", t.accent)
+        swatch(mut v, "on_accent", "Text on the main color", t.on_accent)
+        swatch(mut v, "page", "Screen background", t.page)
+        swatch(mut v, "card", "Cards and fields", t.card)
+        swatch(mut v, "fill", "Soft buttons and chips", t.fill)
+        swatch(mut v, "line", "Borders", t.line)
+        swatch(mut v, "ink", "Main text", t.ink)
+        swatch(mut v, "soft", "Secondary text", t.soft)
+        swatch(mut v, "danger", "Errors and destructive actions", t.danger)
+    }
+}
+
+priv fn swatch(mut v: native.View<kit.Event>, name: str, use_for: str, color: native.Color) {
+    let t = app.rubro.theme(v.env.dark)
+    v.row(name, native.Style { gap: 14.0, align: .Center }) { v =>
+        v.space("color", native.Style { width: 52.0, height: 52.0, radius: 12.0, background: color, border_width: 1.0, border_color: t.line })
+        v.col("words", native.Style { flex: 1.0 }) { v =>
+            v.text("name", name, native.Style { color: t.ink, font_size: 17.0, line_height: 23.0, weight: .Semibold })
+            stories.look.words(mut v, "use", use_for)
+        }
+    }
+}

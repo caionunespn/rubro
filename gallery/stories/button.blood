@@ -1,0 +1,27 @@
+namespace stories.button
+
+pub struct State {
+    pub label: str = "Add to collection"
+    pub kind: app.rubro.ButtonKind = .Primary
+    pub state: app.rubro.ButtonState = .Ready
+}
+
+/// The main action of a screen.
+pub fn primary() -> State { State {} }
+
+pub fn soft() -> State { State { label: "Play a sample", kind: .Soft } }
+
+pub fn outline() -> State { State { label: "Save for later", kind: .Outline } }
+
+pub fn plain() -> State { State { label: "Play the other side", kind: .Plain } }
+
+/// For what cannot be undone.
+pub fn danger() -> State { State { label: "Remove from collection", kind: .Danger } }
+
+pub fn busy() -> State { State { label: "Adding", state: .Busy } }
+
+pub fn disabled() -> State { State { state: .Disabled } }
+
+pub fn draw(s: State, mut v: native.View<kit.Event>) {
+    stories.look.page(mut v) { v => app.rubro.button_with(mut v, "button", s.label, s.kind, s.state, .Did("press")) }
+}

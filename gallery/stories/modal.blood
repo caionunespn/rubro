@@ -1,0 +1,39 @@
+namespace stories.modal
+
+pub struct State {
+    pub open: bool = false
+    pub title: str = "Wave, the cover"
+    pub width: f32 = 300.0
+}
+
+@derive(Eq)
+pub enum Msg { Open(bool) }
+
+/// A window of your own over the page.
+pub fn closed() -> State { State {} }
+
+pub fn open() -> State { State { open: true } }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Open(open) => {
+            let _ = cmds
+            s.open = open
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.stack("stack") { v =>
+        stories.look.screen(mut v) { v => stories.look.page(mut v) { v => app.rubro.button(mut v, "see", "See the cover", .Soft, .Open(true)) } }
+        if s.open {
+            app.rubro.modal(mut v, "cover", native.Style { max_width: s.width }, .Open(false)) { v =>
+                v.col("words", native.Style { padding: 20.0, gap: 16.0 }) { v =>
+                    app.rubro.modal_title(mut v, native.Style {}, s.title)
+                    stories.look.words(mut v, "text", "Tom Jobim, 1967. Bossa nova.")
+                    app.rubro.button(mut v, "close", "Close", .Soft, .Open(false))
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,25 @@
+namespace stories.skeleton
+
+pub struct State {
+    pub label: str = "Loading records"
+    pub lines: u64 = 2
+    pub picture: bool = true
+}
+
+/// A placeholder for loading content.
+pub fn record() -> State { State {} }
+
+pub fn text() -> State { State { lines: 4, picture: false } }
+
+pub fn draw(s: State, mut v: native.View<kit.Event>) {
+    stories.look.page(mut v) { v =>
+        app.rubro.skeletons(mut v, "wait", s.label) { v =>
+            app.rubro.card(mut v, "card") { v =>
+                v.row("row", native.Style { gap: 14.0, align: .Center }) { v =>
+                    if s.picture { app.rubro.skeleton(mut v, "picture", native.Style { width: 48.0, height: 48.0, radius: 10.0 }) }
+                    v.col("words", native.Style { flex: 1.0 }) { v => app.rubro.skeleton_text(mut v, "text", s.lines) }
+                }
+            }
+        }
+    }
+}

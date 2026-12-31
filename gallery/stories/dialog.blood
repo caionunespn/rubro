@@ -1,0 +1,37 @@
+namespace stories.dialog
+
+pub struct State {
+    pub open: bool = false
+    pub title: str = "Remove Racional?"
+    pub text: str = "It leaves your collection on all your devices. You can add it again later."
+}
+
+@derive(Eq)
+pub enum Msg { Open(bool), Remove }
+
+/// A question to answer before going on.
+pub fn closed() -> State { State {} }
+
+pub fn open() -> State { State { open: true } }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Open(open) => { s.open = open }
+        .Remove => {
+            cmds.haptic(.Success)
+            s.open = false
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.stack("stack") { v =>
+        stories.look.screen(mut v) { v => stories.look.page(mut v) { v => app.rubro.button(mut v, "ask", "Remove from collection", .Danger, .Open(true)) } }
+        if s.open {
+            app.rubro.dialog(mut v, "sure", s.title, s.text, .Open(false)) { v =>
+                app.rubro.button(mut v, "remove", "Remove", .Danger, .Remove)
+                app.rubro.button(mut v, "cancel", "Cancel", .Plain, .Open(false))
+            }
+        }
+    }
+}

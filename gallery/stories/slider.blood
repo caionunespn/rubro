@@ -1,0 +1,39 @@
+namespace stories.slider
+
+pub struct State {
+    pub label: str = "Volume"
+    pub value: i64 = 40
+    from: i64 = 0
+    pub low: i64 = 0
+    pub high: i64 = 100
+    pub step: i64 = 5
+    pub disabled: bool = false
+}
+
+@derive(Eq)
+pub enum Msg { Move(app.rubro.Slide) }
+
+/// A value to find by hand.
+pub fn volume() -> State { State {} }
+
+/// With values under zero.
+pub fn bass() -> State { State { label: "Bass", value: 0, low: -6, high: 6, step: 1 } }
+
+pub fn disabled() -> State { State { disabled: true } }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Move(to) => {
+            let _ = cmds
+            s.value = to.value
+            s.from = to.from
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    let width = v.env.width - v.env.left - v.env.right - 40.0
+    stories.look.page(mut v) { v =>
+        app.rubro.slider(mut v, "slider", s.label, "${s.value}", app.rubro.Slide { value: s.value, from: s.from }, app.rubro.SliderScale { low: s.low, high: s.high, step: s.step, width, disabled: s.disabled }, { to => .Move(to) })
+    }
+}

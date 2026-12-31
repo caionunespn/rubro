@@ -1,0 +1,18 @@
+namespace stories.group
+
+pub struct State { pub title: str = "About" }
+
+/// Lines in a box with a title.
+pub fn titled() -> State { State {} }
+
+pub fn untitled() -> State { State { title: "" } }
+
+pub fn draw(s: State, mut v: native.View<kit.Event>) {
+    stories.look.page(mut v) { v =>
+        app.rubro.group(mut v, "group", s.title) { v =>
+            app.rubro.item_text(mut v, "version", "Version", "0.1.6")
+            app.rubro.divider(mut v, "line")
+            app.rubro.item(mut v, "license", "License", "", .Did("license"))
+        }
+    }
+}

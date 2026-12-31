@@ -1,0 +1,4 @@
+{
+  "item/switch": ["label", "nested-interactive"],
+  "modal/open": ["aria-command-name"]
+}

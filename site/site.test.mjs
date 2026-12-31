@@ -26,7 +26,7 @@ for (const [kit, folder] of [['native', 'examples'], ['web', 'examples/web']]) {
 }
 
 const dist = at('dist')
-const pages = existsSync(dist) ? readdirSync(dist, { recursive: true }).filter((path) => path.endsWith('.html') && !path.startsWith('demo')) : []
+const pages = existsSync(dist) ? readdirSync(dist, { recursive: true }).filter((path) => path.endsWith('.html') && !/^(demo|stories)/.test(path)) : []
 
 test('every link goes somewhere', { skip: !pages.length && 'build the site first' }, () => {
   const ids = (html) => new Set([...html.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]))
@@ -36,7 +36,8 @@ test('every link goes somewhere', { skip: !pages.length && 'build the site first
     const { pathname } = new URL(site.url)
     for (const [, link] of html.matchAll(/ (?:href|src)="([^"]+)"/g)) {
       if (/^(https?:|data:)/.test(link) && !link.startsWith(site.url)) continue
-      const [path, hash] = link.replace(site.url, pathname).replaceAll('&amp;', '&').split('#')
+      const [address, hash] = link.replace(site.url, pathname).replaceAll('&amp;', '&').split('#')
+      const [path] = address.split('?')
       let file = path.startsWith(pathname) ? join(dist, path.slice(pathname.length)) : path ? join(dist, dirname(page), path) : join(dist, page)
       if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html')
       if (!existsSync(file)) missing.push(`${page}: ${link}`)
@@ -44,6 +45,14 @@ test('every link goes somewhere', { skip: !pages.length && 'build the site first
     }
   }
   assert.deepEqual(missing, [])
+})
+
+test('every link to the catalog opens a component that is in it', { skip: !pages.length && 'build the site first' }, () => {
+  const catalog = JSON.parse(/id="catalog">(.*?)<\/script>/s.exec(readFileSync(join(dist, 'stories/index.html'), 'utf8'))[1])
+  const there = new Set(catalog.components.filter((component) => component.stories.length).map(({ id }) => id))
+  const asked = new Set(pages.flatMap((page) => [...readFileSync(join(dist, page), 'utf8').matchAll(/stories\/\?story=(\w+)/g)].map(([, id]) => id)))
+  assert.ok(asked.size > 0)
+  assert.deepEqual([...asked].filter((id) => !there.has(id)), [])
 })
 
 test('the registry for shadcn has every item it names', { skip: !pages.length && 'build the site first' }, () => {

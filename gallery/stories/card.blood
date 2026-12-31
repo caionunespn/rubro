@@ -1,0 +1,46 @@
+namespace stories.card
+
+@derive(Copy, Eq)
+pub enum Inside { Text, Footer, Button }
+
+pub struct State {
+    pub inside: Inside = .Text
+    pub title: str = "Recorded in 1970"
+    pub text: str = "His first album."
+    pub disabled: bool = false
+}
+
+/// A box for related content.
+pub fn text() -> State { State {} }
+
+/// With what can be done under it.
+pub fn footer() -> State { State { inside: .Footer } }
+
+/// All of it is one button.
+pub fn button() -> State { State { inside: .Button, title: "Tim Maia", text: "Press to play" } }
+
+pub fn disabled() -> State { State { inside: .Button, title: "Tim Maia", text: "Not in your country yet", disabled: true } }
+
+pub fn draw(s: State, mut v: native.View<kit.Event>) {
+    stories.look.page(mut v) { v =>
+        if s.inside is .Button {
+            app.rubro.card_button_with(mut v, "card", "${s.title}, ${s.text}", s.disabled, .Did("press")) { v => words(s, mut v) }
+            return
+        }
+        app.rubro.card(mut v, "card") { v =>
+            if s.inside is .Text { words(s, mut v) }
+            else {
+                app.rubro.card_header(mut v, "header", s.title, s.text)
+                app.rubro.card_footer(mut v, "footer") { v =>
+                    app.rubro.button(mut v, "later", "Save for later", .Outline, .Did("save"))
+                    app.rubro.button(mut v, "play", "Play", .Plain, .Did("play"))
+                }
+            }
+        }
+    }
+}
+
+priv fn words(s: State, mut v: native.View<kit.Event>) {
+    app.rubro.card_title(mut v, "title", s.title)
+    app.rubro.card_text(mut v, "text", s.text)
+}

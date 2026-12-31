@@ -1,0 +1,48 @@
+namespace stories.item
+
+@derive(Copy, Eq)
+pub enum Side { Arrow, Value, Text, Switch }
+
+pub struct State {
+    /// What stands at its end.
+    pub side: Side = .Arrow
+    pub title: str = "Sound quality"
+    pub detail: str = "High"
+    pub on_now: bool = false
+    pub disabled: bool = false
+}
+
+@derive(Eq)
+pub enum Msg { Press, Switch(bool) }
+
+/// A list row that opens something.
+pub fn arrow() -> State { State {} }
+
+pub fn value() -> State { State { side: .Value } }
+
+/// It cannot be pressed.
+pub fn text() -> State { State { side: .Text, title: "Version", detail: "0.1.6" } }
+
+pub fn switch() -> State { State { side: .Switch, title: "New records", detail: "One email a month" } }
+
+pub fn disabled() -> State { State { title: "Lyrics", detail: "Not in your country yet", disabled: true } }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Press => { cmds.haptic(.Select) }
+        .Switch(on) => { s.on_now = on }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    stories.look.page(mut v) { v =>
+        app.rubro.group(mut v, "group", "") { v =>
+            match s.side {
+                .Arrow => app.rubro.item_with(mut v, "item", s.title, s.detail, s.disabled, .Press)
+                .Value => app.rubro.item_value_with(mut v, "item", s.title, s.detail, s.disabled, .Press)
+                .Text => app.rubro.item_text(mut v, "item", s.title, s.detail)
+                .Switch => app.rubro.item_switch_with(mut v, "item", s.title, s.detail, s.on_now, s.disabled, { on => .Switch(on) })
+            }
+        }
+    }
+}

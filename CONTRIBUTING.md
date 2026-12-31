@@ -41,6 +41,7 @@ npm run gallery:web
 | --- | --- |
 | `gallery/src/ui/` | The Blood Native components and their tests. These files are what people copy |
 | `gallery/src/main.blood` | The app that shows them |
+| `gallery/stories/` | Every state of the native components, as stories for [Rubrica](https://rubrica-ui.pages.dev/). The site shows them at `/stories/` |
 | `gallery/registry.json` | The list of components, and what each one needs |
 | `web/` | The same for blood-web: `web/ui/`, with a `.css` file for each component and a `.js` file for a few, `web/main.blood` and `web/registry.json` |
 | `lib/`, `bin/` | The `rubro` command |
@@ -61,6 +62,7 @@ This makes `countdown.blood`, its test and its line in `gallery/registry.json`. 
 - a finger gets at least 48 points, and large system letters fit
 - a screen reader says what it is and in which state
 - each public function has a `///` line, and its tests cover what it does
+- each state worth seeing is a story in `gallery/stories/`
 - it has no option that nobody asked for: people can change the file
 
 The same component for blood-web goes to `web/ui/`, with the same name and the same parameters where that makes sense. It uses the element the browser already has, such as `<dialog>` or `<select>`, and a script only for what neither Blood nor CSS can do. Both kits have the same components. If you can write only one of the two, say so in the pull request and the other can come from somebody else.

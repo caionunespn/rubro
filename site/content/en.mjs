@@ -253,7 +253,7 @@ ${h.code('body {\n  background: var(--rubro-page);\n  color: var(--rubro-ink);\n
   components: (h) => ({
     title: 'Components',
     description: `The ${h.count} components of Rubro and their colors, with demos, usage and API reference.`,
-    lead: `${h.counts.native} components for Blood Native and ${h.counts.web} for blood-web, and the two files with their colors.`,
+    lead: `${h.counts.native} components for Blood Native and ${h.counts.web} for blood-web, and the two files with their colors. Every state of the native ones is in ${h.a(h.catalog, 'the catalog')}.`,
   }),
 
   contributing: (h) => ({

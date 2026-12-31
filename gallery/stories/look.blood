@@ -1,0 +1,25 @@
+namespace stories.look
+
+/// The page of the app that a component stands on, in the color of the theme.
+pub fn page<Msg>(mut v: native.View<Msg>, body: |mut native.View<Msg>| -> ()) {
+    let around = native.Style { flex: 1.0, padding_x: 20.0, padding_top: v.env.top + 20.0, padding_bottom: v.env.bottom + 20.0, gap: 16.0, background: app.rubro.theme(v.env.dark).page }
+    v.scroll("page", around, body)
+}
+
+/// A whole screen, for a component that opens a window over it: a `look.page` goes in it.
+pub fn screen<Msg>(mut v: native.View<Msg>, body: |mut native.View<Msg>| -> ()) {
+    v.screen("screen", native.Screen { header: false, background: app.rubro.theme(v.env.dark).page }, body)
+}
+
+pub fn words<Msg>(mut v: native.View<Msg>, key: str, text: str) {
+    v.text(key, text, native.Style { color: app.rubro.theme(v.env.dark).soft, font_size: 15.0, line_height: 21.0 })
+}
+
+/// What an input shows around it, from fields that a control can change.
+pub fn state(disabled: bool, error: str) -> app.rubro.InputState {
+    if disabled { .Disabled } else if error != "" { .Error(error.clone()) } else { .Ready }
+}
+
+pub fn note(hint: str, error: str) -> app.rubro.FieldNote {
+    if error != "" { .Error(error.clone()) } else if hint != "" { .Hint(hint.clone()) } else { .None }
+}

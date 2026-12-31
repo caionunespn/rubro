@@ -1,0 +1,24 @@
+namespace stories.empty
+
+pub struct State {
+    pub icon: app.rubro.Icon = .Heart
+    pub title: str = "No records yet"
+    pub text: str = "The ones you like are kept here."
+    /// The label of its button, or nothing.
+    pub action: str = "Find a record"
+}
+
+/// A page without content.
+pub fn first_time() -> State { State {} }
+
+pub fn failed() -> State { State { icon: .Error, title: "The records did not load", text: "Check your connection and try again.", action: "Try again" } }
+
+pub fn nothing_found() -> State { State { icon: .Search, title: "No record found", text: "Try only a part of the name.", action: "" } }
+
+pub fn draw(s: State, mut v: native.View<kit.Event>) {
+    stories.look.page(mut v) { v =>
+        app.rubro.empty(mut v, "empty", s.icon, s.title, s.text) { v =>
+            if s.action != "" { app.rubro.button(mut v, "action", s.action, .Soft, .Did("press")) }
+        }
+    }
+}

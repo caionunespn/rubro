@@ -1,0 +1,29 @@
+namespace stories.badge
+
+pub struct State {
+    pub text: str = ""
+    pub kind: app.rubro.Tone = .Neutral
+    /// Nothing at 0.
+    pub count: u64 = 0
+}
+
+/// A label for a status.
+pub fn neutral() -> State { State { text: "On its way" } }
+
+pub fn success() -> State { State { text: "Delivered", kind: .Success } }
+
+pub fn warning() -> State { State { text: "Waiting for payment", kind: .Warning } }
+
+pub fn danger() -> State { State { text: "Canceled", kind: .Danger } }
+
+/// How many there are of something. A screen reader hears what.
+pub fn count() -> State { State { count: 4 } }
+
+pub fn draw(s: State, mut v: native.View<kit.Event>) {
+    stories.look.page(mut v) { v =>
+        v.row("line", native.Style { gap: 8.0, align: .Center }) { v =>
+            if s.text != "" { app.rubro.badge(mut v, "badge", s.text, s.kind) }
+            if s.count > 0 { app.rubro.badge_count(mut v, "count", s.count, "${s.count} orders") }
+        }
+    }
+}

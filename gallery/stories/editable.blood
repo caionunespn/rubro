@@ -1,0 +1,31 @@
+namespace stories.editable
+
+pub struct State {
+    pub title: app.rubro.Edit = app.rubro.Edit { text: "O Mundo é um Moinho" }
+    pub error: str = ""
+}
+
+@derive(Eq)
+pub enum Msg { Changed(app.rubro.Edit) }
+
+/// A text that is edited where it stands. Tap it to change it.
+pub fn text() -> State { State {} }
+
+pub fn error() -> State { State { title: app.rubro.Edit { text: "O Mundo é um Moinho", draft: .Some("") }, error: "Write a title." } }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Changed(title) => {
+            let _ = cmds
+            let empty = title.draft is .None && title.text == ""
+            s.error = if empty { "Write a title." } else { "" }
+            s.title = if empty { app.rubro.Edit { text: s.title.text.clone(), draft: .Some("") } } else { move title }
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    stories.look.page(mut v) { v =>
+        app.rubro.group(mut v, "songs", "") { v => app.rubro.editable(mut v, "song", "Title", s.title, s.error, { move title => .Changed(move title) }) }
+    }
+}

@@ -1,0 +1,38 @@
+namespace stories.calendar
+
+const FIRST: app.rubro.Day = app.rubro.Day { year: 2027, month: 1, day: 5 }
+
+pub struct State {
+    pub month: app.rubro.Day = FIRST
+    pub picked: Option<app.rubro.Day> = .None
+    pub sundays: bool = true
+}
+
+@derive(Eq)
+pub enum Msg { Turn(app.rubro.Day), Pick(app.rubro.Day) }
+
+/// One day of a month. Here it starts on January 5 and goes on for three months.
+pub fn empty() -> State { State {} }
+
+pub fn picked() -> State { State { picked: .Some(app.rubro.Day { year: 2027, month: 1, day: 20 }) } }
+
+/// Some days cannot be chosen.
+pub fn closed_on_sundays() -> State { State { sundays: false } }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Turn(month) => { s.month = month }
+        .Pick(day) => {
+            cmds.haptic(.Select)
+            s.picked = .Some(day)
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    stories.look.page(mut v) { v =>
+        app.rubro.card(mut v, "days") { v =>
+            app.rubro.calendar(mut v, "calendar", app.rubro.CalendarPage { month: s.month, picked: s.picked, first: FIRST, last: FIRST.months(3) }, { d => s.sundays || d.weekday() != 0 }, { d => .Turn(d) }, { d => .Pick(d) })
+        }
+    }
+}

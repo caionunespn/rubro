@@ -1,0 +1,43 @@
+namespace stories.select
+
+const GENRES: [str; 4] = ["Samba", "Soul", "Bossa nova", "Rock"]
+
+pub struct State {
+    pub open: bool = false
+    pub genre: Option<u64> = .None
+    pub disabled: bool = false
+    pub error: str = ""
+}
+
+@derive(Eq)
+pub enum Msg { Open(bool), Pick(u64) }
+
+/// One choice from a longer list.
+pub fn empty() -> State { State {} }
+
+pub fn picked() -> State { State { genre: .Some(0) } }
+
+pub fn open() -> State { State { open: true, genre: .Some(0) } }
+
+pub fn error() -> State { State { error: "Choose a genre." } }
+
+pub fn disabled() -> State { State { genre: .Some(0), disabled: true } }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Open(open) => { s.open = open }
+        .Pick(i) => {
+            cmds.haptic(.Select)
+            s.genre = .Some(i)
+            s.open = false
+            s.error = ""
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.stack("stack") { v =>
+        stories.look.screen(mut v) { v => stories.look.page(mut v) { v => app.rubro.select_with(mut v, "genre", "Genre", if s.genre is .Some(i) { GENRES[i].clone() } else { "" }, "Choose a genre", stories.look.state(s.disabled, s.error), .Open(true)) } }
+        if s.open { app.rubro.select_sheet(mut v, "options", "Genre", ["Samba", "Soul", "Bossa nova", "Rock"], s.genre, .Open(false), { i => .Pick(i) }) }
+    }
+}

@@ -1,0 +1,35 @@
+namespace stories.field
+
+pub struct State {
+    pub label: str = "Email"
+    pub value: str = ""
+    pub hint: str = "One email a month."
+    pub error: str = ""
+    pub editable: bool = true
+}
+
+@derive(Eq)
+pub enum Msg { Typed(str) }
+
+/// A text input with a hint or an error.
+pub fn empty() -> State { State {} }
+
+pub fn error() -> State { State { value: "ana@", error: "Enter a valid email address." } }
+
+pub fn disabled() -> State { State { value: "ana@example.com", editable: false } }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Typed(text) => {
+            let _ = cmds
+            s.value = move text
+            s.error = ""
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    stories.look.page(mut v) { v =>
+        app.rubro.field(mut v, "field", s.label, s.value, stories.look.note(s.hint, s.error), native.Field { placeholder: "you@example.com", keyboard: .Email, editable: s.editable }) { move text => .Typed(move text) }
+    }
+}

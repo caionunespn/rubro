@@ -1,0 +1,33 @@
+namespace stories.code
+
+pub struct State {
+    pub value: str = ""
+    pub disabled: bool = false
+    pub error: str = ""
+}
+
+@derive(Eq)
+pub enum Msg { Typed(str) }
+
+/// The code of a text message.
+pub fn empty() -> State { State {} }
+
+pub fn half() -> State { State { value: "123" } }
+
+pub fn error() -> State { State { value: "123455", error: "That is not the code. Try again." } }
+
+pub fn disabled() -> State { State { value: "123456", disabled: true } }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Typed(text) => {
+            if text.len() == 6 { cmds.haptic(.Success) }
+            s.value = move text
+            s.error = ""
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    stories.look.page(mut v) { v => app.rubro.code(mut v, "code", "Code", s.value, 6, stories.look.state(s.disabled, s.error), { move text => .Typed(move text) }) }
+}

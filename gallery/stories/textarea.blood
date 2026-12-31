@@ -1,0 +1,35 @@
+namespace stories.textarea
+
+pub struct State {
+    pub value: str = ""
+    pub most: u64 = 140
+    pub hint: str = "Everybody can read it."
+    pub error: str = ""
+    pub editable: bool = true
+}
+
+@derive(Eq)
+pub enum Msg { Typed(str) }
+
+/// A longer text with a count.
+pub fn empty() -> State { State {} }
+
+pub fn too_long() -> State { State { value: "The strings, the piano and his voice.", most: 20 } }
+
+pub fn error() -> State { State { error: "Write something about it." } }
+
+pub fn disabled() -> State { State { value: "The strings, the piano and his voice.", editable: false } }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Typed(text) => {
+            let _ = cmds
+            s.value = move text
+            s.error = ""
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    stories.look.page(mut v) { v => app.rubro.textarea(mut v, "review", "Review", s.value, s.most, stories.look.note(s.hint, s.error), native.Field { editable: s.editable }, { move text => .Typed(move text) }) }
+}

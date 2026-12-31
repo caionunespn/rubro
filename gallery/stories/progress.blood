@@ -1,0 +1,18 @@
+namespace stories.progress
+
+pub struct State {
+    pub label: str = "Download"
+    /// From 0 to 1.
+    pub share: f32 = 0.4
+}
+
+/// How much of a task is complete.
+pub fn part() -> State { State {} }
+
+pub fn start() -> State { State { share: 0.0 } }
+
+pub fn complete() -> State { State { share: 1.0 } }
+
+pub fn draw(s: State, mut v: native.View<kit.Event>) {
+    stories.look.page(mut v) { v => app.rubro.progress(mut v, "progress", s.label, s.share) }
+}

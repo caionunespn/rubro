@@ -1,0 +1,17 @@
+namespace stories.steps
+
+pub struct State {
+    /// The place of the open page, from 0.
+    pub now: u64 = 1
+}
+
+/// How far somebody is in a few pages.
+pub fn second() -> State { State {} }
+
+pub fn first() -> State { State { now: 0 } }
+
+pub fn last() -> State { State { now: 3 } }
+
+pub fn draw(s: State, mut v: native.View<kit.Event>) {
+    stories.look.page(mut v) { v => app.rubro.steps(mut v, "steps", ["Address", "Delivery", "Payment", "Review"], s.now) }
+}

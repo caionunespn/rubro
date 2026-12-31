@@ -1,0 +1,30 @@
+namespace stories.toast
+
+pub struct State { pub text: str = "" }
+
+@derive(Eq)
+pub enum Msg { Show, Gone }
+
+/// A message that closes by itself. Press the button to see it again.
+pub fn shown() -> State { State { text: "Saved for later" } }
+
+pub fn hidden() -> State { State {} }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Show => {
+            cmds.haptic(.Success)
+            s.text = "Saved for later"
+        }
+        .Gone => { s.text = "" }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.stack("stack") { v =>
+        stories.look.screen(mut v) { v =>
+            stories.look.page(mut v) { v => app.rubro.button(mut v, "keep", "Save for later", .Primary, .Show) }
+            app.rubro.toast(mut v, "toast", s.text, .Gone)
+        }
+    }
+}

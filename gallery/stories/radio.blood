@@ -1,0 +1,39 @@
+namespace stories.radio
+
+pub struct State {
+    pub picked: Option<u64> = .None
+    pub disabled: bool = false
+    pub error: str = ""
+}
+
+@derive(Eq)
+pub enum Msg { Pick(u64) }
+
+/// One choice from a few options. One of them cannot be chosen.
+pub fn empty() -> State { State {} }
+
+pub fn picked() -> State { State { picked: .Some(0) } }
+
+pub fn error() -> State { State { error: "Choose how you want to get it." } }
+
+pub fn disabled() -> State { State { picked: .Some(0), disabled: true } }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Pick(i) => {
+            cmds.haptic(.Select)
+            s.picked = .Some(i)
+            s.error = ""
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    stories.look.page(mut v) { v =>
+        app.rubro.radio_with(mut v, "how", "Delivery", [
+            app.rubro.RadioOption { title: "By post", detail: "Five days, free" }
+            app.rubro.RadioOption { title: "By boat", detail: "Not in the rainy season", disabled: true }
+            app.rubro.RadioOption { title: "I pick it up" }
+        ], s.picked, stories.look.state(s.disabled, s.error), { i => .Pick(i) })
+    }
+}
