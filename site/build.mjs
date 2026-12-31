@@ -48,6 +48,15 @@ function buildStories() {
   if (!existsSync(rubrica)) throw new Error('The catalog needs Rubrica, https://rubrica-ui.pages.dev/. Set RUBRICA to its folder.')
   rmSync(join(dist, 'stories'), { recursive: true, force: true })
   execFileSync(process.execPath, [rubrica, 'build', at('../gallery'), '--out', join(dist, 'stories')], { stdio: 'inherit' })
+  const file = join(dist, 'stories/index.html')
+  const [title, description] = ['Catalog · Rubro', 'Every state of the Blood Native components of Rubro, with values to change.']
+  const properties = { title, description, image: `${site.url}social/catalog.png`, url: `${site.url}stories/`, type: 'website', site_name: 'Rubro', 'image:width': 1200, 'image:height': 630, 'image:alt': description }
+  const text = readFileSync(file, 'utf8')
+  if (!/<title>.*?<\/title>/.test(text)) throw new Error('The catalog has no title. Update Rubrica.')
+  writeFileSync(file, text.replace(/<title>.*?<\/title>/, () => `<title>${title}</title>
+<meta name="description" content="${description}">
+<meta name="twitter:card" content="summary_large_image">
+${Object.entries(properties).map(([name, value]) => `<meta property="og:${name}" content="${value}">`).join('\n')}`))
 }
 
 // Both demos are the galleries. They follow the mode of the page they are in.

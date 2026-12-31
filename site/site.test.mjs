@@ -48,7 +48,9 @@ test('every link goes somewhere', { skip: !pages.length && 'build the site first
 })
 
 test('every link to the catalog opens a component that is in it', { skip: !pages.length && 'build the site first' }, () => {
-  const catalog = JSON.parse(/id="catalog">(.*?)<\/script>/s.exec(readFileSync(join(dist, 'stories/index.html'), 'utf8'))[1])
+  const page = readFileSync(join(dist, 'stories/index.html'), 'utf8')
+  assert.ok(existsSync(join(dist, page.match(/property="og:image" content="([^"]+)"/)[1].slice(site.url.length))))
+  const catalog = JSON.parse(/id="catalog">(.*?)<\/script>/s.exec(page)[1])
   const there = new Set(catalog.components.filter((component) => component.stories.length).map(({ id }) => id))
   const asked = new Set(pages.flatMap((page) => [...readFileSync(join(dist, page), 'utf8').matchAll(/stories\/\?story=(\w+)/g)].map(([, id]) => id)))
   assert.ok(asked.size > 0)
