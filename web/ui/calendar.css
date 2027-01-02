@@ -1,6 +1,6 @@
 .rubro-calendar { min-width: 0; color: var(--rubro-ink); }
 .rubro-calendar-head { display: flex; align-items: center; margin-bottom: 4px; }
-.rubro-calendar-title { flex: 1; font-size: 1.0625rem; font-weight: 600; line-height: 1.35; text-align: center; }
+.rubro-calendar-title { flex: 1; font-family: var(--rubro-title-font); font-size: 1.0625rem; font-weight: 600; line-height: 1.35; text-align: center; }
 .rubro-calendar-arrow {
   flex: none;
   display: grid;
@@ -10,7 +10,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: calc(50% * min(1, var(--rubro-round)));
   background: transparent;
   color: inherit;
   cursor: pointer;
@@ -37,12 +37,13 @@
   background: transparent;
   color: inherit;
   font: inherit;
+  font-family: var(--rubro-text-font);
   font-size: 1rem;
   font-variant-numeric: tabular-nums;
   isolation: isolate;
   cursor: pointer;
 }
-.rubro-calendar-day::before { content: ""; position: absolute; z-index: -1; width: 40px; height: 40px; max-width: 100%; border-radius: 50%; }
+.rubro-calendar-day::before { content: ""; position: absolute; z-index: -1; width: 40px; height: 40px; max-width: 100%; border-radius: calc(50% * min(1, var(--rubro-round))); }
 .rubro-calendar-day[aria-current] { font-weight: 700; }
 .rubro-calendar-day[aria-current]::before { border: 1.5px solid var(--rubro-soft); box-sizing: border-box; }
 .rubro-calendar-day[aria-pressed="true"] { color: var(--rubro-on-accent); font-weight: 700; }

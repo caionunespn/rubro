@@ -6,8 +6,8 @@ namespace app.rubro
 /// For a message that goes away by itself, use `toast`.
 pub fn banner<Msg>(mut v: native.View<Msg>, key: str, kind: Tone, title: str, text: str, body: |mut native.View<Msg>| -> ()) {
     let c = tone(kind, v.env.dark)
-    let ink = theme(v.env.dark).ink
-    let _ = v.begin(key, native.V_VIEW, native.Style { dir: .Row, gap: 12.0, padding: 16.0, radius: 16.0, background: c.back })
+    let t = theme(v.env.dark)
+    let _ = v.begin(key, native.V_VIEW, native.Style { dir: .Row, gap: 12.0, padding: 16.0, radius: 16.0 * t.round, background: c.back })
     // Large system letters make the first line taller, and the icon stays in its middle.
     let _ = v.begin("sign", native.V_VIEW, native.Style { margin_top: 12.0 * (v.env.font_scale - 1.0) })
     icon(mut v, "icon", match kind {
@@ -22,8 +22,8 @@ pub fn banner<Msg>(mut v: native.View<Msg>, key: str, kind: Tone, title: str, te
     v.label(if text.is_empty() { title } else { "$title, $text" })
     // TalkBack reads a banner when it comes.
     if v.env.platform is .Android { v.set_str(texts, v.name("accessibilityLiveRegion"), "polite") }
-    v.text("title", title, native.Style { font_size: 16.0, line_height: 24.0, weight: .Semibold, color: c.ink })
-    if !text.is_empty() { v.text("text", text, native.Style { font_size: 15.0, line_height: 21.0, color: ink }) }
+    v.text("title", title, native.Style { font: title_font(mut v), font_size: 16.0, line_height: 24.0, weight: .Semibold, color: c.ink })
+    if !text.is_empty() { v.text("text", text, native.Style { font: text_font(mut v), font_size: 15.0, line_height: 21.0, color: t.ink }) }
     v.close()
     body(mut v)
     v.close()

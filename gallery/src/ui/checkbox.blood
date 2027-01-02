@@ -36,7 +36,7 @@ pub fn checkbox_with<Msg>(mut v: native.View<Msg>, key: str, label: str, check: 
         shrink: 0.0
         align: .Center
         justify: .Center
-        radius: 7.0
+        radius: 7.0 * std.num.min(t.round, 1.0)
         border_width: 2.0
         border_color: if state is .Error(_) { t.danger } else if full { paint } else if off { t.soft.mix(t.card, 0.5) } else { t.soft }
         background: if full { paint } else { native.CLEAR }
@@ -54,7 +54,7 @@ pub fn checkbox_with<Msg>(mut v: native.View<Msg>, key: str, label: str, check: 
     }
     v.close()
     let _ = v.begin("texts", native.V_VIEW, native.Style { flex: 1.0, gap: 2.0 })
-    v.text("label", label, native.Style { font_size: 17.0, line_height: 24.0, color: if off { t.soft } else { t.ink } })
+    v.text("label", label, native.Style { font: text_font(mut v), font_size: 17.0, line_height: 24.0, color: if off { t.soft } else { t.ink } })
     if state is .Error(text) { note_error(mut v, "error", text) }
     v.close()
 }

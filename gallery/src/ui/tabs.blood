@@ -36,7 +36,7 @@ pub fn tabs_with<Msg>(mut v: native.View<Msg>, key: str, titles: Vec<str>, open:
         v.set_str(tab, native.K_ACCESSIBILITY_ROLE, "tab")
         v.label(titles[i])
         v.set_json(tab, native.K_ACCESSIBILITY_STATE, "{\"selected\":$on,\"disabled\":$off}")
-        v.text("title", titles[i], native.Style { font_size: 16.0, line_height: 22.0, weight: .Semibold, text_align: .Center, color: if on { t.ink } else { t.soft }, opacity: if off { 0.5 } else { 1.0 } })
+        v.text("title", titles[i], native.Style { font: text_font(mut v), font_size: 16.0, line_height: 22.0, weight: .Semibold, text_align: .Center, color: if on { t.ink } else { t.soft }, opacity: if off { 0.5 } else { 1.0 } })
         v.close()
     }
 }

@@ -9,15 +9,16 @@
   --knob: 28px;
   --done: calc(var(--knob) / 2 + var(--rubro-slider) * (100% - var(--knob)));
   --paint: var(--rubro-accent);
+  --rest: color-mix(in srgb, var(--rubro-soft), var(--rubro-card) 25%);
   appearance: none;
   display: block;
   width: 100%;
   height: 48px;
   margin: 0;
-  border-radius: 12px;
+  border-radius: calc(12px * var(--rubro-round));
   background:
     linear-gradient(var(--paint), var(--paint)) left / var(--done) 6px no-repeat,
-    linear-gradient(var(--rubro-rim), var(--rubro-rim)) center / 100% 4px no-repeat;
+    linear-gradient(var(--rest), var(--rest)) center / 100% 4px no-repeat;
   cursor: pointer;
   touch-action: pan-y;
 }
@@ -31,7 +32,7 @@
   height: var(--knob);
   margin-top: 10px;
   border: 3px solid var(--rubro-card);
-  border-radius: 50%;
+  border-radius: calc(50% * min(1, var(--rubro-round)));
   background: var(--paint);
 }
 .rubro-slider-line::-moz-range-thumb {
@@ -39,7 +40,7 @@
   width: var(--knob);
   height: var(--knob);
   border: 3px solid var(--rubro-card);
-  border-radius: 50%;
+  border-radius: calc(50% * min(1, var(--rubro-round)));
   background: var(--paint);
 }
 @media (forced-colors: active) {

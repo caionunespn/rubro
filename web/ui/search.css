@@ -10,10 +10,11 @@
   padding-block: 11px;
   padding-inline: 45px 48px;
   border: 1px solid var(--rubro-rim);
-  border-radius: 14px;
+  border-radius: calc(14px * var(--rubro-round));
   background: var(--rubro-card);
   color: var(--rubro-ink);
   font: inherit;
+  font-family: var(--rubro-text-font);
   font-size: max(1rem, 16px);
   line-height: 1.5;
 }

@@ -12,7 +12,7 @@ pub fn dialog<Msg: std.Clone + std.Storable>(mut v: native.View<Msg>, key: str, 
         // Large letters scroll, and the buttons stay in sight.
         v.scroll_with("words", native.Style { grow: 0.0, shrink: 1.0, gap: 8.0 }, native.ScrollOptions { bounce: false }) { v =>
             modal_title(mut v, native.Style {}, title)
-            if !text.is_empty() { v.text("text", text, native.Style { font_size: 16.0, line_height: 23.0, color: theme(v.env.dark).soft }) }
+            if !text.is_empty() { v.text("text", text, native.Style { font: text_font(mut v), font_size: 16.0, line_height: 23.0, color: theme(v.env.dark).soft }) }
         }
         v.col("buttons", native.Style { gap: 8.0 }, buttons)
     }

@@ -86,7 +86,7 @@ priv fn top(d: Data, l: Language, path: str, mut v: web.View<()>) {
             v.ul { v =>
                 for group in w.groups {
                     for item in group.items {
-                        if item.path != "installation" && item.path != "usage" && item.path != "components" { continue }
+                        if item.path != "installation" && item.path != "usage" && item.path != "theming" && item.path != "components" { continue }
                         v.li { v =>
                             v.link("${d.base}${w.path}${item.path}/") { v =>
                                 if path.starts_with(item.path) { v.attr("aria-current", "true") }
@@ -166,13 +166,13 @@ pub fn missing_page(d: Data, files: Files) -> str {
 
 /// The real component, running: the gallery of each kit in a frame of its own.
 priv fn phones(d: Data, w: Words, name: str, mut v: web.View<()>) {
-    phone(w, "native", "${d.base}demo/index.html#/$name", name, mut v)
-    phone(w, "web", "${d.base}demo-web/index.html#/$name", name, mut v)
+    let title = "${w.live} $name"
+    phone(w, "native", "${d.base}demo/index.html#/$name", title, mut v)
+    phone(w, "web", "${d.base}demo-web/index.html#/$name", title, mut v)
 }
 
-priv fn phone(w: Words, kit: str, src: str, name: str, mut v: web.View<()>) {
+priv fn phone(w: Words, kit: str, src: str, title: str, mut v: web.View<()>) {
     only(kit, mut v) { v =>
-        let title = "${w.live} $name"
         v.el("figure", class: "phone") { v =>
             v.el("iframe", title: title) { v =>
                 // A frame that is not shown does not load.
@@ -226,12 +226,14 @@ priv fn listing(d: Data, l: Language, components: [Component], mut v: web.View<(
 }
 
 /// `text` goes to the clipboard. The script does it, and says so.
-priv fn copy_button(w: Words, text: str, mut v: web.View<()>) {
+priv fn copy_button(w: Words, text: str, mut v: web.View<()>) { copy_as(w, w.copy, .Soft, text, mut v) }
+
+priv fn copy_as(w: Words, label: str, kind: rubro.ButtonKind, text: str, mut v: web.View<()>) {
     v.div(class: "copy") { v =>
         v.attr("data-copy", text)
         v.attr("data-done", w.copied)
         v.attr("data-failed", w.failed)
-        rubro.button(mut v, "copy", w.copy, .Soft, ())
+        rubro.button(mut v, "copy", label, kind, ())
     }
 }
 

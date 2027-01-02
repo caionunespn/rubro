@@ -62,7 +62,7 @@ Duas coisas a saber se você não usar o `rubro`:
 
 - **O código é seu.** Não há um pacote Rubro como dependência. Mude qualquer linha, e o `rubro diff` mostra o que há de novo no original.
 - **Acessível.** Nomes e estados para leitores de tela, testados com o TalkBack no Android, áreas de toque grandes, espaço para letras grandes do sistema e teclado no navegador.
-- **Claro e escuro.** Todas as cores vêm de um arquivo, o `theme`, com contraste de pelo menos 4,5 para 1 nos textos.
+- **Um arquivo para a aparência.** Cores, cantos, letras e contorno vêm do `theme`, nos modos claro e escuro. Há seis temas prontos, e os textos têm contraste de pelo menos 4,5 para 1 com qualquer cor que você escolher.
 - **Testado.** Cada componente tem testes e é compilado sozinho em um app vazio.
 
 ## Componentes
@@ -96,11 +96,21 @@ Duas coisas a saber se você não usar o `rubro`:
 | **Formulários** | [calendar](https://rubro-ui.pages.dev/pt/components/calendar/), [checkbox](https://rubro-ui.pages.dev/pt/components/checkbox/), [code](https://rubro-ui.pages.dev/pt/components/code/), [combobox](https://rubro-ui.pages.dev/pt/components/combobox/), [editable](https://rubro-ui.pages.dev/pt/components/editable/), [field](https://rubro-ui.pages.dev/pt/components/field/), [note](https://rubro-ui.pages.dev/pt/components/note/), [password](https://rubro-ui.pages.dev/pt/components/password/), [radio](https://rubro-ui.pages.dev/pt/components/radio/), [rating](https://rubro-ui.pages.dev/pt/components/rating/), [search](https://rubro-ui.pages.dev/pt/components/search/), [select](https://rubro-ui.pages.dev/pt/components/select/), [slider](https://rubro-ui.pages.dev/pt/components/slider/), [stepper](https://rubro-ui.pages.dev/pt/components/stepper/), [textarea](https://rubro-ui.pages.dev/pt/components/textarea/) |
 | **Conteúdo** | [accordion](https://rubro-ui.pages.dev/pt/components/accordion/), [avatar](https://rubro-ui.pages.dev/pt/components/avatar/), [badge](https://rubro-ui.pages.dev/pt/components/badge/), [card](https://rubro-ui.pages.dev/pt/components/card/), [empty](https://rubro-ui.pages.dev/pt/components/empty/), [group](https://rubro-ui.pages.dev/pt/components/group/), [item](https://rubro-ui.pages.dev/pt/components/item/), [sortable](https://rubro-ui.pages.dev/pt/components/sortable/), [steps](https://rubro-ui.pages.dev/pt/components/steps/), [tabs](https://rubro-ui.pages.dev/pt/components/tabs/) |
 | **Mensagens e janelas** | [banner](https://rubro-ui.pages.dev/pt/components/banner/), [dialog](https://rubro-ui.pages.dev/pt/components/dialog/), [modal](https://rubro-ui.pages.dev/pt/components/modal/), [progress](https://rubro-ui.pages.dev/pt/components/progress/), [sheet](https://rubro-ui.pages.dev/pt/components/sheet/), [skeleton](https://rubro-ui.pages.dev/pt/components/skeleton/), [toast](https://rubro-ui.pages.dev/pt/components/toast/) |
-| **Cores** | [theme](https://rubro-ui.pages.dev/pt/components/theme/), [tone](https://rubro-ui.pages.dev/pt/components/tone/) |
+| **Aparência** | [theme](https://rubro-ui.pages.dev/pt/components/theme/), [tone](https://rubro-ui.pages.dev/pt/components/tone/) |
 
 [Todos os componentes, com demonstrações](https://rubro-ui.pages.dev/pt/components/).
 
 Todos os estados dos componentes de Blood Native estão no [catálogo](https://rubro-ui.pages.dev/stories/), onde você pode mudar os valores. Ele é feito com o [Rubrica](https://rubrica-ui.pages.dev/pt/).
+
+## Temas
+
+```sh
+npx rubro theme caju
+```
+
+O comando escreve o arquivo `theme` do seu app, e todos os componentes o seguem. `rubro`, `breu`, `caju`, `mata`, `anil` e `acai` estão prontos, e cada um é um começo: mude a cor principal, os cinzas, os cantos, as letras ou o contorno, e o comando calcula as outras cores para os modos claro e escuro.
+
+[A página de temas](https://rubro-ui.pages.dev/pt/theming/) mostra tudo em componentes de verdade enquanto você escolhe, e entrega o comando.
 
 ## Requisitos
 
@@ -120,6 +130,7 @@ Você também precisa do Node 22.13 ou superior, e do Git para o `rubro diff`. A
 | `rubro add <nome...>` | Copia componentes e os arquivos de que eles precisam, e atualiza os que você não editou |
 | `rubro add <nome...> --force` | Também substitui os componentes que você nomear, mesmo editados |
 | `rubro diff [nome...]` | Mostra as diferenças entre os seus arquivos e esta versão do Rubro |
+| `rubro theme [nome]` | Muda a aparência de todos os componentes. Sem um nome, parte do tema do seu app. `--color`, `--grays`, `--corners`, `--titles`, `--text` e `--outline` mudam uma parte dele |
 | `rubro list` | Lista todos os componentes |
 
 Use `--project <pasta>` para um app em outra pasta. Atualizar o Rubro nunca muda o seu app: rode `npx rubro@latest diff` para ver o que há de novo.

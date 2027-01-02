@@ -11,7 +11,7 @@ pub fn progress<Msg>(mut v: native.View<Msg>, key: str, label: str, share: f32) 
         justify: .End
         align: .Center
         height: 10.0
-        radius: 5.0
+        radius: 5.0 * t.round
         overflow: .Hidden
         background: t.page
         border_width: 1.0

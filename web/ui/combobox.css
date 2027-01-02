@@ -15,6 +15,7 @@
   background: transparent;
   color: var(--rubro-ink);
   font: inherit;
+  font-family: var(--rubro-text-font);
   font-size: 1.0625rem;
   line-height: 1.4;
   text-align: start;
@@ -37,6 +38,6 @@
 
 @media (min-width: 640px) {
   .rubro-sheet[data-placed] .rubro-combobox-options { margin: 0 -8px; }
-  .rubro-sheet[data-placed] .rubro-combobox-option { min-height: 40px; padding: 8px; border: 0; border-radius: 10px; font-size: 1rem; }
+  .rubro-sheet[data-placed] .rubro-combobox-option { min-height: 40px; padding: 8px; border: 0; border-radius: calc(10px * var(--rubro-round)); font-size: 1rem; }
   .rubro-sheet[data-placed] .rubro-combobox-option:is(:hover, :focus) { background: var(--rubro-fill); }
 }

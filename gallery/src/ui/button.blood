@@ -36,7 +36,7 @@ pub fn button_with<Msg>(mut v: native.View<Msg>, key: str, label: str, kind: But
         min_height: 48.0
         padding_x: 20.0
         padding_y: 12.0
-        radius: 14.0
+        radius: 14.0 * t.round
         background: paint
         // A clear border color counts as no color, and the border would show.
         border_width: if kind is .Plain { 0.0 } else { 1.0 }
@@ -51,5 +51,5 @@ pub fn button_with<Msg>(mut v: native.View<Msg>, key: str, label: str, kind: But
     v.set_json(v.parent(), native.K_ACCESSIBILITY_STATE, "{\"disabled\":${!(state is .Ready)},\"busy\":${state is .Busy}}")
     if v.skips() { return }
     if state is .Busy { v.spinner("spinner", color) }
-    v.text("label", label, native.Style { font_size: 16.0, line_height: 22.0, weight: .Semibold, text_align: .Center, shrink: 1.0, color })
+    v.text("label", label, native.Style { font: text_font(mut v), font_size: 16.0, line_height: 22.0, weight: .Semibold, text_align: .Center, shrink: 1.0, color })
 }

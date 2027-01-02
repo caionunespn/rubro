@@ -77,15 +77,10 @@ test('code that has nothing to do with a screen is the same', () => {
   for (const [file, starts] of Object.entries(same)) for (const start of starts) assert.equal(block('web', file, start), block('native', file, start), `${file}: ${start}`)
 })
 
-test('the colors are the same', () => {
-  const code = read('native', 'theme.blood')
-  const css = read('web', 'theme.css')
-  const [light, dark] = ['LIGHT', 'DARK'].map((mode) => [...new RegExp(`const ${mode}: Theme = Theme \\{([^}]+)\\}`).exec(code)[1].matchAll(/(\w+): native\.rgb\(0x(\w{6})\)/g)])
-  assert.equal(light.length, 9)
-  light.forEach(([, name, color], i) => {
-    assert.ok(css.includes(`--rubro-${name.replace('_', '-')}: light-dark(#${color.toLowerCase()}, #${dark[i][2].toLowerCase()});`), name)
-  })
+// The colors of the theme are in test/theme.test.mjs.
+test('the tones are the same', () => {
   const tones = [...read('native', 'tone.blood').matchAll(/native\.rgb\(0x(\w{6})\)/g)].map(([, color]) => `#${color.toLowerCase()}`)
+  assert.ok(tones.length)
   for (const color of tones) assert.ok(read('web', 'tone.css').includes(color), color)
 })
 

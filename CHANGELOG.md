@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 (January 2027)
+
+- `rubro theme` changes the look of all components. Six themes are ready, `rubro`, `breu`, `caju`, `mata`, `anil` and `acai`, and options change the main color, the grays, the corners, the letters and the outlines
+- The page of themes in the documentation shows a theme on real components while you choose it, and gives you the command
+- The components use more than colors from `theme` now, so an app from before needs the new file. Run `npx rubro theme` in it: it keeps your colors, adds the rest and says which components to update
+- `combobox`, `dialog`, `menu` and `modal`, and `sheet` on the web, have the thin outline of a card
+- In a browser, no label covers the rows of `sortable`
+
 ## 0.1.6 (30 December 2026)
 
 - Rubro for blood-web: `rubro add` sees which of the two an app uses, and copies the components with their `.css` files, and `.js` for what needs it. 38 components, tested with blood-web of 30 December 2026 and Blood 0.0.28

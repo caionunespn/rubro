@@ -5,6 +5,7 @@ import { dirname, join, relative } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { kits } from '../lib/registry.mjs'
+import { linked } from '../lib/theme.mjs'
 import { blood, checkAll, rubro } from '../test/app.mjs'
 import { site } from './config.mjs'
 
@@ -41,7 +42,7 @@ test('every link goes somewhere', { skip: !pages.length && 'build the site first
       let file = path.startsWith(pathname) ? join(dist, path.slice(pathname.length)) : path ? join(dist, dirname(page), path) : join(dist, page)
       if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html')
       if (!existsSync(file)) missing.push(`${page}: ${link}`)
-      else if (hash && !hash.startsWith('/') && !ids(readFileSync(file, 'utf8')).has(hash)) missing.push(`${page}: ${link} has no such place in ${relative(dist, file)}`)
+      else if (hash && !hash.startsWith('/') && !linked(hash) && !ids(readFileSync(file, 'utf8')).has(hash)) missing.push(`${page}: ${link} has no such place in ${relative(dist, file)}`)
     }
   }
   assert.deepEqual(missing, [])

@@ -1,4 +1,4 @@
-.rubro-accordion-heading { margin: 0; font: inherit; }
+.rubro-accordion-heading { margin: 0; font: inherit; font-family: var(--rubro-title-font); }
 .rubro-accordion-head {
   display: flex;
   align-items: center;
@@ -8,10 +8,11 @@
   margin: 0;
   padding: 12px 0;
   border: 0;
-  border-radius: 10px;
+  border-radius: calc(10px * var(--rubro-round));
   background: transparent;
   color: var(--rubro-ink);
   font: inherit;
+  font-family: var(--rubro-title-font);
   font-size: 1.0625rem;
   font-weight: 500;
   line-height: 1.42;

@@ -35,7 +35,7 @@
   "steps": { "about": "The current step of a process with several pages", "needs": ["theme"] },
   "tabs": { "about": "Tabs to change between views of the same content", "needs": ["arrows", "theme"] },
   "textarea": { "about": "A text input for long texts, with a character count", "needs": ["field", "note", "theme"] },
-  "theme": { "about": "The colors of all components", "needs": [] },
+  "theme": { "about": "The look of all components: colors, corners, letters and outlines", "needs": [] },
   "toast": { "about": "A short message that closes after a few seconds", "needs": ["theme"] },
   "tone": { "about": "The colors of a status in light and dark mode", "needs": ["theme"] }
 }

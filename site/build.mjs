@@ -8,9 +8,10 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { run } from '../lib/cli.mjs'
 import { kits, parts, withNeeds } from '../lib/registry.mjs'
+import { GRAYS, LETTERS, OUTLINES, PRESETS, choose, command, fill, link } from '../lib/theme.mjs'
 import { items, list } from '../scripts/shadcn.mjs'
 import { buildWeb } from '../scripts/web.mjs'
-import { calls, escape, highlight, highlightDiff, members, publicItems } from './blood.mjs'
+import { calls, escape, highlight, highlightCommand, highlightDiff, members, publicItems } from './blood.mjs'
 import { site } from './config.mjs'
 import { meanings, notes } from './content/components.mjs'
 import { pages as en } from './content/en.mjs'
@@ -83,6 +84,9 @@ const themes = Object.fromEntries(['LIGHT', 'DARK'].map((mode) => {
   return [mode, Object.fromEntries([...body.matchAll(/(\w+): native\.rgb\(0x([0-9A-F]{6})\)/gi)].map(([, name, hex]) => [name, `#${hex.toUpperCase()}`]))]
 }))
 
+// What theme.css has. The colors of a chart are a list, and its first one stands for it.
+const properties = [...sourceOf('web', 'theme.css').matchAll(/^  --rubro-([\w-]+):/gm)].map(([, name]) => name).filter((name) => !/^chart-[3-9]$/.test(name))
+
 // How an app names blood-web: the same way as the gallery, so at the commit that was tested.
 const dep = /deps: \[(Dep \{.+\})\]/.exec(read('../web/package.blood'))[1]
 const webDep = {
@@ -102,7 +106,7 @@ const APPS = {
     files: { 'package.blood': webDep.manifest },
     folder: 'src/ui',
     theme: ['theme.css', themes.LIGHT.accent.toLowerCase(), '#1f4fd8'],
-    card: ['card.css', 'border-radius: 16px', 'border-radius: 24px'],
+    card: ['card.css', 'calc(16px * var(--rubro-round))', 'calc(24px * var(--rubro-round))'],
   },
 }
 function transcripts({ files, folder, theme, card }) {
@@ -176,6 +180,7 @@ function blocksOf(html) {
 }
 
 const code = (file, text, { wrap = false, lines = '' } = {}) => ({ file, text, html: file.endsWith('.blood') ? highlight(text) : escape(text), wrap, lines })
+const toRun = (text) => ({ ...code('', text), html: highlightCommand(text) })
 const palette = (t) => `<div class="scroll" tabindex="0" role="group" aria-label="${t.palette}"><table class="palette"><thead><tr><th scope="col">${t.name}</th><th scope="col">${t.light}</th><th scope="col">${t.dark}</th></tr></thead><tbody>${Object.keys(themes.LIGHT).map((key) => `<tr><th scope="row"><code>${key}</code></th>${['LIGHT', 'DARK'].map((mode) => `<td><i style="background:${themes[mode][key]}"></i><code>${themes[mode][key]}</code></td>`).join('')}</tr>`).join('')}</tbody></table></div>`
 
 function helpers(lang) {
@@ -193,11 +198,16 @@ function helpers(lang) {
     repo: (path, label) => a(`${site.repo}${path}`, label),
     native: a(site.bloodNative, 'Blood Native'),
     web: a(site.bloodWeb, 'blood-web'),
-    cmd: (text) => put('Command', text),
+    cmd: (text) => put('Command', toRun(text)),
+    // A theme as a command, and a link that puts it in the tool at the top of the page.
+    theme: (name, given) => {
+      const choice = choose(name, given)
+      return `${put('Command', toRun(command(choice)))}<p><a href="#${escape(link(choice))}">${ui[lang].tryIt}</a></p>`
+    },
     run: (command, out, kind) => put('Output', `<span class="do">npx ${escape(command)}</span>\n${kind === 'diff' ? highlightDiff(out) : escape(out)}`),
     code: (text, file = 'src/main.blood', wrap = false) => put('Code', code(file, text, { wrap })),
     note: (title, html) => put('Note', { title, html }),
-    table: (rows, heads) => put('Table', { id: '', heads, rows }),
+    table: (rows, heads) => put('Table', { id: '', heads, rows: rows.map((row) => row.map(whole)) }),
     example: exampleOf,
     part: (kit, name, from) => {
       const text = exampleOf(kit, name)
@@ -287,7 +297,7 @@ ${kit === 'native' ? `<p>${h.a(`${base}stories/?story=${name}`, t.states)} ${t.s
 <h3 id="example-${kit}">${t.example}</h3><p>${t.exampleNote}</p>${h.code(text)}`
   }
   const api = (kit) => {
-    if (name === 'theme' && kit === 'web') return `<h3 id="api-web-theme">${t.properties}</h3>${put('Table', { id: 'api-web-theme', heads: [t.property, t.meaning], rows: [...Object.keys(themes.LIGHT), 'rim'].map((key) => [`<code>--rubro-${key.replace('_', '-')}</code>`, (webMeanings[`Theme.${key}`] ?? meanings[`Theme.${key}`])[lang === 'pt' ? 1 : 0]]) })}`
+    if (name === 'theme' && kit === 'web') return `<h3 id="api-web-theme">${t.properties}</h3>${put('Table', { id: 'api-web-theme', heads: [t.property, t.meaning], rows: properties.map((name) => [`<code>--rubro-${name}</code>`, (webMeanings[`Theme.${name}`] ?? meanings[`Theme.${name.replace('-', '_')}`])[lang === 'pt' ? 1 : 0]]) })}`
     return publicItems(sourceOf(kit, `${name}.blood`)).map((item) => reference(lang, kit, item)).join('\n')
   }
   const sources = (kit) => `<p>${kit === 'web' ? t.sourceWeb : t.sourceNote}</p>${parts(name, kit).map((part) => {
@@ -360,12 +370,37 @@ function homeOf(lang, page) {
     file_title: page.file.title, file_text: whole(page.file.text),
     sheets: [
       sheet('native', 'card.blood', 'pub fn card<', [/^namespace /, /radius: 16\.0/, /theme\(v\.env\.dark\)/], page.file.notes.native),
-      sheet('web', 'card.css', '.rubro-card {', [/border-radius: 16px/, /^  color: var/], page.file.notes.web),
+      sheet('web', 'card.css', '.rubro-card {', [/border-radius: calc\(16px/, /^  color: var/], page.file.notes.web),
     ],
     keep_title: page.keep.title, keep_text: whole(page.keep.text), keep_caption: page.keep.caption,
     keep_outputs: ['native', 'web'].map((kit) => ({ kit, html: `<span class="do">npx rubro diff theme</span>\n${highlightDiff(cli[kit].theme)}` })),
     tried_title: page.tried.title, tried_text: page.tried.text,
     tried: page.tried.rows.map(([place, native, web]) => ({ place, native, web, native_ok: !native.startsWith('N'), web_ok: !web.startsWith('N') })),
+  }
+}
+
+// What the page of themes draws and gives to its script. The command makes the same files.
+const DOTS = ['C4122F', 'C74606', '946000', '1F6A45', '00707A', '0A66C2', '2C47C4', '75308F', 'B3246B', '141414']
+const shipped = { native: sourceOf('native', 'theme.blood') + '\n', web: sourceOf('web', 'theme.css') + '\n' }
+function themesOf(lang, { tool }) {
+  const t = ui[lang]
+  const first = choose('rubro')
+  const letters = Object.entries(tool.letters)
+  const kinds = { color: DOTS.map((dot, i) => [dot, tool.colors[i]]), grays: Object.entries(tool.grays), corners: [], titles: letters, text: letters, outline: Object.entries(tool.outlines) }
+  for (const [key, all] of [['grays', GRAYS], ['letters', LETTERS], ['outlines', OUTLINES], ['about', PRESETS]]) if (Object.keys(tool[key]).join() !== Object.keys(all).join()) throw new Error(`The names of ${key} in site/content/${lang}.mjs are not those of lib/theme.mjs.`)
+  return {
+    presets: tool.presets, other: tool.other, hex: tool.hex, command: toRun(command(first)), link: tool.link, back: tool.back, view: tool.view, caption: tool.caption,
+    tiles: Object.entries(tool.about).map(([name, [title, about]]) => ({
+      name, title, about,
+      look: fill(shipped.web, 'web', choose(name)).match(/--rubro-(?:page|card|fill|ink|accent|edge|edge-width|round|title-font): [^;]+;/g).join(' '),
+    })),
+    choices: Object.entries(kinds).map(([key, all]) => ({ key, label: tool.names[key], picks: all.map(([value, label]) => ({ value, label, on: value === first[key] })) })),
+    modes: ['light', 'dark'].map((value) => ({ value, label: t[value], on: value === 'light' })),
+    files: KITS.map((kit) => ({ kit, kind: { Source: { 0: code(`src/ui/${kit === 'web' ? 'theme.css' : 'theme.blood'}`, shipped[kit], { lines: tool.file }) } } })),
+    given: JSON.stringify({
+      files: shipped,
+      words: { names: Object.fromEntries(Object.entries(tool.about).map(([name, [title]]) => [name, title])), square: tool.square, back: tool.back, moved: tool.moved, rounded: tool.rounded },
+    }).replaceAll('<', '\\u003c'),
   }
 }
 
@@ -392,13 +427,14 @@ const languages = [['en', en], ['pt', pt]].map(([lang, pages]) => {
       pageOf(lang, 'changelog', { ...pages.changelog(), html: changelog(lang) }),
     ],
     home: homeOf(lang, pages.home(h)),
+    themes: themesOf(lang, pages.theming(h)),
   }
 })
 
 // The site is an app like any other: it copies the components it draws with, and loads their styles.
 const app = at('app')
 rmSync(join(app, 'ui'), { recursive: true, force: true })
-const used = ['badge', 'banner', 'button', 'select']
+const used = ['badge', 'banner', 'button', 'chip', 'select', 'slider']
 if (run(['add', ...used, '--project', app], () => {}) !== 0) throw new Error('site/app could not get its components.')
 const styles = withNeeds(used, 'web').flatMap((name) => parts(name, 'web')).filter((part) => part.endsWith('.css')).map((part) => join(app, 'ui', part))
 
@@ -426,6 +462,9 @@ writeFileSync(join(app, 'data.json'), JSON.stringify(data))
 execFileSync('blood', ['run', 'docs.main', '--', 'data.json', dist], { cwd: app, stdio: 'inherit' })
 
 cpSync(at('src/fonts'), join(dist, 'fonts'), { recursive: true })
+// The page of themes runs the code of the command. Not every host knows what .mjs is.
+mkdirSync(join(dist, 'js'))
+for (const file of ['../lib/colors.mjs', '../lib/theme.mjs', 'blood.mjs', 'src/themes.js']) writeFileSync(join(dist, 'js', `${file.match(/(\w+)\.m?js$/)[1]}.js`), read(file).replaceAll(".mjs'", ".js'"))
 cpSync(at('src/public'), dist, { recursive: true })
 for (const name of ready) for (const mode of ['light', 'dark']) cpSync(at(`../.github/assets/${name}-${mode}.png`), join(dist, 'shots', `${name}-${mode}.png`))
 // The registry for `npx shadcn add @rubro/calendar`. The list has no code, as shadcn asks.

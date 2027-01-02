@@ -357,12 +357,12 @@ export const notes = {
   },
   theme: {
     en: {
-      use: 'The other components copy this file and take their colors from it. Call <code>rubro.theme(v.env.dark)</code> to use the same colors in your own views. See <a href="{root}theming/">Theming</a> to change them.',
-      access: ['White on <code>accent</code>, and <code>ink</code> and <code>soft</code> on every surface, have a contrast ratio of at least 4.5:1 in both modes.', 'Check the contrast again when you change a color. The tests are not copied to your app.'],
+      use: 'The other components copy this file and take their look from it. Call <code>rubro.theme(v.env.dark)</code> to use the same look in your own views. The page of <a href="{root}theming/">themes</a> writes this file for you.',
+      access: ['The text on <code>accent</code>, and <code>ink</code>, <code>soft</code> and <code>danger</code> on every surface, have a contrast ratio of at least 4.5:1 in both modes. <code>accent</code>, <code>rim</code> and the colors of charts have at least 3:1 on the page and on a card.', '<code>rubro theme</code> keeps this for any color. Check it yourself when you change the file by hand.'],
     },
     pt: {
-      use: 'Os outros componentes copiam este arquivo e usam as cores dele. Chame <code>rubro.theme(v.env.dark)</code> para usar as mesmas cores nas suas views. Para trocar as cores, veja <a href="{root}theming/">Temas</a>.',
-      access: ['O branco sobre <code>accent</code>, e <code>ink</code> e <code>soft</code> sobre todas as superfícies, têm contraste de no mínimo 4,5:1 nos dois modos.', 'Confira o contraste de novo ao trocar uma cor. Os testes não são copiados para o seu app.'],
+      use: 'Os outros componentes copiam este arquivo e tiram a aparência dele. Chame <code>rubro.theme(v.env.dark)</code> para usar a mesma aparência nas suas views. A página de <a href="{root}theming/">temas</a> escreve este arquivo para você.',
+      access: ['O texto sobre <code>accent</code>, e <code>ink</code>, <code>soft</code> e <code>danger</code> sobre todas as superfícies, têm contraste de no mínimo 4,5:1 nos dois modos. <code>accent</code>, <code>rim</code> e as cores dos gráficos têm no mínimo 3:1 sobre a página e sobre um card.', 'O <code>rubro theme</code> garante isso para qualquer cor. Confira você mesmo quando mudar o arquivo à mão.'],
     },
   },
   toast: {
@@ -457,9 +457,9 @@ export const meanings = {
   'tabs.open': ['The position of the open tab, from 0.', 'A posição da aba aberta, a partir de 0.'],
   'tabs.send': ['Receives the position of the pressed tab and returns the message to send.', 'Recebe a posição da aba tocada e devolve a mensagem a enviar.'],
 
-  'theme.dark': ['Whether to return the dark colors. Pass <code>v.env.dark</code>.', 'Se devolve as cores do modo escuro. Passe <code>v.env.dark</code>.'],
-  LIGHT: ['The colors for light mode.', 'As cores do modo claro.'],
-  DARK: ['The colors for dark mode.', 'As cores do modo escuro.'],
+  'theme.dark': ['Whether to return the theme of dark mode. Pass <code>v.env.dark</code>.', 'Se devolve o tema do modo escuro. Passe <code>v.env.dark</code>.'],
+  LIGHT: ['The theme of light mode.', 'O tema do modo claro.'],
+  DARK: ['The theme of dark mode.', 'O tema do modo escuro.'],
   'Theme.accent': ['The main color, used for primary buttons and selected chips.', 'A cor principal, usada em botões primários e chips selecionados.'],
   'Theme.on_accent': ['Text and icons on <code>accent</code>.', 'Texto e ícones sobre <code>accent</code>.'],
   'Theme.page': ['The background of a screen.', 'O fundo da tela.'],
@@ -469,6 +469,11 @@ export const meanings = {
   'Theme.ink': ['The main text color.', 'A cor do texto principal.'],
   'Theme.soft': ['The secondary text color.', 'A cor do texto secundário.'],
   'Theme.danger': ['Errors and destructive actions.', 'Erros e ações destrutivas.'],
+  'Theme.rim': ['The outline of an input.', 'O contorno de um campo.'],
+  'Theme.edge': ['The outline of a card and of a window.', 'O contorno de um card e de uma janela.'],
+  'Theme.edge_width': ['How thick that outline is. 0 shows none.', 'A espessura desse contorno. Com 0, ele não aparece.'],
+  'Theme.round': ['How round the corners are. 0 is square, 1 is the look of Rubro, and 2 is twice as round.', 'Quanto os cantos são redondos. 0 é reto, 1 é a aparência do Rubro, e 2 é duas vezes mais redondo.'],
+  'Theme.chart': ['The colors of a chart after <code>accent</code>, in order.', 'As cores de um gráfico depois de <code>accent</code>, em ordem.'],
 
   'toast.text': ['The message. Empty shows no toast.', 'A mensagem. Vazio, o toast não aparece.'],
   'toast.gone': ['The message sent when the toast closes. Clear the text when you receive it.', 'A mensagem enviada quando o toast fecha. Limpe o texto ao recebê-la.'],

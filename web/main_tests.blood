@@ -9,6 +9,7 @@ test "every page of the list draws something of its own" {
         assert html(start(page.name.clone())) != list
     }
     assert html(start("nothing")) == list
+    assert html(start("shop")) != list
 }
 
 test "windows are over the page only while they are open" {

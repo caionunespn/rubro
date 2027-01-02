@@ -8,7 +8,7 @@
   max-width: 56px;
   min-height: 56px;
   border: 1px solid var(--rubro-rim);
-  border-radius: 14px;
+  border-radius: calc(14px * var(--rubro-round));
   background: var(--rubro-card);
   color: var(--rubro-ink);
   font-size: 1.375rem;
@@ -32,6 +32,7 @@
   color: transparent;
   caret-color: transparent;
   font: inherit;
+  font-family: var(--rubro-text-font);
   font-size: 16px;
   forced-color-adjust: none;
 }

@@ -12,7 +12,7 @@
   max-width: 480px;
   padding: 13px 18px;
   border: 1px solid transparent;
-  border-radius: 14px;
+  border-radius: calc(14px * var(--rubro-round));
   background: var(--rubro-ink);
   color: var(--rubro-page);
   font-size: 0.9375rem;

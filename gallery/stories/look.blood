@@ -12,7 +12,7 @@ pub fn screen<Msg>(mut v: native.View<Msg>, body: |mut native.View<Msg>| -> ()) 
 }
 
 pub fn words<Msg>(mut v: native.View<Msg>, key: str, text: str) {
-    v.text(key, text, native.Style { color: app.rubro.theme(v.env.dark).soft, font_size: 15.0, line_height: 21.0 })
+    v.text(key, text, native.Style { font: app.rubro.text_font(mut v), color: app.rubro.theme(v.env.dark).soft, font_size: 15.0, line_height: 21.0 })
 }
 
 /// What an input shows around it, from fields that a control can change.

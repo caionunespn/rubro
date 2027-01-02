@@ -18,10 +18,11 @@ pub fn skeletons<Msg>(mut v: native.View<Msg>, key: str, label: str, body: |mut 
 /// A block that keeps the place of a picture or a button. `shape` is its size,
 /// and its `radius` if 6 is not enough.
 pub fn skeleton<Msg>(mut v: native.View<Msg>, key: str, shape: native.Style) {
+    let t = theme(v.env.dark)
     v.space(key, native.Style {
-        background: theme(v.env.dark).soft
+        background: t.soft
         opacity: v.spring_from("$key pulse", 0.14, 0.21, PULSE)
-        radius: if shape.radius == native.UNSET { 6.0 } else { shape.radius }
+        radius: if shape.radius == native.UNSET { 6.0 * t.round } else { shape.radius }
         ..shape
     })
 }

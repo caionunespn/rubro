@@ -1,5 +1,5 @@
 .rubro-skeletons { position: relative; display: flex; flex-direction: column; gap: 12px; }
-.rubro-skeleton { border-radius: 6px; background: var(--rubro-soft); opacity: 0.21; animation: rubro-skeleton-pulse 0.8s ease-in-out infinite alternate; }
+.rubro-skeleton { border-radius: calc(6px * var(--rubro-round)); background: var(--rubro-soft); opacity: 0.21; animation: rubro-skeleton-pulse 0.8s ease-in-out infinite alternate; }
 @keyframes rubro-skeleton-pulse { from { opacity: 0.28; } to { opacity: 0.14; } }
 @media (prefers-reduced-motion: reduce) { .rubro-skeleton { animation: none; } }
 

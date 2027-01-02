@@ -6,10 +6,11 @@
   min-height: 44px;
   padding: 8px 12px;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: calc(10px * var(--rubro-round));
   background: transparent;
   color: var(--rubro-ink);
   font: inherit;
+  font-family: var(--rubro-text-font);
   text-overflow: ellipsis;
 }
 /* A phone keeps the hover on the last thing that was touched. */

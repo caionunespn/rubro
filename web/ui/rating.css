@@ -2,7 +2,7 @@
 .rubro-rating-label { padding: 0; color: var(--rubro-ink); font-size: 0.9375rem; font-weight: 500; line-height: 1.4; }
 /* The margin puts the first star under the label: around it is room for the finger. */
 .rubro-rating-stars { display: flex; flex-wrap: wrap; margin-inline: -8px; }
-.rubro-rating-star { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; color: var(--rubro-soft); cursor: pointer; }
+.rubro-rating-star { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: calc(12px * var(--rubro-round)); color: var(--rubro-soft); cursor: pointer; }
 
 .rubro-rating-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: inherit; }
 .rubro-rating-on { color: var(--rubro-accent); }

@@ -18,7 +18,7 @@ writeFileSync(file, `namespace app.rubro
 /// Say in one line what it is for.
 pub fn ${name}<Msg>(mut v: native.View<Msg>, key: str, text: str) {
     let t = theme(v.env.dark)
-    v.text(key, text, native.Style { color: t.ink })
+    v.text(key, text, native.Style { font: text_font(mut v), color: t.ink })
 }
 `)
 writeFileSync(at(`gallery/src/ui/${name}_tests.blood`), `namespace app.rubro

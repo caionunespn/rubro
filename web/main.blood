@@ -43,7 +43,7 @@ pub const PAGES: [Page; 38] = [
     Page { name: "steps", about: "How far somebody is" }
     Page { name: "tabs", about: "Two to four views of the same content" }
     Page { name: "textarea", about: "A text of more than one line" }
-    Page { name: "theme", about: "The colors of all components" }
+    Page { name: "theme", about: "The look of all components" }
     Page { name: "toast", about: "A short message that goes away" }
     Page { name: "tone", about: "The colors of a status" }
 ]
@@ -192,7 +192,7 @@ pub fn start(move page: str) -> State {
     let titles = ["O Mundo é um Moinho", "Minha", "Sala de Recepção", "Não Posso Viver Sem Ela", "Preciso me Encontrar"]
     let list: Vec<Song> = []
     for i in 0..titles.len() { list.push(Song { id: i + 1, title: titles[i].clone() }) }
-    let known = false
+    let known = page == "shop"
     for p in PAGES { if p.name == page { known = true } }
     State { page: if known { page } else { "" }, list: move list }
 }
@@ -413,6 +413,46 @@ priv fn page(s: State, mut v: web.View<Msg>) {
     else if s.page == "theme" { theme_page(mut v) }
     else if s.page == "toast" { toast_page(mut v) }
     else if s.page == "tone" { tone_page(mut v) }
+    else if s.page == "shop" { shop_page(s, mut v) }
+}
+
+// Many components on one screen, which is how a theme is judged. The page of themes of the
+// site shows it, and it is not in the list.
+priv fn shop_page(s: State, mut v: web.View<Msg>) {
+    box(mut v, "line") { v =>
+        v.h1(class: "title") { v => v.text("Records") }
+        rubro.badge_count(mut v, "count", ORDERS.len(), "${ORDERS.len()} orders")
+    }
+    rubro.search(mut v, "find", "Title or artist", s.find, { move text => .Find(text) })
+    rubro.chips(mut v, "chips") { v => genres(s, mut v) }
+    let find = std.text.lower(s.find)
+    box(mut v, "stack") { v =>
+        for i in 0..ORDERS.len() {
+            let r = RECORDS[i]
+            if (s.genre == 0 || s.genre == r.genre) && std.text.lower("${r.title} ${r.artist}").contains(find) { order(mut v, i) }
+        }
+    }
+    rubro.card(mut v, "sound") { v => rubro.slider(mut v, "volume", "Volume", "${s.volume}%", s.volume, rubro.SliderScale {}, { n => .Volume(n) }) }
+    rubro.group(mut v, "settings", "Settings") { v =>
+        rubro.item_value(mut v, "quality", "Sound quality", if s.high { "High" } else { "Normal" }, .Quality)
+        rubro.divider(mut v, "line")
+        rubro.item_switch(mut v, "wifi", "Download on Wi-Fi only", "", s.wifi, { on => .Wifi(on) })
+        rubro.divider(mut v, "line2")
+        rubro.item_switch(mut v, "news", "New records", "One email a month", s.news, { on => .News(on) })
+    }
+    rubro.rating(mut v, "stars", "How do you like it?", s.stars, .Ready, { n => .Stars(n) })
+    rubro.group(mut v, "things", "Party on Saturday") { v =>
+        for i in 0..THINGS.len() {
+            if i > 0 { rubro.divider(mut v, "line$i") }
+            rubro.checkbox(mut v, "t$i", THINGS[i], s.packed[i], { _ => .Pack(i) })
+        }
+    }
+    rubro.banner(mut v, "done", .Success, "Cartola was delivered", "") { _ => }
+    rubro.field(mut v, "email", "Email", s.email, .Hint("One email a month."), web.FieldOptions { kind: .Email, autocomplete: "email", placeholder: "you@example.com" }, { move text => .Email(text) })
+    box(mut v, "pair") { v =>
+        rubro.button(mut v, "save", "Add to cart", .Primary, .Say(.Kept))
+        rubro.button(mut v, "later", "For later", .Outline, .Say(.Kept))
+    }
 }
 
 // A box with a class of gallery.css.
@@ -650,7 +690,7 @@ priv fn skeleton_page(s: State, mut v: web.View<Msg>) {
         for i in 0..4 {
             rubro.card(mut v, "r$i") { v =>
                 box(mut v, "line") { v =>
-                    rubro.skeleton(mut v, "sleeve", "width: 48px; height: 48px; border-radius: 10px")
+                    rubro.skeleton(mut v, "sleeve", "width: 48px; height: 48px; border-radius: calc(10px * var(--rubro-round))")
                     box(mut v, "rubro-item-texts") { v => rubro.skeleton_text(mut v, "text", 2) }
                 }
             }
@@ -693,6 +733,18 @@ priv fn theme_page(mut v: web.View<Msg>) {
         swatch(mut v, "soft", "Secondary text")
         swatch(mut v, "danger", "Errors and destructive actions")
     }
+    box(mut v, "part") { v =>
+        v.h2 { v => v.text("Outlines") }
+        swatch(mut v, "rim", "Around an input")
+        swatch(mut v, "edge", "Around a card and a window")
+    }
+    box(mut v, "part") { v =>
+        v.h2 { v => v.text("Charts") }
+        box(mut v, "chart") { v =>
+            for i in 1..9 { v.span { v => v.attr("style", if i == 1 { "background: var(--rubro-accent)" } else { "background: var(--rubro-chart-$i)" }) } }
+        }
+        words(mut v, "soft", "The main color, and the seven that follow it")
+    }
 }
 
 const QUESTIONS: [str; 3] = ["How do I clean a record?", "Which way do I store them?", "What is a B side?"]
@@ -715,6 +767,18 @@ priv fn accordion_page(s: State, mut v: web.View<Msg>) {
 const ORDERS: [str; 4] = ["Delivered", "On its way", "Waiting for payment", "Canceled"]
 const ORDER_TONES: [rubro.Tone; 4] = [.Success, .Neutral, .Warning, .Danger]
 
+priv fn order(mut v: web.View<Msg>, i: u64) {
+    rubro.card(mut v, "o$i") { v =>
+        box(mut v, "line") { v =>
+            sleeve(mut v, 56, i)
+            box(mut v, "badged") { v =>
+                rubro.card_title(mut v, "title", RECORDS[i].title)
+                rubro.badge(mut v, "state", ORDERS[i], ORDER_TONES[i])
+            }
+        }
+    }
+}
+
 priv fn badge_page(s: State, mut v: web.View<Msg>) {
     box(mut v, "line") { v =>
         v.h1(class: "title") { v =>
@@ -723,17 +787,7 @@ priv fn badge_page(s: State, mut v: web.View<Msg>) {
         rubro.badge_count(mut v, "count", 4 + s.plays, "${4 + s.plays} orders")
     }
     box(mut v, "stack") { v =>
-        for i in 0..ORDERS.len() {
-            rubro.card(mut v, "o$i") { v =>
-                box(mut v, "line") { v =>
-                    sleeve(mut v, 56, i)
-                    box(mut v, "badged") { v =>
-                        rubro.card_title(mut v, "title", RECORDS[i].title)
-                        rubro.badge(mut v, "state", ORDERS[i], ORDER_TONES[i])
-                    }
-                }
-            }
-        }
+        for i in 0..ORDERS.len() { order(mut v, i) }
     }
     rubro.button(mut v, "more", "Order another one", .Soft, .Play)
 }

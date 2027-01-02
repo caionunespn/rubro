@@ -9,7 +9,7 @@ export const pages = {
     first: 'Instalação',
     file: {
       title: 'Código-fonte no seu projeto',
-      text: `<p><code>rubro add card</code> grava o card e as cores dele em <code>src/ui/</code>. Em um app Blood Native são <code>card.blood</code> e <code>theme.blood</code>, e em um app blood-web são <code>card.blood</code>, <code>card.css</code> e <code>theme.css</code>. Você pode editar todos. O seu app não depende de um pacote do Rubro.</p>`,
+      text: `<p><code>rubro add card</code> grava o card e o tema dele em <code>src/ui/</code>. Em um app Blood Native são <code>card.blood</code> e <code>theme.blood</code>, e em um app blood-web são <code>card.blood</code>, <code>card.css</code> e <code>theme.css</code>. Você pode editar todos. O seu app não depende de um pacote do Rubro.</p>`,
       notes: {
         native: ['O nome do seu app. O comando altera só esta linha.', 'O raio dos cantos do card.', 'As cores, que vêm do <code>theme.blood</code>.'],
         web: ['O raio dos cantos do card.', 'As cores, que vêm do <code>theme.css</code>.'],
@@ -36,7 +36,7 @@ export const pages = {
 <h2>Como funciona</h2>
 <p>O comando <code>rubro</code> copia o código-fonte de um componente para o seu app:</p>
 ${h.cmd('npx rubro add card')}
-<p>Os arquivos passam a fazer parte do projeto. Não há nada para importar do Rubro, e você pode alterar qualquer linha. Todos os componentes usam as cores de um só arquivo, que tem uma versão clara e uma escura: <code>theme.blood</code> em um app Blood Native e <code>theme.css</code> em um app blood-web.</p>
+<p>Os arquivos passam a fazer parte do projeto. Não há nada para importar do Rubro, e você pode alterar qualquer linha. Todos os componentes tiram a aparência de um só arquivo, com uma versão clara e uma escura: <code>theme.blood</code> em um app Blood Native e <code>theme.css</code> em um app blood-web. ${h.link('theming/', 'Um tema')} muda todos de uma vez.</p>
 
 <h2>Dois kits</h2>
 <p>Existe um só pacote e um só comando, <code>rubro</code>. Ele olha o seu app e copia a versão para Blood Native ou a versão para blood-web. Os nomes, os parâmetros e a aparência são os mesmos sempre que os dois permitem. A documentação mostra uma versão por vez, e você troca no seletor do topo da página.</p>
@@ -223,37 +223,90 @@ ${h.cmd('blood test')}`)}
 
   theming: (h) => ({
     title: 'Temas',
-    description: 'Como trocar as cores dos componentes do Rubro e usar o modo escuro.',
-    lead: 'Todos os componentes usam as cores de um só arquivo do seu app.',
+    description: 'Temas para os componentes do Rubro: escolha a cor, os cantos, as letras e o contorno, e copie o comando que grava tudo no seu app.',
+    lead: 'Escolha um, mude o que quiser e rode o comando. Ele escreve um arquivo só, e o arquivo é seu.',
+    tool: {
+      presets: 'Temas prontos',
+      about: { rubro: ['Rubro', 'Vermelho, o padrão'], breu: ['Breu', 'Preto, reto'], caju: ['Caju', 'Laranja, redondo'], mata: ['Mata', 'Verde, com serifa'], anil: ['Anil', 'Azul, discreto'], acai: ['Açaí', 'Roxo, macio'] },
+      names: { color: 'Cor', grays: 'Cinzas', corners: 'Cantos', titles: 'Títulos', text: 'Texto', outline: 'Contorno' },
+      colors: ['Vermelho', 'Laranja', 'Ocre', 'Verde', 'Azul-petróleo', 'Azul', 'Índigo', 'Roxo', 'Rosa', 'Preto'],
+      other: 'Outra cor',
+      hex: 'Cor em hexadecimal',
+      grays: { neutral: 'Neutros', tinted: 'Com a cor', warm: 'Quentes', cool: 'Frios', paper: 'Papel' },
+      letters: { system: 'Sistema', serif: 'Serifa', rounded: 'Redonda', mono: 'Mono' },
+      outlines: { none: 'Sem', thin: 'Fino', thick: 'Forte' },
+      square: 'retos',
+      view: 'Prévia',
+      caption: 'Componentes do Rubro, rodando com o blood-web e com textos em inglês. Os do Blood Native têm a mesma aparência.',
+      link: 'Copiar o link deste tema',
+      back: 'Voltar ao {name}',
+      file: 'Ver o arquivo',
+      moved: { light: 'Para dar leitura, o modo claro usa {light}.', dark: 'Para dar leitura, o modo escuro usa {dark}.', both: 'Para dar leitura, o modo claro usa {light} e o escuro usa {dark}.' },
+      rounded: 'Só os aparelhos da Apple têm letras redondas. Os outros mostram as do sistema.',
+    },
     html: `
-<h2>Trocar as cores</h2>
-${h.only('native', `<p>Edite os valores de <code>LIGHT</code> e <code>DARK</code>, em <code>src/ui/theme.blood</code>. Este exemplo troca a cor principal do modo claro:</p>
-${h.run('rubro diff theme', h.cli.native.theme, 'diff')}`)}
-${h.only('web', `<p>Edite <code>src/ui/theme.css</code>. Cada cor tem o valor claro e o escuro, nessa ordem. Este exemplo troca a cor principal do modo claro:</p>
-${h.run('rubro diff theme', h.cli.web.theme, 'diff')}`)}
-<p>Mantenha um contraste de no mínimo 4,5:1 entre a cor de destaque e a cor do texto sobre ela.</p>
+<h2>O comando</h2>
+<p>Todos os componentes tiram a aparência de um só arquivo do seu app: <code>src/ui/theme.blood</code> no Blood Native e <code>src/ui/theme.css</code> no blood-web. O <code>rubro theme</code> escreve esse arquivo e nenhum outro.</p>
+${h.cmd('npx rubro theme caju --corners 1')}
+<p>Sem o nome de um tema, ele parte do que o seu app já tem. Este muda só o contorno:</p>
+${h.cmd('npx rubro theme --outline thick')}
+${h.table([
+    ['<code>--color</code>', 'A cor principal, com seis dígitos, como <code>0A66C2</code>.'],
+    ['<code>--grays</code>', 'Os fundos e os textos: <code>neutral</code> (neutros), <code>tinted</code> (com um pouco da cor principal), <code>warm</code> (quentes), <code>cool</code> (frios) ou <code>paper</code> (branco e preto).'],
+    ['<code>--corners</code>', 'De 0 a 2. 0 é reto, 1 é a aparência do Rubro, e 2 é duas vezes mais redondo.'],
+    ['<code>--titles</code>', 'As letras dos títulos: <code>system</code> (do sistema), <code>serif</code> (com serifa), <code>rounded</code> (redondas), <code>mono</code>, ou o nome de uma fonte.'],
+    ['<code>--text</code>', 'As letras de todo o resto, com as mesmas opções.'],
+    ['<code>--outline</code>', 'A linha em volta de cards e janelas: <code>none</code> (sem), <code>thin</code> (fina) ou <code>thick</code> (forte).'],
+  ], ['Opção', 'O que ela muda'])}
+<p><code>npx rubro theme</code> sozinho lista os temas prontos e mostra o comando do tema que o seu app tem.</p>
 
-<h2>Tabela de cores</h2>
-<p>Na web, os nomes começam com <code>--rubro-</code> e têm hífen, como em <code>--rubro-on-accent</code>.</p>
+<h2>Cores que dão leitura</h2>
+<p>Você escolhe uma cor, e o comando calcula as outras para os modos claro e escuro. O texto tem contraste de no mínimo 4,5:1. Botões, bordas de campos e cores de gráficos têm no mínimo 3:1 sobre a página e sobre um card. Uma cor clara ou escura demais para isso muda só o necessário, e o comando avisa.</p>
+<p>As cores de um gráfico vêm depois da principal, em uma ordem em que as vizinhas são fáceis de distinguir, também para quem não enxerga bem o vermelho ou o verde.</p>
+
+<h2>A sua fonte</h2>
+<p>Passe o nome de uma fonte que o seu app tenha:</p>
+${h.cmd('npx rubro theme mata --titles "Playfair Display"')}
+${h.only('native', `<p>Antes, coloque a fonte no app. Em um app Expo, o plugin ${h.a('https://docs.expo.dev/versions/latest/sdk/font/', '<code>expo-font</code>')} faz isso.</p>`)}
+${h.only('web', '<p>Antes, carregue a fonte na sua página, com <code>@font-face</code> ou com um link. Enquanto ela não carrega, a página mostra a fonte do sistema.</p>')}
+
+<h2>Mudar o arquivo</h2>
+<p>Você também pode editar o arquivo. Este exemplo troca a cor principal do modo claro:</p>
+${h.only('native', h.run('rubro diff theme', h.cli.native.theme, 'diff'))}
+${h.only('web', h.run('rubro diff theme', h.cli.web.theme, 'diff'))}
+<p>A partir daí, o <code>rubro theme</code> não mexe no que você mudou, a menos que você use <code>--force</code>. Mantenha um contraste de no mínimo 4,5:1 entre a cor principal e o texto sobre ela.</p>
 ${h.palette}
-<p>A página do ${h.link('components/theme/', 'Theme')} descreve cada cor.</p>
+<p>Na web, os nomes começam com <code>--rubro-</code> e têm hífen, como em <code>--rubro-on-accent</code>. O arquivo também tem os cantos, a espessura do contorno, as letras e as cores dos gráficos. A página do ${h.link('components/theme/', 'Theme')} descreve cada valor.</p>
 
-<h2>Cores de status</h2>
-<p><code>badge</code> e <code>banner</code> usam as cores de sucesso, alerta e erro do ${h.link('components/tone/', 'Tone')}, copiado junto com eles. Edite os valores ali.</p>
+<h2>As suas views</h2>
+<p>Use as cores e as letras do mesmo arquivo, e as suas views mudam junto com o tema:</p>
+${h.only('native', h.code('let t = rubro.theme(v.env.dark)\nlet title = rubro.title_font(mut v)\nv.col("page", native.Style { flex: 1.0, background: t.page }) { v =>\n    v.text("title", "Records", native.Style { font: title, color: t.ink, font_size: 28.0 })\n}', undefined, true))}
+${h.only('web', h.code('body {\n  background: var(--rubro-page);\n  color: var(--rubro-ink);\n}\nh1 { font-family: var(--rubro-title-font); }\n.cover { border-radius: calc(20px * var(--rubro-round)); }', 'src/app.css'))}
 
 <h2>Modo escuro</h2>
 <p>Os componentes seguem a configuração do sistema, sem nenhum ajuste.</p>
-${h.only('native', `<p>Nas suas views, passe <code>v.env.dark</code> para <code>rubro.theme</code>:</p>
-${h.code('let t = rubro.theme(v.env.dark)\nv.col("page", native.Style { flex: 1.0, background: t.page }) { v => .. }', undefined, true)}`)}
-${h.only('web', `<p>Nos seus estilos, use as mesmas propriedades:</p>
-${h.code('body {\n  background: var(--rubro-page);\n  color: var(--rubro-ink);\n}', 'src/app.css')}
-<p>Para deixar a pessoa escolher, coloque <code>data-theme="light"</code> ou <code>data-theme="dark"</code> no elemento <code>html</code>.</p>`)}`,
+${h.only('web', '<p>Para deixar a pessoa escolher, coloque <code>data-theme="light"</code> ou <code>data-theme="dark"</code> no elemento <code>html</code>.</p>')}
+
+<h2>Cores de status</h2>
+<p><code>badge</code> e <code>banner</code> usam as cores de sucesso, alerta e erro do ${h.link('components/tone/', 'Tone')}, copiado junto com eles. Um tema não muda essas cores. Edite os valores ali.</p>
+
+<h2>Perto do Material e do iOS</h2>
+<p>Estes dois chegam perto de aparências que as pessoas conhecem do celular. Eles mudam as cores, os cantos e o contorno, e os componentes continuam com o mesmo tamanho e o mesmo jeito de funcionar.</p>
+<p>Perto do Material:</p>
+${h.theme('acai', { color: '6750A4', corners: 0.8 })}
+<p>Perto do iOS:</p>
+${h.theme('acai', { color: '0068DF', grays: 'cool', corners: 1.4 })}
+
+<h2>Vindo do Rubro 0.1</h2>
+<p>Antes da 0.2, o arquivo só tinha cores. Em um app dessa época, rode o comando sem o nome de um tema:</p>
+${h.cmd('npx rubro theme')}
+<p>Ele mantém as suas cores e acrescenta o resto. Depois lista os componentes de uma versão mais antiga, com o comando que atualiza todos. Se você mudou mais do que as cores, ele não escreve nada, e o <code>rubro diff theme</code> mostra o que há de novo.</p>`,
   }),
 
   components: (h) => ({
     title: 'Componentes',
     description: `Os ${h.count} componentes do Rubro e as cores deles, com demonstração, exemplos e referência da API.`,
-    lead: `${h.counts.native} componentes para Blood Native e ${h.counts.web} para blood-web, e os dois arquivos com as cores deles. Todos os estados dos nativos estão no ${h.a(h.catalog, 'catálogo')}.`,
+    lead: `${h.counts.native} componentes para Blood Native e ${h.counts.web} para blood-web, e os dois arquivos com a aparência deles. Todos os estados dos nativos estão no ${h.a(h.catalog, 'catálogo')}.`,
   }),
 
   contributing: (h) => ({
@@ -277,7 +330,7 @@ ${h.cmd('npm run new countdown')}
 <ul>
 <li>É útil em muitos apps.</li>
 <li>Ocupa um só arquivo e depende apenas do <code>theme</code> ou de componentes listados em <code>needs</code>.</li>
-<li>Usa as cores do <code>theme</code> ou do <code>tone</code> e funciona nos modos claro e escuro.</li>
+<li>As cores, os cantos, o contorno e as letras vêm do <code>theme</code>, e as cores de status, do <code>tone</code>. Funciona nos modos claro e escuro.</li>
 <li>As áreas de toque têm no mínimo 48 pontos, ou 44 pixels na web, e o layout aceita texto grande.</li>
 <li>O leitor de tela lê o nome, a função e o estado dele.</li>
 <li>Cada função pública tem um comentário <code>///</code> e testes.</li>

@@ -8,7 +8,7 @@ pub enum InputState { Ready, Disabled, Error(str) }
 
 /// Some help under an input.
 pub fn note<Msg>(mut v: native.View<Msg>, key: str, text: str) {
-    v.text(key, text, native.Style { color: theme(v.env.dark).soft, ..NOTE_TEXT })
+    v.text(key, text, native.Style { font: text_font(mut v), color: theme(v.env.dark).soft, ..NOTE_TEXT })
 }
 
 /// What is wrong with an input. The mark says so without the color, and TalkBack
@@ -18,7 +18,7 @@ pub fn note_error<Msg>(mut v: native.View<Msg>, key: str, text: str) {
     let _ = v.begin(key, native.V_VIEW, native.Style { dir: .Row, gap: 6.0 })
     v.label(text)
     if v.env.platform is .Android { v.set_str(v.parent(), v.name("accessibilityLiveRegion"), "polite") }
-    v.text("mark", "!", native.Style { color: t.danger, weight: .Bold, ..NOTE_TEXT })
-    v.text("text", text, native.Style { color: t.danger, ..NOTE_TEXT })
+    v.text("mark", "!", native.Style { font: text_font(mut v), color: t.danger, weight: .Bold, ..NOTE_TEXT })
+    v.text("text", text, native.Style { font: text_font(mut v), color: t.danger, ..NOTE_TEXT })
     v.close()
 }

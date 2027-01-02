@@ -5,10 +5,11 @@
   margin: 0;
   padding: 7px 13px;
   border: 1px solid transparent;
-  border-radius: 18px;
+  border-radius: calc(18px * var(--rubro-round));
   background: var(--rubro-fill);
   color: var(--rubro-ink);
   font: inherit;
+  font-family: var(--rubro-text-font);
   font-size: 0.9375rem;
   font-weight: 500;
   line-height: 1.34;

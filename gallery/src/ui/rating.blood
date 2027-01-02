@@ -15,7 +15,7 @@ pub fn rating<Msg>(mut v: native.View<Msg>, key: str, label: str, stars: u64, st
     let _ = v.begin(key, native.V_VIEW, native.Style {})
     defer v.close()
     if v.skips() { return }
-    v.text("label", label, native.Style { font_size: 15.0, line_height: 21.0, weight: .Medium, color: t.ink })
+    v.text("label", label, native.Style { font: text_font(mut v), font_size: 15.0, line_height: 21.0, weight: .Medium, color: t.ink })
     if state is .Error(text) { note_error(mut v, "error", text) }
     // The margin puts the first star under the label: around it is room for the finger.
     let row = v.begin("stars", native.V_VIEW, native.Style { dir: .Row, wrap: true, margin_x: -8.0 })

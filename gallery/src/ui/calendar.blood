@@ -51,7 +51,7 @@ pub fn calendar<Msg>(mut v: native.View<Msg>, key: str, page: CalendarPage, open
     let after = month.months(1)
     let _ = v.begin("head", native.V_VIEW, native.Style { dir: .Row, align: .Center })
     calendar_arrow(mut v, "before", false, "$MONTH_BEFORE, ${month_text(before)}", page.first.order() < month.order(), turn(before))
-    let title = v.begin("title", native.V_TEXT, native.Style { flex: 1.0, font_size: 17.0, line_height: 23.0, weight: .Semibold, text_align: .Center, color: t.ink })
+    let title = v.begin("title", native.V_TEXT, native.Style { font: title_font(mut v), flex: 1.0, font_size: 17.0, line_height: 23.0, weight: .Semibold, text_align: .Center, color: t.ink })
     if v.env.platform is .Ios { v.set_bool(title, native.K_ACCESSIBLE, true) }
     if v.env.platform is .Android { v.set_str(title, v.name("accessibilityLiveRegion"), "polite") }
     v.role(.Header)
@@ -63,7 +63,7 @@ pub fn calendar<Msg>(mut v: native.View<Msg>, key: str, page: CalendarPage, open
     let names = v.begin("names", native.V_VIEW, native.Style { dir: .Row })
     v.set_str(names, v.name("importantForAccessibility"), "no-hide-descendants")
     v.set_bool(names, v.name("accessibilityElementsHidden"), true)
-    for i in 0..7 { v.text("$i", WEEKDAYS_SHORT[(i + WEEK_START) % 7], native.Style { flex: 1.0, font_size: 13.0, line_height: 18.0, weight: .Medium, text_align: .Center, color: t.soft }) }
+    for i in 0..7 { v.text("$i", WEEKDAYS_SHORT[(i + WEEK_START) % 7], native.Style { font: text_font(mut v), flex: 1.0, font_size: 13.0, line_height: 18.0, weight: .Medium, text_align: .Center, color: t.soft }) }
     v.close()
     let today = Day.of(v.clock())
     let blank = (month.weekday() + 7 - WEEK_START) % 7
@@ -93,9 +93,10 @@ priv fn calendar_day<Msg>(mut v: native.View<Msg>, day: Day, on: bool, today: bo
     v.set_json(cell, native.K_ACCESSIBILITY_STATE, "{\"selected\":$on,\"disabled\":${!works}}")
     if v.skips() { return }
     let paint = if !on { native.CLEAR } else if works { t.accent } else { t.soft }
-    let _ = v.begin("disc", native.V_VIEW, native.Style { min_width: 40.0, min_height: 40.0, align: .Center, justify: .Center, radius: 20.0, background: paint, border_width: if today { 1.5 } else { 0.0 }, border_color: if on { paint } else { t.soft } })
+    let _ = v.begin("disc", native.V_VIEW, native.Style { min_width: 40.0, min_height: 40.0, align: .Center, justify: .Center, radius: 20.0 * std.num.min(t.round, 1.0), background: paint, border_width: if today { 1.5 } else { 0.0 }, border_color: if on { paint } else { t.soft } })
     // A line through a closed day, so it does not depend on the color.
     v.text("text", "${day.day}", native.Style {
+        font: text_font(mut v)
         font_size: 16.0
         line_height: 22.0
         weight: if on || today { .Bold } else { .Regular }
