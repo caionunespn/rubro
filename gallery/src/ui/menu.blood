@@ -27,7 +27,7 @@ pub fn menu<Msg: std.Clone + std.Storable>(mut v: native.View<Msg>, key: str, ti
             v.label(items[i].title)
             v.set_json(one, native.K_ACCESSIBILITY_STATE, "{\"disabled\":$off}")
             if items[i].icon is .Some(what) { icon(mut v, "icon", what, 22.0, if off { t.soft.fade(0.5) } else { color }) }
-            v.text("title", items[i].title, native.Style { flex: 1.0, font_size: 17.0, line_height: 24.0, color })
+            v.text("title", items[i].title, native.Style { font: text_font(mut v), flex: 1.0, font_size: 17.0, line_height: 24.0, color })
             v.close()
         }
         v.close()

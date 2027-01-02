@@ -1,0 +1,75 @@
+namespace app.rubro
+
+/// A part of a `gauge` up to the value `to`, such as "High" in the color of `Danger`.
+pub struct GaugeBand {
+    pub to: f64
+    pub name: str
+    pub tone: Tone = .Neutral
+}
+
+/// How a `gauge` looks. `low` and `high` are its ends. It is open at the bottom, or a `whole`
+/// circle. With `bands`, it has the color and the name of the one where the value is.
+pub struct GaugeLook {
+    pub size: f32 = 200.0
+    pub low: f64 = 0.0
+    pub high: f64 = 100.0
+    pub whole: bool = false
+    pub bands: Vec<GaugeBand> = []
+}
+
+/// One value between two ends, such as how full a disk is. `label` is what a screen reader
+/// calls it, and `shown` writes a value:
+/// `rubro.gauge(mut v, "disk", "Disk", 72.0, rubro.GaugeLook {}, { n => "${rubro.chart_number(n)}%" })`.
+pub fn gauge<Msg: std.Storable>(mut v: web.View<Msg>, key: str, label: str, value: f64, look: GaugeLook, shown: |f64| -> str) {
+    let band = gauge_band(look.bands, value)
+    let text = if value.is_finite() { shown(value) } else { CHART_MISSING.clone() }
+    let name = if band is .Some(i) { look.bands[i].name.clone() } else { "" }
+    let class = if band is .Some(i) { "rubro-gauge rubro-gauge-band ${tone(look.bands[i].tone)}" } else { "rubro-gauge" }
+    let said = if name.is_empty() { "$label, $text" } else { "$label, $text, $name" }
+    v.div(key: key, class: class, role: "img", label: said) { v =>
+        v.attr("style", "width: ${look.size}px")
+        let (start, turn) = gauge_turn(look.whole)
+        let share = gauge_share(value, look.low, look.high)
+        v.el("svg", class: if look.whole { "rubro-gauge-arcs rubro-gauge-whole" } else { "rubro-gauge-arcs" }) { v =>
+            v.attr("viewBox", "0 0 1200 1200")
+            gauge_arc(mut v, "track", "rubro-gauge-track", start, turn)
+            if share > 0.0 { gauge_arc(mut v, "done", "rubro-gauge-done", start, share * turn) }
+            // A little room where a band ends.
+            let ends = ""
+            for one in look.bands {
+                let at = gauge_share(one.to, look.low, look.high)
+                if at <= 0.0 || at >= 1.0 { continue }
+                let (from, to) = (chart_turn(600.0, 500.0, start + at * turn), chart_turn(600.0, 600.0, start + at * turn))
+                chart_step(mut ends, "M", from.x, from.y)
+                chart_step(mut ends, "L", to.x, to.y)
+            }
+            if !ends.is_empty() { v.el("path", class: "rubro-gauge-ends") { v => v.attr("d", ends) } }
+        }
+        chart_middle(mut v, look.size * 5.0 / 6.0 - 24.0, text, name, "rubro-gauge-name")
+        if !look.whole { for end in [look.low, look.high] { v.span(class: "rubro-gauge-end") { v => v.text(shown(end)) } } }
+    }
+}
+
+// The outline of a whole circle, of which a dash shows a share.
+priv fn gauge_arc<Msg: std.Storable>(mut v: web.View<Msg>, name: str, class: str, start: f32, share: f32) {
+    v.el("circle", key: name, class: class) { v =>
+        v.attr("cx", "600")
+        v.attr("cy", "600")
+        v.attr("r", "550")
+        v.attr("pathLength", "1")
+        v.attr("style", "rotate: ${start - 0.25}turn; stroke-dasharray: $share 1")
+    }
+}
+
+// The band of a value: the first that goes as far, or the last.
+fn gauge_band(bands: Vec<GaugeBand>, value: f64) -> Option<u64> {
+    if bands.is_empty() || !value.is_finite() { return .None }
+    for i in 0..bands.len() { if value <= bands[i].to { return .Some(i) } }
+    .Some(bands.len() - 1)
+}
+
+// How far a value is from the low end, from 0 to 1.
+fn gauge_share(value: f64, low: f64, high: f64) -> f32 { if value.is_finite() && high > low { std.num.clamp((value - low) / (high - low), 0.0, 1.0).to_f32() } else { 0.0 } }
+
+// Where it begins and how much of a turn it takes.
+fn gauge_turn(whole: bool) -> (f32, f32) { if whole { (0.0, 1.0) } else { (-0.375, 0.75) } }

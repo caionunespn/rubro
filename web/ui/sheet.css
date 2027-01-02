@@ -5,22 +5,24 @@
   max-width: none;
   max-height: min(85dvh, var(--rubro-seen, 100dvh) - 12px);
   margin: 0;
-  border-radius: 24px 24px 0 0;
+  border-width: var(--rubro-edge-width) 0 0;
+  border-radius: calc(24px * var(--rubro-round)) calc(24px * var(--rubro-round)) 0 0;
 }
 .rubro-sheet[open] { display: flex; }
 
 .rubro-sheet-header { flex: none; display: flex; align-items: center; gap: 12px; padding: 24px 20px 14px; }
-.rubro-sheet-title { flex: 1; min-width: 0; margin: 0; font-size: 1.25rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.rubro-sheet-title { flex: 1; min-width: 0; margin: 0; font-family: var(--rubro-title-font); font-size: 1.25rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
 .rubro-sheet-close {
   flex: none;
   position: relative;
   margin: 0;
   padding: 8px 14px;
   border: 0;
-  border-radius: 18px;
+  border-radius: calc(18px * var(--rubro-round));
   background: var(--rubro-fill);
   color: var(--rubro-ink);
   font: inherit;
+  font-family: var(--rubro-text-font);
   font-size: 0.9375rem;
   font-weight: 500;
   line-height: 1.34;
@@ -45,7 +47,7 @@
 }
 
 @media (min-width: 640px) {
-  .rubro-sheet { inset: 0 0 var(--rubro-hidden, 0px); width: min(480px, 100% - 48px); height: fit-content; margin: auto; border-radius: 24px; }
+  .rubro-sheet { inset: 0 0 var(--rubro-hidden, 0px); width: min(480px, 100% - 48px); height: fit-content; margin: auto; border-width: var(--rubro-edge-width); border-radius: calc(24px * var(--rubro-round)); }
 
   /* A menu or a list hangs from the button that opened it, and the page stays bright. */
   .rubro-sheet[data-placed] {
@@ -55,8 +57,8 @@
     max-width: min(max(360px, var(--rubro-wide)), 100% - 16px);
     max-height: min(420px, 100dvh - 16px);
     margin: 0;
-    border: 1px solid var(--rubro-line);
-    border-radius: 16px;
+    border: max(1px, var(--rubro-edge-width)) solid var(--rubro-edge);
+    border-radius: calc(16px * var(--rubro-round));
     box-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
   }
   .rubro-sheet[data-placed]::backdrop { background: transparent; }

@@ -15,6 +15,7 @@ pub fn modal<Msg: std.Clone + std.Storable>(mut v: native.View<Msg>, key: str, l
 pub fn modal_title<Msg>(mut v: native.View<Msg>, look: native.Style, text: str) {
     let _ = v.begin("title", native.V_TEXT, native.Style {
         color: if look.color.argb == 0 { theme(v.env.dark).ink } else { look.color }
+        font: if look.font is .System { title_font(mut v) } else { look.font }
         font_size: if look.font_size == native.UNSET { 20.0 } else { look.font_size }
         line_height: if look.line_height == native.UNSET { 26.0 } else { look.line_height }
         weight: if look.weight is .Auto { .Semibold } else { look.weight }
@@ -44,6 +45,7 @@ priv fn modal_window<Msg: std.Clone + std.Storable>(mut v: native.View<Msg>, key
             v.set_name(screen, native.K_STACK_PRESENTATION, native.S_TRANSPARENT_MODAL)
             v.set_name(screen, native.K_STACK_ANIMATION, native.S_FADE)
         }
+        let t = theme(dark)
         // The window stays above the keyboard, for an input in it.
         let covered = std.num.max(v.env.bottom, v.env.keyboard)
         v.col("middle", native.Style { flex: 1.0, align: .Center, justify: .Center, padding_x: 24.0, padding_top: v.env.top + 24.0, padding_bottom: covered + 24.0 }) { v =>
@@ -58,8 +60,10 @@ priv fn modal_window<Msg: std.Clone + std.Storable>(mut v: native.View<Msg>, key
                 width_pct: 100.0
                 max_width: if look.max_width == native.UNSET { 400.0 } else { look.max_width }
                 shrink: 1.0
-                radius: if look.radius == native.UNSET { 24.0 } else { look.radius }
-                background: if look.background.argb == 0 { theme(v.env.dark).card } else { look.background }
+                radius: if look.radius == native.UNSET { 24.0 * t.round } else { look.radius }
+                background: if look.background.argb == 0 { t.card } else { look.background }
+                border_width: if look.border_width == native.UNSET { t.edge_width } else { look.border_width }
+                border_color: if look.border_color.argb == 0 { t.edge } else { look.border_color }
                 overflow: .Hidden
                 ..look
             }, body)

@@ -1,0 +1,100 @@
+namespace app.rubro
+
+const RADAR_NAMES: [str; 5] = ["Sound", "Price", "Looks", "Build", "Weight"]
+
+priv fn radar_data() -> Vec<Series> {
+    [
+        Series { name: "Deck", values: [9.0, 4.0, 7.0, 8.0, 6.0] }
+        Series { name: "Mini", values: [6.0, 9.0, GAP, 5.0, 8.0] }
+    ]
+}
+
+priv fn radar_told(to: ChartState) -> Sent { .Moved(if to.at is .Some(at) { at + 1 } else { 0 }, to.hidden) }
+
+priv fn draw_radar(s: ChartState, mut v: web.View<Sent>) {
+    radar_chart(mut v, "players", "Record players", RADAR_NAMES.to_vec(), radar_data(), s, RadarLook {}, { n => chart_number(n) }, { to => radar_told(to) })
+}
+
+priv fn radar_html(s: ChartState) -> str { html_of({ v => draw_radar(s, mut v) }) }
+
+test "radar_rows, radar_line and radar_net build shapes and grid" {
+    let shown = radar_rows(radar_data(), ChartState {})
+    assert shown.len() == 2 && shown[0] == [9.0, 4.0, 7.0, 8.0, 6.0] && shown[1].len() == 5
+    let hidden = radar_rows(radar_data(), ChartState { hidden: 1 })
+    assert hidden[0].is_empty() && hidden[1].len() == 5
+
+    let scale = ChartScale.of(0.0, 10.0)
+    let closed = radar_line([9.0, 4.0, 7.0, 8.0, 6.0], scale, 5, 200.0, 200.0)
+    assert closed.ends_with("Z") && times(closed, "M") == 1 && times(closed, "L") == 4
+
+    let open = radar_line([6.0, 9.0, GAP, 5.0, 8.0], scale, 5, 200.0, 200.0)
+    assert !open.ends_with("Z") && times(open, "M") == 1 && times(open, "L") == 3
+
+    let split = radar_line([8.0, GAP, 6.0, GAP], scale, 4, 200.0, 200.0)
+    assert !split.ends_with("Z") && times(split, "M") == 2
+
+    assert radar_line([GAP, GAP, GAP], scale, 3, 200.0, 200.0).is_empty()
+    assert radar_line([5.0, 6.0], scale, 0, 200.0, 200.0).is_empty()
+
+    let net = radar_net(scale, 5, 200.0, 200.0)
+    assert times(net, "Z") == scale.steps()
+    assert times(net, "M") == scale.steps() + 5
+    assert radar_net(scale, 0, 200.0, 200.0).is_empty()
+}
+
+test "a radar side that is read shows its values, dots and open vs closed shapes" {
+    let plain = radar_html(ChartState {})
+    assert !plain.contains("rubro-chart-tip") && !plain.contains("rubro-radar-side")
+    assert plain.contains("data-how=\"turn\"") && plain.contains("data-all=\"5\"")
+    assert plain.contains("rubro-chart-stroke rubro-radar-whole rubro-chart-color-1")
+    assert plain.contains("class=\"rubro-chart-stroke rubro-chart-color-2\"")
+
+    let html = radar_html(ChartState { at: .Some(1) })
+    assert html.contains("data-at=\"1\"") && html.contains("rubro-radar-side") && html.contains("rubro-radar-read")
+    assert times(html, "rubro-chart-dot-read") == 2
+    assert html.contains("rubro-chart-tip-name\">Price<")
+    assert html.contains("<strong>4</strong><span>Deck</span>") && html.contains("<strong>9</strong><span>Mini</span>")
+
+    let gap = radar_html(ChartState { at: .Some(2) })
+    assert times(gap, "rubro-chart-dot-read") == 1
+    assert gap.contains("<strong>7</strong><span>Deck</span>") && gap.contains("<strong>–</strong><span>Mini</span>")
+}
+
+test "the radar tooltip stays in the corner away from the selected side" {
+    let right_side = radar_html(ChartState { at: .Some(1) })
+    assert right_side.contains("class=\"rubro-chart-tip\"") && !right_side.contains("rubro-chart-tip-before")
+    assert radar_html(ChartState { at: .Some(4) }).contains("class=\"rubro-chart-tip rubro-chart-tip-before\"")
+    assert radar_html(ChartState { at: .Some(0) }).contains("class=\"rubro-chart-tip rubro-chart-tip-before\"")
+}
+
+// In this order: a key, the focus (which begins at the top), its end, `chart.js`, and the legend.
+test "the keys, script and legend read a radar side and hide a series without hiding the last" {
+    assert sent_with("2", { _, v => draw_radar(ChartState {}, mut v) }) == [.Moved(3, 0), .Moved(1, 0), .Moved(0, 0), .Moved(3, 0), .Moved(0, 1), .Moved(0, 2)]
+    assert sent_with("9", { _, v => draw_radar(ChartState { at: .Some(1), hidden: 1 }, mut v) }) == [.Moved(2, 1), .Moved(0, 1), .Moved(0, 1), .Moved(2, 0), .Moved(2, 1)]
+
+    let hidden = radar_html(ChartState { hidden: 1 })
+    assert !hidden.contains("rubro-chart-stroke rubro-radar-whole rubro-chart-color-1")
+    assert hidden.contains("class=\"rubro-chart-stroke rubro-chart-color-2\"")
+    assert times(hidden, "aria-checked=\"false\"") == 1 && times(hidden, "aria-checked=\"true\"") == 1
+}
+
+test "an empty or all-gap radar chart says so, and out-of-range state hides the tip" {
+    let gaps = html_of({ v => radar_chart(mut v, "none", "Nothing", RADAR_NAMES.to_vec(), [Series { name: "Deck", values: [GAP, GAP, GAP, GAP, GAP] }], ChartState {}, RadarLook {}, { n => chart_number(n) }, { to => radar_told(to) }) })
+    assert gaps.contains(">$CHART_EMPTY<") && !gaps.contains("type=\"range\"") && !gaps.contains("rubro-chart-tip")
+
+    let empty = html_of({ v => radar_chart(mut v, "empty", "Empty", [], [], ChartState {}, RadarLook {}, { n => chart_number(n) }, { to => radar_told(to) }) })
+    assert empty.contains(">$CHART_EMPTY<") && !empty.contains("type=\"range\"")
+
+    let past = radar_html(ChartState { at: .Some(9) })
+    assert !past.contains("rubro-chart-tip") && !past.contains("rubro-radar-side") && !past.contains("rubro-chart-dot-read")
+}
+
+test "a screen reader hears the radar chart summary and each side" {
+    let html = radar_html(ChartState { at: .Some(2) })
+    assert html.contains("aria-label=\"Record players. Deck: lowest 4 (Price), highest 9 (Sound), last 6 (Weight). Mini: lowest 5 (Build), highest 9 (Price), last 8 (Weight)\"")
+    assert html.contains("aria-valuetext=\"Looks. Deck: 7, Mini: no value\"")
+    assert radar_html(ChartState {}).contains("aria-valuetext=\"Sound. Deck: 9, Mini: 6\"")
+
+    let gaps = html_of({ v => radar_chart(mut v, "none", "Nothing", RADAR_NAMES.to_vec(), [Series { name: "Deck", values: [GAP, GAP, GAP, GAP, GAP] }], ChartState {}, RadarLook {}, { n => chart_number(n) }, { to => radar_told(to) }) })
+    assert gaps.contains("<span class=\"rubro-unseen\">Nothing. Deck: No data</span>")
+}

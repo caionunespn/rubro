@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { newApp, rubro } from './app.mjs'
+import { newApp, newWebApp, rubro } from './app.mjs'
 
 const read = (app, path) => readFileSync(app.at(path), 'utf8')
 
@@ -120,7 +120,97 @@ test('mistakes get an answer and exit code 1', (t) => {
 })
 
 test('list, version and help', () => {
-  assert.match(rubro('list').out, /^card +\S/m)
+  const listed = rubro('list').out
+  assert.match(listed, /^card +\S/m)
+  assert.match(listed, /^Charts:\nbar_chart +\S/m)
   assert.match(rubro('--version').out, /^\d+\.\d+\.\d+$/)
   assert.match(rubro().out, /rubro add <name/)
+})
+
+const KITS = { native: { theme: 'src/ui/theme.blood', old: 'theme-0.1.blood', accent: 'accent: native.rgb(0x1F6A45)', mine: ['0xC4122F', '0x0055FF'] }, web: { theme: 'ui/theme.css', old: 'theme-0.1.css', accent: '--rubro-accent: light-dark(#1f6a45, #6cc495)', mine: ['#c4122f', '#0055ff'] } }
+const oldTheme = (kit) => readFileSync(new URL(KITS[kit].old, import.meta.url), 'utf8').replaceAll('\r\n', '\n')
+
+for (const [kit, { theme, accent, mine }] of Object.entries(KITS)) {
+  const open = (t) => (kit === 'web' ? newWebApp(t) : newApp(t))
+
+  test(`theme changes the look of an app for ${kit}, and the other commands know it`, (t) => {
+    const app = open(t)
+    const go = (...args) => rubro(...args, '--project', app.root)
+    assert.match(go('theme', 'mata').out, /^added +\S+theme/)
+    assert.ok(read(app, theme).includes(accent))
+    assert.match(go('add', 'card').out, /same +\S+theme/)
+    assert.match(go('diff').out, /theme[.\w]*: same/)
+    assert.match(go('theme', 'mata').out, /^same /)
+    // Without a name, it starts from the theme that the app has.
+    assert.match(go('theme', '--corners', '0').out, /^updated /)
+    assert.ok(read(app, theme).includes('npx rubro theme mata --corners 0`'))
+    assert.ok(read(app, theme).includes(accent))
+    go('theme', 'caju')
+    assert.ok(read(app, theme).includes('npx rubro theme caju`'))
+    go('theme', 'rubro')
+    assert.doesNotMatch(read(app, theme), /npx rubro theme \w/)
+  })
+
+  test(`theme never replaces what you changed for ${kit}`, (t) => {
+    const app = open(t)
+    const go = (...args) => rubro(...args, '--project', app.root)
+    go('theme', 'mata')
+    const changed = read(app, theme).replace(/1f6a45/i, '004422')
+    app.write(theme, changed)
+    const { code, err } = go('theme', 'caju')
+    assert.equal(code, 1)
+    assert.match(err, /you changed \S+theme.*by hand/)
+    assert.match(go('add', 'card').out, /kept +\S+theme/)
+    assert.match(go('theme').out, /^kept /)
+    assert.equal(read(app, theme), changed)
+    // It is compared with the theme it came from, not with the one of Rubro.
+    const diff = go('diff', 'theme').out.split('\n').filter((line) => /^[-+] /.test(line))
+    assert.equal(diff.length, 2)
+    assert.match(go('theme', 'caju', '--force').out, /^replaced /)
+  })
+
+  test(`theme brings one from before 0.2 up to date for ${kit}, with its colors`, (t) => {
+    const app = open(t)
+    const go = (...args) => rubro(...args, '--project', app.root)
+    app.write(theme, oldTheme(kit).replaceAll('\n', '\r\n'))
+    assert.match(go('add', 'card').out, /updated +\S+theme/)
+    app.write(theme, oldTheme(kit).replace(...mine))
+    assert.match(go('add', 'card').out, /kept +\S+theme[^]*from before Rubro 0\.2[^]*`rubro theme` keeps your colors/)
+    assert.match(go('diff', 'theme').out, /`rubro theme` keeps your colors/)
+    assert.match(go('theme', 'caju').err, /`rubro theme` alone keeps your colors/)
+    assert.match(go('theme').out, /^updated +\S+theme\S+, with your colors/)
+    assert.ok(read(app, theme).includes(mine[1]))
+    assert.match(read(app, theme), /round: 1/)
+    // With more than colors changed, nobody can know what to keep.
+    app.write(theme, `${oldTheme(kit).replace(...mine)}\n/* mine */\n`)
+    assert.match(go('add', 'card').out, /`rubro diff theme` shows what is new/)
+    assert.match(go('theme').out, /^kept [^]*more than its colors/)
+  })
+}
+
+test('theme says what the command cannot show', (t) => {
+  const app = newApp(t)
+  const go = (...args) => rubro(...args, '--project', app.root)
+  assert.match(go('theme').out, /^added [^]*mata +Green[^]*This app has `npx rubro theme rubro`/)
+  assert.match(go('theme', 'rubro', '--color', 'FFD400').out, /FFD400 is hard to read there, so the main color is [0-9A-F]{6} in light mode\./)
+  assert.match(go('theme', 'rubro', '--titles', 'Playfair Display', '--text', 'rounded').out, /rounded letters[^]*load "Playfair Display"/)
+  app.write('src/ui/item.blood', readFileSync(new URL('item-0.1.4.blood', import.meta.url), 'utf8'))
+  assert.match(go('theme', 'mata').out, /From an older version[^]*`rubro add item` updates them/)
+})
+
+test('mistakes in a theme get an answer, and nothing is written', (t) => {
+  const app = newApp(t)
+  const cases = [
+    [['theme', 'crimson'], /no theme called "crimson"/],
+    [['theme', 'mata', 'caju'], /one theme/],
+    [['theme', '--color', 'green'], /--color cannot be "green"/],
+    [['theme', '--colour', '0A66C2'], /--colour/],
+    [['add', 'card', '--color', '0A66C2'], /--color is for `rubro theme`/],
+  ]
+  for (const [args, message] of cases) {
+    const { code, err } = rubro(...args, '--project', app.root)
+    assert.equal(code, 1, args.join(' '))
+    assert.match(err, message)
+  }
+  assert.ok(!existsSync(app.at('src/ui')))
 })

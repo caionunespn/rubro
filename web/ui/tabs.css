@@ -10,6 +10,7 @@
   background: linear-gradient(var(--rubro-line), var(--rubro-line)) bottom / 100% 1px no-repeat border-box;
   color: var(--rubro-soft);
   font: inherit;
+  font-family: var(--rubro-text-font);
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.375;
@@ -21,6 +22,6 @@
 @media (hover: hover) { .rubro-tab:hover { color: var(--rubro-ink); } }
 .rubro-tab:active { opacity: 0.6; }
 .rubro-tab:disabled { color: var(--rubro-soft); cursor: default; opacity: 0.5; }
-.rubro-tab:focus-visible { outline-offset: -2px; border-radius: 6px; }
+.rubro-tab:focus-visible { outline-offset: -2px; border-radius: calc(6px * var(--rubro-round)); }
 .rubro-tabs-panel { min-width: 0; padding-top: 16px; }
 @media (forced-colors: active) { .rubro-tab:not([aria-selected="true"]) { border-bottom-color: Canvas; } .rubro-tab[aria-selected="true"] { border-bottom-color: Highlight; } }

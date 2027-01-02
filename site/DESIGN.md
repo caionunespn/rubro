@@ -34,7 +34,7 @@ The site is an app of blood-web that uses Rubro: its colors are those of `web/ui
 ## Copy
 
 - Documentation voice: say what it is, then how to use it. No slogans, metaphors or asides.
-- Headings are the words people search for: Installation, Usage, Theming, API reference, Accessibility.
+- Headings are the words people search for: Installation, Usage, Themes, API reference, Accessibility.
 - A component page has one order: description, demo, Installation, Usage, API reference, Accessibility, Source.
 - Component names are capitalized in menus and titles (Button) and lower case in code (`button`).
 
@@ -47,6 +47,7 @@ The site is an app of blood-web that uses Rubro: its colors are those of `web/ui
 
 - A thin neutral line separates the menu from the page. The menu shows its scrollbar only under the pointer or with keyboard focus. Each page ends with the symbol, which fills once when it comes into view. With reduced motion it does not animate.
 - A demo is always the real component in the phone, never a picture of it. Only the list of components has pictures, and each one links to its demo.
+- The page of themes shows colors that are not ours, so its controls are in ink, and only the command is red. What it shows is made by the code of `rubro theme`, never by a copy of it.
 - Groups are made with space and thin lines. A box is for code, or for a note people must not miss.
 - No blood, drops, gradients or glow. The level in the mark is the only reference.
 - The Copy button never covers code.

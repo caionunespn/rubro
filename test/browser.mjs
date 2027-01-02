@@ -192,6 +192,95 @@ test('a mouse drags a row, and two presses do the same without a drag', async ()
   assert.deepEqual(await phone.read(songs), before)
 })
 
+const tip = `document.querySelector('.rubro-chart-tip-name')?.textContent ?? 'nothing'`
+
+test('a mouse reads the points of a chart on its way, and closes them when it leaves', async () => {
+  await desktop.show('line_chart')
+  const { x, y, width } = await desktop.read(`document.querySelector('.rubro-chart-plot').getBoundingClientRect().toJSON()`)
+  await desktop.drag([x + width, y + 90], [x, y + 90])
+  assert.equal(await desktop.read(tip), 'Jan')
+  await desktop.press(x, y - 60)
+  assert.equal(await desktop.read(tip), 'nothing')
+})
+
+test('a finger reads a chart too: a second press closes it, and a scroll of the page takes it back', async () => {
+  await phone.show('line_chart')
+  const finger = async (type, share) => {
+    await phone.read(`(() => {
+      const plot = document.querySelector('.rubro-chart-plot')
+      const { x, y, width } = plot.getBoundingClientRect()
+      plot.dispatchEvent(new PointerEvent('pointer${type}', { bubbles: true, isPrimary: true, pointerType: 'touch', clientX: x + width * ${share}, clientY: y + 90 }))
+      return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())))
+    })()`)
+    return phone.read(tip)
+  }
+  assert.equal(await finger('down', 0), 'Jan')
+  assert.equal(await finger('up', 0), 'Jan')
+  assert.equal(await finger('down', 0.9), 'Nov')
+  assert.equal(await finger('move', 1), 'Dec')
+  assert.equal(await finger('cancel', 1), 'Jan')
+  await finger('down', 0)
+  assert.equal(await finger('up', 0), 'nothing')
+})
+
+test('a chart writes its lines again when one of them is hidden, and keeps them when a point is read', async () => {
+  await desktop.show('line_chart')
+  const lines = `[...document.querySelectorAll('.rubro-chart-svg')].at(-1).innerHTML`
+  const before = await desktop.read(lines)
+  await desktop.read(`[...document.querySelectorAll('.rubro-chart-read')].at(-1).focus()`)
+  await desktop.key('ArrowLeft')
+  assert.equal(await desktop.read(tip), 'Sat')
+  assert.equal(await desktop.read(lines), before)
+  await desktop.click('Samba')
+  const without = await desktop.read(lines)
+  assert.ok(without !== before && !without.includes('rubro-chart-color-1'))
+  await desktop.click('Samba')
+  assert.equal(await desktop.read(lines), before)
+})
+
+test('pie, radar, candle and scatter charts read with the keyboard and the mouse', async () => {
+  await desktop.show('pie_chart')
+  await desktop.read(`document.querySelector('.rubro-chart-read').focus()`)
+  await desktop.key('ArrowRight')
+  assert.equal(await desktop.read(`document.querySelector('.rubro-pie-row-read .rubro-pie-name')?.textContent`), 'Soul')
+  assert.equal(await desktop.read(`document.querySelector('.rubro-chart-middle > strong')?.textContent`), '862')
+
+  await desktop.show('radar_chart')
+  await desktop.read(`document.querySelector('.rubro-chart-read').focus()`)
+  await desktop.key('ArrowRight')
+  assert.equal(await desktop.read(tip), 'Build')
+
+  await desktop.show('candle_chart')
+  const { x, y, width } = await desktop.read(`document.querySelector('.rubro-chart-plot').getBoundingClientRect().toJSON()`)
+  await desktop.drag([x + 4, y + 90], [x + width - 4, y + 90])
+  assert.equal(await desktop.read(tip), 'Dec 23')
+
+  await desktop.show('scatter_chart')
+  await desktop.read(`document.querySelector('.rubro-chart-read').focus()`)
+  await desktop.key('ArrowRight')
+  assert.notEqual(await desktop.read(tip), 'nothing')
+})
+
+test('the arrow keys go in both directions in a heatmap and a heat calendar', async () => {
+  await desktop.show('heatmap')
+  await desktop.read(`document.querySelector('.rubro-chart-read').focus()`)
+  const first = await desktop.read(tip)
+  assert.notEqual(first, 'nothing')
+  await desktop.key('ArrowUp')
+  const up = await desktop.read(tip)
+  assert.notEqual(up, first)
+  await desktop.key('ArrowLeft')
+  const left = await desktop.read(tip)
+  assert.notEqual(left, up)
+
+  await desktop.show('heat_calendar')
+  await desktop.read(`document.querySelector('.rubro-chart-read').focus()`)
+  const lastDay = await desktop.read(tip)
+  assert.notEqual(lastDay, 'nothing')
+  await desktop.key('ArrowLeft')
+  assert.notEqual(await desktop.read(tip), lastDay)
+})
+
 test('a text is edited where it stands: Enter keeps it, Escape does not, and an empty one says why', async () => {
   await desktop.show('editable')
   const input = `document.querySelector('.rubro-editable-input')`

@@ -1,0 +1,189 @@
+namespace app.rubro
+
+const BAR_NAMES: [str; 5] = ["Jan", "Feb", "Mar", "Apr", "May"]
+
+@derive(Eq)
+priv enum BarSent { To(ChartState) }
+
+priv fn bar_test_names() -> Vec<str> { BAR_NAMES.to_vec() }
+
+priv fn bar_test_data() -> Vec<Series> {
+    [Series { name: "2026", values: [12.0, 18.0, GAP, 30.0, 26.0] }, Series { name: "2025", values: [10.0, 11.0, 14.0, 13.0] }]
+}
+
+priv fn bar_test_mixed() -> Vec<Series> {
+    [
+        Series { name: "In", values: [20.0, -5.0, 15.0] }
+        Series { name: "Out", values: [-10.0, -15.0, 5.0] }
+        Series { name: "Bonus", values: [10.0, GAP, -8.0] }
+    ]
+}
+
+priv fn draw_bar_test(s: ChartState, mut v: native.View<BarSent>) {
+    v.col("page", native.Style {}) { v =>
+        bar_chart(mut v, "sales", "Sales", bar_test_names(), bar_test_data(), s, BarLook { width: 346.0 }, { n => chart_number(n) }, { to => .To(to) })
+        bar_chart(mut v, "none", "Nothing", [], [Series { name: "2026", values: [GAP] }], s, BarLook { width: 346.0, goal: GAP }, { n => chart_number(n) }, { to => .To(to) })
+        bar_chart(mut v, "nonames", "Parts", [], bar_test_data(), s, BarLook { width: 346.0, stacked: true, goal: 50.0 }, { n => chart_number(n) }, { to => .To(to) })
+        bar_chart(mut v, "side", "Sideways", bar_test_names(), bar_test_data(), s, BarLook { width: 346.0, sideways: true }, { n => chart_number(n) }, { to => .To(to) })
+        bar_chart(mut v, "side_stack", "Stacked", bar_test_names(), bar_test_data(), s, BarLook { width: 346.0, stacked: true, sideways: true }, { n => chart_number(n) }, { to => .To(to) })
+        bar_chart(mut v, "side_mixed", "Mixed", ["Q1", "Q2", "Q3"], bar_test_mixed(), s, BarLook { width: 346.0, stacked: true, sideways: true }, { n => chart_number(n) }, { to => .To(to) })
+        bar_chart(mut v, "side_none", "Empty", bar_test_names(), [Series { name: "2026", values: [GAP] }], s, BarLook { width: 346.0, sideways: true }, { n => chart_number(n) }, { to => .To(to) })
+    }
+}
+
+priv fn on_bar_test(mut s: ChartState, move msg: BarSent, mut cmds: native.Cmds<BarSent>) {
+    let _ = cmds
+    match move msg { .To(to) => { s = to } }
+}
+
+priv fn bar_test_app(s: ChartState) -> native.Test<ChartState, BarSent> {
+    native.Test.open<ChartState, BarSent>(s, draw_bar_test, on_bar_test)
+}
+
+test "a press on a bar chart reads a group, and a second one closes it" {
+    let t = bar_test_app(ChartState {})
+    assert !t.has("page/sales/plot/drawing/area/tip")
+    t.tap("page/sales/plot/at1")
+    assert t.app.state.at == .Some(1)
+    assert t.has("page/sales/plot/drawing/area/cursor")
+    assert t.text("page/sales/plot/drawing/area/tip/box/title") == "Feb"
+    assert t.text("page/sales/plot/drawing/area/tip/box/r0/value") == "18"
+    assert t.text("page/sales/plot/drawing/area/tip/box/r0/name") == "2026"
+    assert t.text("page/sales/plot/drawing/area/tip/box/r1/value") == "11"
+    assert t.text("page/sales/plot/drawing/area/tip/box/r1/name") == "2025"
+    // Unequal series length shows a dash for the missing trailing value, and missing names fall back to 1-based numbers.
+    t.tap("page/sales/plot/at4")
+    assert t.text("page/sales/plot/drawing/area/tip/box/title") == "May"
+    assert t.text("page/sales/plot/drawing/area/tip/box/r0/value") == "26"
+    assert t.text("page/sales/plot/drawing/area/tip/box/r1/value") == "–"
+    assert t.text("page/nonames/plot/drawing/area/tip/box/title") == "5"
+    t.tap("page/sales/plot/at4")
+    assert t.app.state.at == .None
+    assert !t.has("page/sales/plot/drawing/area/tip")
+}
+
+test "a drag on a bar chart reads groups along its path, and cancel restores from" {
+    let t = bar_test_app(ChartState { at: .Some(0) })
+    t.drag("page/sales/plot/at1", 134.0, 0.0, 200.0)
+    assert t.app.state.at == .Some(3)
+    t.drag("page/sales/plot/at1", 900.0, 0.0, 200.0)
+    assert t.app.state.at == .Some(4)
+    t.press("page/sales/plot/at1")
+    t.move_by("page/sales/plot/at1", 71.0, 0.0, 100.0)
+    assert t.app.state.at == .Some(2)
+    t.cancel("page/sales/plot/at1")
+    assert t.app.state.at == .Some(4)
+}
+
+test "the bar chart legend hides a series, and never the last one" {
+    let t = bar_test_app(ChartState {})
+    assert t.has("page/sales/plot/drawing/area/bars/bar0")
+    assert t.has("page/sales/plot/drawing/area/bars/bar1")
+    t.tap("page/sales/legend/s0")
+    assert !t.app.state.shows(0)
+    assert t.app.state.shows(1)
+    assert !t.has("page/sales/plot/drawing/area/bars/bar0")
+    assert t.has("page/sales/plot/drawing/area/bars/bar1")
+    assert t.prop("page/sales/legend/s0", "accessibilityState").contains("false")
+    assert t.prop("page/sales/legend/s1", "accessibilityState").contains("true")
+    t.tap("page/sales/legend/s1")
+    assert t.app.state.shows(1)
+    t.tap("page/sales/legend/s0")
+    assert t.app.state.shows(0)
+    assert t.has("page/sales/plot/drawing/area/bars/bar0")
+}
+
+test "stacked bars stack positive and negative values independently" {
+    let ends = bar_ends(bar_test_mixed(), ChartState {}, 3, true)
+    assert ends[0][0].from == 0.0 && ends[0][0].to == 20.0
+    assert ends[1][0].from == 0.0 && ends[1][0].to == -10.0
+    assert ends[2][0].from == 20.0 && ends[2][0].to == 30.0
+    assert ends[0][1].from == 0.0 && ends[0][1].to == -5.0
+    assert ends[1][1].from == -5.0 && ends[1][1].to == -20.0
+    assert ends[2][1].from == 0.0 && !ends[2][1].to.is_finite()
+    assert ends[0][2].from == 0.0 && ends[0][2].to == 15.0
+    assert ends[1][2].from == 15.0 && ends[1][2].to == 20.0
+    assert ends[2][2].from == 0.0 && ends[2][2].to == -8.0
+
+    assert !bar_ends_stack(ends, 0, 0) && bar_ends_stack(ends, 1, 0) && bar_ends_stack(ends, 2, 0)
+    assert !bar_ends_stack(ends, 0, 1) && bar_ends_stack(ends, 1, 1)
+
+    let sums = bar_sums(ends, true)
+    assert sums.len() == 1 && sums[0] == [20.0, -20.0, 12.0]
+
+    let hidden = bar_ends(bar_test_mixed(), ChartState { hidden: 1 }, 3, true)
+    assert hidden[0].is_empty()
+    assert hidden[1][0].from == 0.0 && hidden[1][0].to == -10.0
+    assert hidden[2][0].from == 0.0 && hidden[2][0].to == 10.0
+    assert bar_sums(hidden, true)[0] == [0.0, -15.0, -3.0]
+
+    let gapped = bar_ends([Series { name: "A", values: [10.0, GAP] }, Series { name: "B", values: [5.0, GAP] }], ChartState {}, 2, true)
+    let gap_sums = bar_sums(gapped, true)
+    assert gap_sums[0][0] == 15.0 && !gap_sums[0][1].is_finite()
+
+    let t = bar_test_app(ChartState {})
+    assert t.text("page/nonames/plot/drawing/area/goal_name") == "Goal 50"
+    assert t.has("page/nonames/plot/drawing/area/bars/bar0")
+    assert t.has("page/nonames/plot/drawing/area/bars/bar1")
+}
+
+test "a sideways bar chart shows rows, selects on press, and shows stacked parts" {
+    let t = bar_test_app(ChartState {})
+    assert t.text("page/side/plot/at0/name") == "Jan"
+    assert t.text("page/side/plot/at0/line0/value") == "12"
+    assert t.text("page/side/plot/at0/line1/value") == "10"
+    assert t.text("page/side/plot/at2/line0/value") == "–"
+    assert t.text("page/side/plot/at4/line1/value") == "–"
+    assert t.text("page/side_stack/plot/at0/line0/value") == "22"
+    assert t.text("page/side_stack/plot/at2/line0/value") == "14"
+    assert t.text("page/side_stack/plot/at4/line0/value") == "26"
+    assert t.has("page/side_mixed/plot/at0/line0/bars/zero")
+    assert t.text("page/side_mixed/plot/at0/line0/value") == "20"
+    assert t.text("page/side_mixed/plot/at1/line0/value") == "-20"
+    assert !t.has("page/side_stack/plot/at1/parts")
+
+    t.tap("page/side/plot/at1")
+    assert t.app.state.at == .Some(1)
+    assert t.prop("page/side/plot/at1", "accessibilityState").contains("true")
+    assert !t.has("page/side/plot/at1/parts")
+    assert t.text("page/side_stack/plot/at1/parts/tip/box/title") == "Feb"
+    assert t.text("page/side_stack/plot/at1/parts/tip/box/r0/value") == "18"
+    assert t.text("page/side_stack/plot/at1/parts/tip/box/r0/name") == "2026"
+    assert t.text("page/side_stack/plot/at1/parts/tip/box/r1/value") == "11"
+    assert t.text("page/side_stack/plot/at1/parts/tip/box/r1/name") == "2025"
+
+    t.tap("page/side_stack/plot/at1")
+    assert t.app.state.at == .None
+    assert !t.has("page/side_stack/plot/at1/parts")
+
+    t.tap("page/side_stack/legend/s0")
+    assert t.text("page/side_stack/plot/at0/line0/value") == "10"
+}
+
+test "a bar chart without values says No data and ignores out-of-range selection" {
+    let t = bar_test_app(ChartState { at: .Some(9) })
+    assert t.text("page/none/plot/drawing/area/empty") == "No data"
+    assert !t.has("page/none/plot/at0")
+    assert t.text("page/side_none/plot/drawing/area/empty") == "No data"
+    assert !t.has("page/sales/plot/drawing/area/tip")
+    assert !t.has("page/side_stack/plot/at0/parts")
+}
+
+test "a bar chart without names keeps no room for them" {
+    let t = bar_test_app(ChartState {})
+    assert t.prop("page/sales/plot", "height") == "232.0"
+    assert t.prop("page/nonames/plot", "height") == "200.0"
+    assert t.prop("page/none/plot", "height") == "200.0"
+}
+
+test "a screen reader hears the bar chart summary and point labels" {
+    let t = bar_test_app(ChartState {})
+    let summary = "Sales. 2026: lowest 12 (Jan), highest 30 (Apr), last 26 (May). 2025: lowest 10 (Jan), highest 14 (Mar), last 13 (Apr)"
+    assert t.prop("page/sales/plot/summary", "accessibilityRole") == "image"
+    assert t.prop("page/sales/plot/summary", "accessibilityLabel") == summary
+    assert t.prop("page/sales/plot/at2", "accessibilityLabel") == "Mar. 2026: no value, 2025: 14"
+    assert t.prop("page/sales/plot/at4", "accessibilityLabel") == "May. 2026: 26, 2025: no value"
+    assert t.prop("page/nonames/plot/at0", "accessibilityLabel") == "1. 2026: 12, 2025: 10"
+    assert t.prop("page/side/plot/summary", "accessibilityRole") == "image"
+    assert t.prop("page/side/plot/at2", "accessibilityLabel") == "Mar. 2026: no value, 2025: 14"
+}

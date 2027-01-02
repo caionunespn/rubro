@@ -1,0 +1,109 @@
+namespace app.rubro
+
+/// How a `heat_calendar` looks. `cell` is the side of a day.
+@derive(Copy)
+pub struct HeatCalendarLook {
+    pub cell: f32 = 14.0
+}
+
+/// A shade for each day, such as the days with music. `values` go day by day up to `last`,
+/// and each column is a week. It shows as many weeks as fit, the newest at the right:
+/// `rubro.heat_calendar(mut v, "days", "Days with music", s.plays, today, s.days, rubro.HeatCalendarLook {}, { n => rubro.chart_number(n) }, { to => .Days(to) })`.
+///
+/// The names of the days and months, and where a week begins, are those of `calendar`.
+/// The mouse, a finger or the arrow keys read a day. It needs `chart.js` on the page.
+pub fn heat_calendar<Msg: std.Storable>(mut v: web.View<Msg>, key: str, label: str, values: Vec<f64>, last: Day, state: ChartState, look: HeatCalendarLook, shown: |f64| -> str, send: |ChartState| -> Msg) {
+    let (low, high) = chart_range(values)
+    let all = if low > high { 0 } else { values.len() }
+    let read = state.read(all)
+    let days = heat_days(last, if all > 0 { all } else { 126 })
+    let names: Vec<str> = []
+    if all > 0 { for day in days { names.push(day_text(day)) } }
+    let now = if read is .Some(at) { at } else if all > 0 { all - 1 } else { 0 }
+    let text = if all == 0 { "" } else if values[now].is_finite() { shown(values[now]) } else { CHART_MISSING.clone() }
+    let summary = if all == 0 { "$label. $CHART_EMPTY" } else { chart_summary(label, names, [Series { name: "", values: values.clone() }], ChartState {}, shown) }
+    let shift = heat_row(days[0])
+    let columns = (shift + days.len() + 6) / 7
+    let apart = look.cell + 3.0
+    let tall = 20.0 + apart * 7.0 - 3.0
+    v.div(key: key) { v =>
+        chart_reader(mut v, "near", all, summary, if all > 0 { "${names[now]}: $text" } else { "" }, state, send) { v =>
+            // The keys go to the sides week by week, and up and down day by day.
+            v.attr("data-across", "7")
+            v.attr("data-down", "1")
+            v.div(class: "rubro-chart-plot rubro-days", decorative: true) { v =>
+                v.attr("style", "--rubro-days-cell: ${look.cell}px; --rubro-days-wide: ${columns.to_f32() * apart - 3.0}px")
+                v.div(class: "rubro-days-names") { v => for row in 0..7 { v.span() { v => if row % 2 == 1 { v.text(WEEKDAYS_SHORT[(row + WEEK_START) % 7]) } } } }
+                v.div(class: "rubro-days-room") { v =>
+                    // What does not fit goes out at the left, so the newest days are always there.
+                    v.div(class: "rubro-days-clip") { v =>
+                        v.div(class: "rubro-days-months") { v =>
+                            for (column, name) in heat_months(days) {
+                                v.span() { v =>
+                                    v.attr("style", "left: ${column.to_f32() * apart}px")
+                                    v.text(name)
+                                }
+                            }
+                        }
+                        v.div(class: "rubro-days-cells") { v =>
+                            for i in 0..days.len() {
+                                let value = if i < all { values[i] } else { GAP }
+                                v.el("i", class: heat_class(if value.is_finite() { .Some(heat_level(value, low, high)) } else { .None }, read == .Some(i))) { v =>
+                                    if i == 0 { v.attr("style", "grid-row-start: ${shift + 1}") }
+                                    if i < all { v.attr("data-i", "$i") }
+                                }
+                            }
+                        }
+                    }
+                    if read is .Some(at) {
+                        let (column, row) = ((at + shift) / 7, (at + shift) % 7)
+                        let top = 20.0 + row.to_f32() * apart
+                        let right = (columns - 1 - column).to_f32() * apart + look.cell / 2.0
+                        let place = if row < 3 { "top: ${top + look.cell + 6.0}px" } else { "bottom: ${tall - top + 6.0}px" }
+                        chart_box(mut v, "rubro-chart-tip rubro-chart-tip-over", "left: auto; right: clamp(0px, ${right - 98.0}px, 100% - 196px); $place", names[at], [ChartRow { value: text.clone() }])
+                    }
+                }
+            }
+        }
+        if all > 0 { heat_legend(mut v, shown(low), shown(high)) }
+    }
+}
+
+// The days that end with this one.
+fn heat_days(last: Day, all: u64) -> Vec<Day> {
+    let days = Vec.filled<Day>(all, last)
+    for i in 1..all {
+        let after = days[all - i]
+        let month = after.months(-1)
+        days[all - i - 1] = if after.day > 1 { Day { day: after.day - 1, ..after } } else { Day { day: month.length().to_i64(), ..month } }
+    }
+    days
+}
+
+// The place of a day in its column.
+fn heat_row(day: Day) -> u64 { (day.weekday() + 7 - WEEK_START) % 7 }
+
+// Where the name of each month goes: over the first column that begins in it. One that would
+// touch the next, or go over the side, has no name.
+fn heat_months(days: Vec<Day>) -> Vec<(u64, str)> {
+    let out: Vec<(u64, str)> = []
+    if days.is_empty() { return out }
+    let shift = heat_row(days[0])
+    let columns = (shift + days.len() + 6) / 7
+    let month = 0i64
+    for column in 0..columns {
+        let day = days[if column == 0 { 0 } else { column * 7 - shift }]
+        if day.month == month { continue }
+        month = day.month
+        if out.len() == 1 && column - out[0].0 < 3 { out.clear() }
+        if columns - column > 1 || columns == 1 { out.push((column, heat_short(MONTHS[(month - 1).to_u64()]))) }
+    }
+    out
+}
+
+// The first three letters of a name.
+fn heat_short(name: str) -> str {
+    let at = 0u64
+    for _ in 0..3 { if at < name.len() { at += std.text.decode_char(name, at).len } }
+    name[0..at].clone()
+}

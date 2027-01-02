@@ -1,0 +1,43 @@
+namespace stories.charts.combo_chart
+
+const MONTHS: [str; 8] = ["May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+const SOLD: [f64; 8] = [259.0, 314.0, 342.0, 330.0, 385.0, 402.0, 448.0, 512.0]
+const PLANNED: [f64; 8] = [280.0, 300.0, 320.0, 345.0, 370.0, 400.0, 430.0, 470.0]
+
+pub struct State {
+    pub bend: app.rubro.ChartBend = .Curve
+    pub stacked: bool = false
+    pub empty: bool = false
+    state: app.rubro.ChartState = app.rubro.ChartState {}
+}
+
+@derive(Eq)
+pub enum Msg { Read(app.rubro.ChartState) }
+
+/// Bars with a line over them on the same axis, comparing what was sold against what was planned.
+pub fn plan() -> State { State {} }
+
+/// When there is no data yet.
+pub fn empty() -> State { State { empty: true } }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Read(to) => {
+            let _ = cmds
+            s.state = to
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    let width = v.env.width - v.env.left - v.env.right - 74.0
+    stories.look.page(mut v) { v =>
+        app.rubro.card(mut v, "card") { v =>
+            let names: Vec<str> = if s.empty { [] } else { MONTHS.to_vec() }
+            let bars: Vec<app.rubro.Series> = if s.empty { [] } else { [app.rubro.Series { name: "Sold", values: SOLD.to_vec() }] }
+            let lines: Vec<app.rubro.Series> = if s.empty { [] } else { [app.rubro.Series { name: "Planned", values: PLANNED.to_vec() }] }
+            app.rubro.card_title(mut v, "title", "Sold and planned")
+            app.rubro.combo_chart(mut v, "chart", "Sold and planned", names, bars, lines, s.state, app.rubro.ComboLook { width, stacked: s.stacked, bend: s.bend }, { n => app.rubro.chart_number(n) }, { to => .Read(to) })
+        }
+    }
+}

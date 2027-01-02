@@ -1,0 +1,122 @@
+/* The accent and then the colors of the theme, which stay apart for people who do not see
+   every color. */
+.rubro-chart-color-1 { --rubro-chart-color: var(--rubro-accent); }
+.rubro-chart-color-2 { --rubro-chart-color: var(--rubro-chart-2); }
+.rubro-chart-color-3 { --rubro-chart-color: var(--rubro-chart-3); }
+.rubro-chart-color-4 { --rubro-chart-color: var(--rubro-chart-4); }
+.rubro-chart-color-5 { --rubro-chart-color: var(--rubro-chart-5); }
+.rubro-chart-color-6 { --rubro-chart-color: var(--rubro-chart-6); }
+.rubro-chart-color-7 { --rubro-chart-color: var(--rubro-chart-7); }
+.rubro-chart-color-8 { --rubro-chart-color: var(--rubro-chart-8); }
+
+/* Time goes from left to right in every language. */
+.rubro-chart { position: relative; display: block; direction: ltr; color: var(--rubro-soft); font-size: 0.75rem; line-height: 1rem; }
+.rubro-chart:has(:focus-visible) { outline: 2px solid var(--rubro-accent); outline-offset: 6px; border-radius: 4px; }
+.rubro-chart-room { padding: 8px 6px 0 calc(var(--rubro-chart-left) + 8px); font-variant-numeric: tabular-nums; }
+/* A finger that goes up or down still scrolls the page. */
+.rubro-chart-plot { position: relative; touch-action: pan-y; }
+.rubro-chart-drawing { position: absolute; inset: 0; }
+
+.rubro-chart-line { position: absolute; inset-inline: 0; height: 1px; margin-top: -0.5px; background: var(--rubro-line); }
+.rubro-chart-zero { background: color-mix(in srgb, var(--rubro-soft), var(--rubro-card)); }
+.rubro-chart-line > span { position: absolute; right: calc(100% + 8px); translate: 0 -50%; white-space: nowrap; }
+
+.rubro-chart-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.rubro-chart-svg path { vector-effect: non-scaling-stroke; }
+.rubro-chart-stroke { fill: none; stroke: var(--rubro-chart-color); stroke-width: 2.5px; stroke-linecap: round; stroke-linejoin: round; }
+.rubro-chart-edge { fill: none; stroke: var(--rubro-card); stroke-width: 5.5px; stroke-linecap: round; stroke-linejoin: round; }
+.rubro-chart-area { fill: var(--rubro-chart-color); fill-opacity: 0.12; }
+.rubro-chart-part { fill: var(--rubro-chart-color); fill-opacity: 0.28; }
+
+.rubro-chart-goal {
+  position: absolute;
+  inset-inline: 0;
+  height: 1.5px;
+  margin-top: -0.75px;
+  background: repeating-linear-gradient(90deg, var(--rubro-ink) 0 6px, transparent 6px 10px);
+}
+.rubro-chart-goal > span { position: absolute; right: 0; bottom: 4px; font-weight: 500; }
+.rubro-chart-goal-first > span { right: auto; left: 0; }
+
+.rubro-chart-cursor { position: absolute; top: 0; bottom: 0; width: 1px; margin-left: -0.5px; background: var(--rubro-soft); }
+.rubro-chart-band { position: absolute; inset-block: 0; border-radius: calc(6px * var(--rubro-round)); background: var(--rubro-fill); }
+.rubro-chart-dot {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--rubro-card);
+  border-radius: calc(50% * min(1, var(--rubro-round)));
+  background: var(--rubro-chart-color);
+  translate: -50% -50%;
+}
+
+/* What moves while a point is read is on layers of its own, above the rest, so a long line
+   is not painted again. */
+.rubro-chart-cursor, .rubro-chart-tip, .rubro-chart-dot-read { z-index: 1; will-change: transform; }
+
+.rubro-chart-tip {
+  position: absolute;
+  top: 0;
+  left: var(--rubro-chart-x);
+  max-width: calc(100% - var(--rubro-chart-x));
+  padding: 8px 12px;
+  border: max(1px, var(--rubro-edge-width)) solid var(--rubro-edge);
+  border-radius: calc(12px * var(--rubro-round));
+  background: var(--rubro-card);
+  box-shadow: 0 4px 16px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.5));
+  pointer-events: none;
+}
+.rubro-chart-tip-before { left: auto; right: var(--rubro-chart-x); }
+.rubro-chart-tip-over { top: auto; max-width: 100%; }
+.rubro-chart-tip-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.rubro-chart-tip-key::before { content: ""; flex: none; width: 12px; height: 3px; border-radius: calc(2px * var(--rubro-round)); background: var(--rubro-chart-color); }
+.rubro-chart-tip-row > strong { color: var(--rubro-ink); font-size: 0.9375rem; font-weight: 600; line-height: 1.25rem; white-space: nowrap; }
+.rubro-chart-tip-name, .rubro-chart-tip-row > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.rubro-chart-tip-row > span { font-size: 0.8125rem; line-height: 1.125rem; }
+
+/* The keyboard and a screen reader use it, and the pointer goes through `chart.js`. */
+.rubro-chart-read { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+
+.rubro-chart-names { position: relative; height: 1rem; margin-top: 12px; }
+.rubro-chart-names > span {
+  position: absolute;
+  translate: -50%;
+  white-space: nowrap;
+  opacity: calc(1 - min(1, mod(var(--rubro-chart-i), var(--rubro-chart-every, var(--rubro-chart-guess)))));
+}
+.rubro-chart-names > .rubro-chart-end { translate: -100%; }
+
+.rubro-chart-empty { position: absolute; inset: 0; display: grid; place-content: center; font-size: 0.9375rem; }
+
+.rubro-chart-middle { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.8125rem; font-weight: 500; line-height: 1.125rem; text-align: center; white-space: nowrap; }
+.rubro-chart-middle > strong { color: var(--rubro-ink); font-family: var(--rubro-title-font); font-weight: 700; line-height: 1.2; }
+
+.rubro-chart-legend { display: flex; flex-wrap: wrap; column-gap: 20px; }
+.rubro-chart-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--rubro-ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.rubro-chart-name::before { content: ""; width: 10px; height: 10px; box-sizing: border-box; border: 2px solid var(--rubro-chart-color); border-radius: calc(50% * min(1, var(--rubro-round))); background: var(--rubro-chart-color); }
+.rubro-chart-name[aria-checked="false"] { color: var(--rubro-soft); text-decoration: line-through; }
+.rubro-chart-name[aria-checked="false"]::before { border-color: var(--rubro-soft); background: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* It draws itself from left to right when it comes, and glides to new values where the
+     browser can. */
+  .rubro-chart-reveal { animation: rubro-chart-draw 0.7s cubic-bezier(0.3, 0, 0.1, 1); }
+  .rubro-chart-svg path { transition: d 0.35s ease; }
+  .rubro-chart-dot:not(.rubro-chart-dot-read) { animation: rubro-chart-come 0.2s 0.5s ease backwards; }
+}
+@keyframes rubro-chart-draw { from { clip-path: inset(-8px 100% -8px -8px); } to { clip-path: inset(-8px); } }
+@keyframes rubro-chart-come { from { scale: 0; } }

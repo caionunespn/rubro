@@ -1,0 +1,50 @@
+namespace stories.charts.candle_chart
+
+pub struct State {
+    pub height: f32 = 200.0
+    pub empty: bool = false
+    state: app.rubro.ChartState = app.rubro.ChartState {}
+}
+
+@derive(Eq)
+pub enum Msg { Read(app.rubro.ChartState) }
+
+/// Open, high, low and close prices of a first pressing. Rising candles are hollow and falling ones are filled.
+pub fn prices() -> State { State {} }
+
+/// When there is no data yet.
+pub fn empty() -> State { State { empty: true } }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Read(to) => {
+            let _ = cmds
+            s.state = to
+        }
+    }
+}
+
+const RAW: [[f64; 4]; 16] = [
+    [42.0, 45.5, 41.0, 44.8], [44.8, 46.2, 43.9, 45.1], [45.1, 45.6, 42.2, 42.9], [42.9, 44.0, 41.6, 43.7]
+    [43.7, 47.3, 43.5, 46.9], [46.9, 48.8, 46.0, 48.2], [48.2, 48.9, 46.4, 46.8], [46.8, 47.5, 44.1, 44.6]
+    [44.6, 45.9, 43.2, 45.5], [45.5, 49.6, 45.3, 49.1], [49.1, 51.4, 48.6, 50.7], [50.7, 51.0, 48.0, 48.5]
+    [48.5, 50.2, 47.7, 49.9], [49.9, 53.1, 49.5, 52.6], [52.6, 53.8, 51.2, 51.7], [51.7, 54.9, 51.5, 54.3]
+]
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    let width = v.env.width - v.env.left - v.env.right - 74.0
+    stories.look.page(mut v) { v =>
+        app.rubro.card(mut v, "card") { v =>
+            let days: Vec<str> = []
+            let candles: Vec<app.rubro.Candle> = []
+            if !s.empty {
+                for i in 0..RAW.len() {
+                    days.push("Dec ${i + 8}")
+                    candles.push(app.rubro.Candle { open: RAW[i][0], high: RAW[i][1], low: RAW[i][2], close: RAW[i][3] })
+                }
+            }
+            app.rubro.card_title(mut v, "title", "Price of a first pressing")
+            app.rubro.candle_chart(mut v, "chart", "Price of a first pressing", days, candles, s.state, app.rubro.CandleLook { width, height: s.height }, { n => "$$${app.rubro.chart_number(n)}" }, { to => .Read(to) })
+        }
+    }
+}

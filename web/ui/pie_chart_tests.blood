@@ -1,0 +1,89 @@
+namespace app.rubro
+
+const PIE_NAMES: [str; 3] = ["Samba", "Soul", "Other"]
+const PIE_VALUES: [f64; 3] = [320.0, 179.0, 1.0]
+
+// The slice that is read, from 1, or 0 for none, and what is hidden.
+priv fn pie_told(to: ChartState) -> Sent { .Moved(if to.at is .Some(at) { at + 1 } else { 0 }, to.hidden) }
+
+priv fn draw_pie_test(s: ChartState, look: PieLook, mut v: web.View<Sent>) {
+    pie_chart(mut v, "genres", "Genres", PIE_NAMES.to_vec(), PIE_VALUES.to_vec(), s, look, { n => chart_number(n) }, { to => pie_told(to) })
+}
+
+priv fn pie_html(s: ChartState, look: PieLook) -> str { html_of({ v => draw_pie_test(s, look, mut v) }) }
+
+test "pie math sums positive values and formats tiny non-zero shares as under one percent" {
+    assert pie_total([320.0, 180.0]) == 500.0
+    assert pie_total([10.0, 0.0, -5.0, GAP, std.f64.INFINITY, std.f64.NEG_INFINITY, 20.0]) == 30.0
+    assert pie_total([]) == 0.0
+    assert pie_total([0.0, -4.0, GAP]) == 0.0
+
+    assert pie_share(50.0, 200.0) == 0.25
+    assert pie_share(0.0, 200.0) == 0.0
+    assert pie_share(-10.0, 200.0) == 0.0
+    assert pie_share(GAP, 200.0) == 0.0
+
+    assert pie_percent(0.0) == "0%"
+    assert pie_percent(0.001) == "<1%"
+    assert pie_percent(0.004) == "<1%"
+    assert pie_percent(0.005) == "1%"
+    assert pie_percent(0.64) == "64%"
+    assert pie_percent(1.0) == "100%"
+}
+
+test "a donut shows total in center and switches to the selected slice" {
+    let base = pie_html(ChartState {}, PieLook {})
+    assert base.contains("data-how=\"turn\"") && base.contains("data-all=\"3\"") && base.contains("data-at=\"\"")
+    assert base.contains("rubro-chart-middle") && base.contains(">500</strong>") && base.contains(">Total</span>")
+    assert base.contains("rubro-pie-name\">Samba<") && base.contains("<span>64%</span>") && base.contains("<strong>320</strong>")
+    assert base.contains("<span>&lt;1%</span>") || base.contains("<span><1%</span>")
+    assert times(base, "rubro-pie-part ") == 3 && !base.contains("rubro-pie-row-read") && !base.contains("rubro-pie-pale")
+
+    let picked = pie_html(ChartState { at: .Some(1) }, PieLook {})
+    assert picked.contains("data-at=\"1\"") && picked.contains(">179</strong>") && picked.contains(">Soul</span>")
+    assert picked.contains("rubro-pie-row rubro-pie-row-read rubro-chart-color-2")
+    assert times(picked, "rubro-pie-row-read") == 1 && times(picked, "rubro-pie-pale") == 2
+}
+
+// In this order: a key, the focus (which begins at slice 0 for a circle), its end, and `chart.js`.
+test "pie chart keys and script select slices starting from the top" {
+    assert sent_with("1", { _, v => draw_pie_test(ChartState {}, PieLook {}, mut v) }) == [.Moved(2, 0), .Moved(1, 0), .Moved(0, 0), .Moved(2, 0)]
+    assert sent_with("9", { _, v => draw_pie_test(ChartState { at: .Some(1) }, PieLook {}, mut v) }) == [.Moved(2, 0), .Moved(0, 0), .Moved(0, 0)]
+}
+
+test "a solid pie has no center text and still highlights the selected slice" {
+    let full: f32 = 500.0
+    let solid = pie_html(ChartState {}, PieLook { hole: false })
+    assert !solid.contains("rubro-chart-middle") && solid.contains("stroke-width=\"$full\"")
+    let picked = pie_html(ChartState { at: .Some(0) }, PieLook { hole: false })
+    assert !picked.contains("rubro-chart-middle")
+    assert times(picked, "rubro-pie-row-read") == 1 && times(picked, "rubro-pie-pale") == 2
+}
+
+test "a pie chart without positive values shows No data and ignores out-of-range selection" {
+    let none = html_of({ v => pie_chart(mut v, "none", "Empty", ["A", "B"], [0.0, GAP], ChartState {}, PieLook {}, { n => chart_number(n) }, { to => pie_told(to) }) })
+    assert none.contains("rubro-pie-none") && none.contains(">$CHART_EMPTY</strong>")
+    assert none.contains("rubro-unseen\">Empty. Total: $CHART_EMPTY<") && !none.contains("type=\"range\"")
+    assert times(none, "rubro-pie-part ") == 0
+    assert none.contains("<span>–</span>") && none.contains("<strong>–</strong>")
+
+    let empty = html_of({ v => pie_chart(mut v, "empty", "Empty", [], [], ChartState {}, PieLook { hole: false }, { n => chart_number(n) }, { to => pie_told(to) }) })
+    assert empty.contains("rubro-pie-none") && empty.contains(">$CHART_EMPTY</strong>") && !empty.contains("type=\"range\"")
+
+    let out = pie_html(ChartState { at: .Some(9) }, PieLook {})
+    assert out.contains(">500</strong>") && out.contains(">Total</span>")
+    assert !out.contains("rubro-pie-row-read") && !out.contains("rubro-pie-pale")
+}
+
+test "a screen reader hears the pie chart total and slice labels" {
+    let base = pie_html(ChartState {}, PieLook { total_name: "All" })
+    assert base.contains("aria-label=\"Genres. All: 500\"")
+    assert base.contains("aria-valuetext=\"Samba, 64%, 320\"")
+
+    let picked = pie_html(ChartState { at: .Some(1) }, PieLook {})
+    assert picked.contains("aria-label=\"Genres. Total: 500\"")
+    assert picked.contains("aria-valuetext=\"Soul, 36%, 179\"")
+
+    let nonames = html_of({ v => pie_chart(mut v, "parts", "Parts", [], PIE_VALUES.to_vec(), ChartState {}, PieLook {}, { n => chart_number(n) }, { to => pie_told(to) }) })
+    assert nonames.contains("aria-valuetext=\"1, 64%, 320\"")
+}

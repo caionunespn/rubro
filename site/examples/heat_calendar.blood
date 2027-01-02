@@ -1,0 +1,30 @@
+namespace app
+
+@derive(Eq, std.Json)
+pub struct State { days: rubro.ChartState = rubro.ChartState {} }
+
+@derive(Eq)
+pub enum Msg { Days(rubro.ChartState) }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    let _ = cmds
+    match move msg { .Days(to) => { s.days = to } }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.col("page", native.Style {
+        flex: 1.0
+        padding_x: 20.0
+        padding_top: v.env.top + 24.0
+        gap: 16.0
+        background: rubro.theme(v.env.dark).page
+    }) { v =>
+        let plays: Vec<f64> = []
+        for i in 0..120u64 {
+            let n = (i * i * 7 + i * 13) % 7
+            plays.push(if n < 2 { 0.0 } else { (n - 1).to_f64() })
+        }
+        let last = rubro.Day { year: 2026, month: 12, day: 31 }
+        rubro.heat_calendar(mut v, "days", "Days with music", plays, last, s.days, rubro.HeatCalendarLook { width: v.env.width - 40.0 }, { n => if n == 1.0 { "1 record" } else { "${rubro.chart_number(n)} records" } }, { to => .Days(to) })
+    }
+}

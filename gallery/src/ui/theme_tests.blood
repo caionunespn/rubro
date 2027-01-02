@@ -32,3 +32,18 @@ test "text can be read on every surface, in both modes" {
         }
     }
 }
+
+test "what is not text can be seen, in both modes" {
+    for t in [LIGHT, DARK] {
+        for back in [t.page, t.card] {
+            assert contrast(t.accent, back) >= 3.0
+            assert contrast(t.rim, back) >= 3.0
+            for color in t.chart { assert contrast(color, back) >= 3.0 }
+        }
+    }
+}
+
+test "dark mode has the corners and the outlines of light mode" {
+    assert DARK.round == LIGHT.round
+    assert DARK.edge_width == LIGHT.edge_width
+}

@@ -1,0 +1,27 @@
+namespace app
+
+@derive(Eq, std.Json)
+pub struct State { plan: rubro.ChartState = rubro.ChartState {} }
+
+@derive(Eq)
+pub enum Msg { Plan(rubro.ChartState) }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    let _ = cmds
+    match move msg { .Plan(to) => { s.plan = to } }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.col("page", native.Style {
+        flex: 1.0
+        padding_x: 20.0
+        padding_top: v.env.top + 24.0
+        gap: 16.0
+        background: rubro.theme(v.env.dark).page
+    }) { v =>
+        let months: Vec<str> = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+        let sold: Vec<rubro.Series> = [rubro.Series { name: "Sold", values: [342.0, 330.0, 385.0, 402.0, 448.0, 512.0] }]
+        let planned: Vec<rubro.Series> = [rubro.Series { name: "Planned", values: [320.0, 345.0, 370.0, 400.0, 430.0, 470.0] }]
+        rubro.combo_chart(mut v, "plan", "Sold and planned", months, sold, planned, s.plan, rubro.ComboLook { width: v.env.width - 40.0 }, { n => rubro.chart_number(n) }, { to => .Plan(to) })
+    }
+}

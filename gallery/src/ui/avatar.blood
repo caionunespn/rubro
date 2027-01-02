@@ -21,7 +21,7 @@ pub fn avatar<Msg>(mut v: native.View<Msg>, key: str, name: str, picture: str, s
         v.label(name)
     }
     if v.skips() { return }
-    let text = v.begin("initials", native.V_TEXT, native.Style { font_size: size * 0.4, line_height: size * 0.5, weight: .Semibold, color: t.ink })
+    let text = v.begin("initials", native.V_TEXT, native.Style { font: text_font(mut v), font_size: size * 0.4, line_height: size * 0.5, weight: .Semibold, color: t.ink })
     // The circle keeps its size with large system letters, so these do too.
     v.set_bool(text, native.K_ALLOW_FONT_SCALING, false)
     v.raw("text", letters)

@@ -1,0 +1,86 @@
+namespace app.rubro
+
+/// A part of a `gauge` up to the value `to`, such as "High" in the color of `Danger`.
+pub struct GaugeBand {
+    pub to: f64
+    pub name: str
+    pub tone: Tone = .Neutral
+}
+
+/// How a `gauge` looks. `low` and `high` are its ends. It is open at the bottom, or a `whole`
+/// circle. With `bands`, it has the color and the name of the one where the value is.
+pub struct GaugeLook {
+    pub size: f32 = 200.0
+    pub low: f64 = 0.0
+    pub high: f64 = 100.0
+    pub whole: bool = false
+    pub bands: Vec<GaugeBand> = []
+}
+
+/// One value between two ends, such as how full a disk is. `label` is what a screen reader
+/// calls it, and `shown` writes a value:
+/// `rubro.gauge(mut v, "disk", "Disk", 72.0, rubro.GaugeLook {}, { n => "${rubro.chart_number(n)}%" })`.
+pub fn gauge<Msg>(mut v: native.View<Msg>, key: str, label: str, value: f64, look: GaugeLook, shown: |f64| -> str) {
+    let t = theme(v.env.dark)
+    let band = gauge_band(look.bands, value)
+    let text = if value.is_finite() { shown(value) } else { CHART_MISSING.clone() }
+    let name = if band is .Some(i) { look.bands[i].name.clone() } else { "" }
+    let _ = v.begin(key, native.V_VIEW, native.Style { align_self: .Center, width: look.size, height: look.size })
+    defer v.close()
+    // The value is in the name, as Blood Native 0.2.2 has no other place for it.
+    v.label(if name.is_empty() { "$label, $text" } else { "$label, $text, $name" })
+    if v.skips() { return }
+
+    let (color, back) = (t.accent, t.fill)
+    if band is .Some(i) {
+        let tones = tone(look.bands[i].tone, v.env.dark)
+        color = tones.ink
+        back = tones.back
+    }
+    let middle = look.size / 2.0
+    let thick = look.size / 12.0
+    let round = middle - thick / 2.0
+    let (start, turn) = gauge_turn(look.whole)
+    let end = start + v.spring("share", gauge_share(value, look.low, look.high), CHART_MOTION) * turn
+    let line = native.Shape { fill: .None, stroke: .Solid(back), stroke_width: thick, stroke_cap: if t.round > 0.0 && !look.whole { .Round } else { .Butt } }
+    let _ = v.svg_begin("svg", native.Svg { width: look.size, height: look.size }, native.Style { position: .Absolute, left: 0.0, top: 0.0 })
+    let track = ""
+    chart_arc(mut track, middle, round, start, start + turn, "M")
+    v.path("track", track, line)
+    if end > start + 0.0005 {
+        let done = ""
+        chart_arc(mut done, middle, round, start, end, "M")
+        v.path("done", done, native.Shape { stroke: .Solid(color), stroke_cap: if t.round > 0.0 { .Round } else { .Butt }, ..line })
+    }
+    // A little room where a band ends.
+    let ends = ""
+    for one in look.bands {
+        let share = gauge_share(one.to, look.low, look.high)
+        if share <= 0.0 || share >= 1.0 { continue }
+        let (from, to) = (chart_turn(middle, middle - thick, start + share * turn), chart_turn(middle, middle, start + share * turn))
+        chart_step(mut ends, "M", from.x, from.y)
+        chart_step(mut ends, "L", to.x, to.y)
+    }
+    if !ends.is_empty() { v.path("ends", ends, native.Shape { fill: .None, stroke: .Solid(t.card), stroke_width: 2.0 }) }
+    v.close()
+
+    chart_middle(mut v, look.size - thick * 2.0 - 24.0, text, name, if band.is_some() { color } else { t.soft })
+    if look.whole { return }
+    let side = chart_turn(middle, round, start)
+    for i in 0..2 {
+        v.lines("end$i", shown(if i == 0 { look.low } else { look.high }), 1, native.Style { font: text_font(mut v), position: .Absolute, left: (if i == 0 { side.x } else { look.size - side.x }) - 32.0, top: side.y + thick / 2.0 + 2.0, width: 64.0, text_align: .Center, font_size: 12.0, line_height: 16.0, tabular: true, color: t.soft })
+    }
+}
+
+// The band of a value: the first that goes as far, or the last.
+fn gauge_band(bands: Vec<GaugeBand>, value: f64) -> Option<u64> {
+    if bands.is_empty() || !value.is_finite() { return .None }
+    for i in 0..bands.len() { if value <= bands[i].to { return .Some(i) } }
+    .Some(bands.len() - 1)
+}
+
+// How far a value is from the low end, from 0 to 1.
+fn gauge_share(value: f64, low: f64, high: f64) -> f32 { if value.is_finite() && high > low { std.num.clamp((value - low) / (high - low), 0.0, 1.0).to_f32() } else { 0.0 } }
+
+// Where it begins and how much of a turn it takes.
+fn gauge_turn(whole: bool) -> (f32, f32) { if whole { (0.0, 1.0) } else { (-0.375, 0.75) } }

@@ -57,7 +57,7 @@ pub fn icon_button<Msg>(mut v: native.View<Msg>, key: str, what: Icon, label: st
 /// An `icon_button` that can also be disabled.
 pub fn icon_button_with<Msg>(mut v: native.View<Msg>, key: str, what: Icon, label: str, disabled: bool, move msg: Msg) {
     let t = theme(v.env.dark)
-    let _ = v.begin(key, native.V_VIEW, native.Style { width: 48.0, height: 48.0, shrink: 0.0, align: .Center, justify: .Center, radius: 24.0, press_opacity: 0.6 })
+    let _ = v.begin(key, native.V_VIEW, native.Style { width: 48.0, height: 48.0, shrink: 0.0, align: .Center, justify: .Center, radius: 24.0 * std.num.min(t.round, 1.0), press_opacity: 0.6 })
     defer v.close()
     if !disabled { v.on_press(move msg) }
     v.role(.Button)

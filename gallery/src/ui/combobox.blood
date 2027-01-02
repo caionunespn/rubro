@@ -34,7 +34,7 @@ pub fn combobox<Msg: std.Clone + std.Storable>(mut v: native.View<Msg>, key: str
             v.set_str(one, native.K_ACCESSIBILITY_ROLE, "radio")
             v.label(options[i])
             v.set_json(one, native.K_ACCESSIBILITY_STATE, "{\"checked\":$on}")
-            v.text("title", options[i], native.Style { flex: 1.0, font_size: 17.0, line_height: 24.0, weight: if on { .Semibold } else { .Regular }, color: t.ink })
+            v.text("title", options[i], native.Style { font: text_font(mut v), flex: 1.0, font_size: 17.0, line_height: 24.0, weight: if on { .Semibold } else { .Regular }, color: t.ink })
             if on { icon(mut v, "check", .Check, 22.0, t.accent) }
             v.close()
         }

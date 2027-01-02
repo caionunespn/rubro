@@ -1,0 +1,20 @@
+namespace app
+
+@derive(Default, web.Wire)
+pub struct State { genres: rubro.ChartState = rubro.ChartState {} }
+
+@derive(Eq)
+pub enum Msg { Genres(rubro.ChartState) }
+
+pub fn on(mut s: State, move msg: Msg, mut _cmds: web.Cmds<Msg>) {
+    match move msg { .Genres(to) => { s.genres = to } }
+}
+
+pub fn draw(s: State, mut v: web.View<Msg>) {
+    v.main { v =>
+        rubro.pie_chart(mut v, "genres", "Sales by genre", ["Samba", "Soul", "Bossa nova", "Rock", "Other"], [1284.0, 862.0, 541.0, 308.0, 96.0], s.genres, rubro.PieLook {}, { n => rubro.chart_number(n) }, { to => .Genres(to) })
+    }
+}
+
+@export("bw_call")
+pub fn bw_call(op: u32, h: u64, arg: u32, input: [u8], mut out: [u8]) -> u64 { web.host.dispatch(web.App.new("app", draw, on), op, h, arg, input, mut out) }

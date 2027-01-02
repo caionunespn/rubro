@@ -7,43 +7,56 @@ pub struct Page {
     pub about: str
 }
 
-pub const PAGES: [Page; 38] = [
+pub const PAGES: [Page; 51] = [
     Page { name: "accordion", about: "Answers that open under their questions" }
     Page { name: "avatar", about: "A picture with initials as a fallback" }
     Page { name: "badge", about: "A label for a status or a count" }
     Page { name: "banner", about: "A message that stays on the page" }
+    Page { name: "bar_chart", about: "Sizes to compare" }
     Page { name: "button", about: "Primary, secondary and destructive actions" }
     Page { name: "calendar", about: "One day of a month" }
+    Page { name: "candle_chart", about: "The price of each day" }
     Page { name: "card", about: "A box for related content" }
+    Page { name: "chart", about: "A page with many charts" }
     Page { name: "checkbox", about: "A box to check with a text" }
     Page { name: "chip", about: "A compact button for an option" }
     Page { name: "code", about: "The code of a text message" }
+    Page { name: "combo_chart", about: "Bars with lines over them" }
     Page { name: "combobox", about: "A long list with a search" }
     Page { name: "dialog", about: "A question to answer before going on" }
     Page { name: "editable", about: "A text that is edited where it stands" }
     Page { name: "empty", about: "A page without content" }
     Page { name: "field", about: "A text input with a hint or error" }
+    Page { name: "gauge", about: "One value between two ends" }
     Page { name: "group", about: "Lines in a box with a title" }
+    Page { name: "heat_calendar", about: "A shade for each day" }
+    Page { name: "heatmap", about: "Values as shades of a color" }
     Page { name: "icon", about: "Icons, and buttons with only an icon" }
     Page { name: "item", about: "A list row with an arrow, a value or a switch" }
+    Page { name: "line_chart", about: "How values change" }
     Page { name: "menu", about: "What can be done with one thing" }
     Page { name: "modal", about: "A window of your own over the page" }
     Page { name: "note", about: "Help and errors under an input" }
     Page { name: "password", about: "A password that can be shown" }
+    Page { name: "pie_chart", about: "The parts of a whole" }
     Page { name: "progress", about: "How much of a task is complete" }
+    Page { name: "radar_chart", about: "Things compared from many sides" }
     Page { name: "radio", about: "One choice from a few options" }
     Page { name: "rating", about: "One to five stars" }
+    Page { name: "scatter_chart", about: "How two numbers go together" }
     Page { name: "search", about: "Filter a list while you type" }
     Page { name: "select", about: "One choice from a longer list" }
     Page { name: "sheet", about: "A panel from the bottom of the screen" }
     Page { name: "skeleton", about: "A placeholder for loading content" }
     Page { name: "slider", about: "A value to find by hand" }
     Page { name: "sortable", about: "A list to put in order" }
+    Page { name: "sparkline", about: "A tiny chart in a line" }
+    Page { name: "stat", about: "A big number that changed" }
     Page { name: "stepper", about: "A small number, one by one" }
     Page { name: "steps", about: "How far somebody is in a few pages" }
     Page { name: "tabs", about: "Views of the same content" }
     Page { name: "textarea", about: "A longer text with a count" }
-    Page { name: "theme", about: "Colors in light and dark mode" }
+    Page { name: "theme", about: "The look of all components" }
     Page { name: "toast", about: "A message that closes by itself" }
     Page { name: "tone", about: "The colors of a status" }
 ]
@@ -124,6 +137,7 @@ pub struct State {
     shown: bool = false
     stars: u64 = 0
     volume: rubro.Slide = rubro.Slide { value: 40 }
+    charts: Vec<rubro.ChartState> = []
     bass: rubro.Slide = rubro.Slide { value: 0 }
     mute: bool = false
     step: u64 = 0
@@ -185,6 +199,7 @@ pub enum Msg {
     SignUp
     Stars(u64)
     Volume(rubro.Slide)
+    Read(u64, rubro.ChartState)
     Bass(rubro.Slide)
     Mute(bool)
     Step(u64)
@@ -368,6 +383,10 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
             s.stars = n
         }
         .Volume(to) => { s.volume = to }
+        .Read(i, to) => {
+            while s.charts.len() <= i { s.charts.push(rubro.ChartState {}) }
+            s.charts[i] = to
+        }
         .Bass(to) => { s.bass = to }
         .Mute(on) => { s.mute = on }
         .Step(n) => {
@@ -455,8 +474,8 @@ priv fn scroll(mut v: native.View<Msg>, top: f32, body: |mut native.View<Msg>| -
 priv fn home(mut v: native.View<Msg>) {
     let t = rubro.theme(v.env.dark)
     v.col("top", native.Style { gap: 6.0 }) { v =>
-        v.text("title", "Rubro", native.Style { color: t.ink, ..TITLE })
-        v.text("text", "UI components for Blood Native", native.Style { color: t.soft, ..TEXT })
+        v.text("title", "Rubro", native.Style { font: rubro.title_font(mut v), color: t.ink, ..TITLE })
+        v.text("text", "UI components for Blood Native", native.Style { font: rubro.text_font(mut v), color: t.soft, ..TEXT })
     }
     rubro.group(mut v, "list", "") { v =>
         for i in 0..PAGES.len() {
@@ -497,6 +516,19 @@ priv fn page(s: State, mut v: native.View<Msg>) {
     else if s.page == "sheet" { sheet_page(s, mut v) }
     else if s.page == "skeleton" { skeleton_page(s, mut v) }
     else if s.page == "slider" { slider_page(s, mut v) }
+    else if s.page == "bar_chart" { bar_chart_page(s, mut v) }
+    else if s.page == "candle_chart" { candle_chart_page(s, mut v) }
+    else if s.page == "chart" { chart_page(s, mut v) }
+    else if s.page == "combo_chart" { combo_chart_page(s, mut v) }
+    else if s.page == "gauge" { gauge_page(s, mut v) }
+    else if s.page == "heat_calendar" { heat_calendar_page(s, mut v) }
+    else if s.page == "heatmap" { heatmap_page(s, mut v) }
+    else if s.page == "line_chart" { line_chart_page(s, mut v) }
+    else if s.page == "pie_chart" { pie_chart_page(s, mut v) }
+    else if s.page == "radar_chart" { radar_chart_page(s, mut v) }
+    else if s.page == "scatter_chart" { scatter_chart_page(s, mut v) }
+    else if s.page == "sparkline" { sparkline_page(mut v) }
+    else if s.page == "stat" { stat_page(mut v) }
     else if s.page == "sortable" { sortable_page(s, mut v) }
     else if s.page == "stepper" { stepper_page(s, mut v) }
     else if s.page == "steps" { steps_page(s, mut v) }
@@ -510,26 +542,29 @@ priv fn page(s: State, mut v: native.View<Msg>) {
 priv fn head(mut v: native.View<Msg>, title: str, text: str) {
     let t = rubro.theme(v.env.dark)
     v.col("head", native.Style { gap: 6.0 }) { v =>
-        v.text("title", title, native.Style { color: t.ink, ..TITLE })
-        if text != "" { v.text("text", text, native.Style { color: t.soft, ..TEXT }) }
+        v.text("title", title, native.Style { font: rubro.title_font(mut v), color: t.ink, ..TITLE })
+        if text != "" { v.text("text", text, native.Style { font: rubro.text_font(mut v), color: t.soft, ..TEXT }) }
     }
 }
 
 priv fn part(mut v: native.View<Msg>, key: str, title: str, body: |mut native.View<Msg>| -> ()) {
     v.col(key, native.Style { gap: 12.0 }) { v =>
-        v.text("name", title, native.Style { color: rubro.theme(v.env.dark).ink, ..HEAD })
+        v.text("name", title, native.Style { font: rubro.title_font(mut v), color: rubro.theme(v.env.dark).ink, ..HEAD })
         body(mut v)
     }
 }
 
-// A record sleeve without a picture: two flat shapes from the theme.
+// A record sleeve without a picture: two flat shapes from the theme. With thick outlines
+// the record has one too, as the two can be the same black.
 priv fn sleeve(mut v: native.View<Msg>, side: f32, i: u64) {
     let t = rubro.theme(v.env.dark)
     let red = i % 2 == 0
-    v.col("sleeve", native.Style { width: side, height: side, radius: 10.0, overflow: .Hidden, background: if red { t.accent } else { t.ink } }) { v =>
+    // The big one fills the top of a window, which has its own corners.
+    let corner = if side > 200.0 { 0.0 } else { 10.0 * t.round }
+    v.col("sleeve", native.Style { width: side, height: side, radius: corner, overflow: .Hidden, background: if red { t.accent } else { t.ink } }) { v =>
         let ring = side * 0.74
         let at = side * (if i % 3 == 0 { 0.5 } else if i % 3 == 1 { -0.24 } else { 0.13 })
-        v.space("disc", native.Style { position: .Absolute, left: at, top: side * 0.13, width: ring, height: ring, radius: ring / 2.0, background: if red { t.on_accent } else { t.accent } })
+        v.space("disc", native.Style { position: .Absolute, left: at, top: side * 0.13, width: ring, height: ring, radius: ring / 2.0, border_width: std.num.max(t.edge_width - 1.0, 0.0), border_color: t.page, background: if red { t.on_accent } else { t.accent } })
     }
 }
 
@@ -553,8 +588,8 @@ priv fn avatar_page(s: State, mut v: native.View<Msg>) {
                     v.label("${FRIENDS[k]}, ${LISTENS[k]}")
                     rubro.avatar(mut v, "avatar", FRIENDS[k], PICTURES[k], 48.0)
                     v.col("words", native.Style { flex: 1.0 }) { v =>
-                        v.text("name", FRIENDS[k], native.Style { color: t.ink, ..NAME })
-                        v.text("text", LISTENS[k], native.Style { color: t.soft, ..TEXT })
+                        v.text("name", FRIENDS[k], native.Style { font: rubro.text_font(mut v), color: t.ink, ..NAME })
+                        v.text("text", LISTENS[k], native.Style { font: rubro.text_font(mut v), color: t.soft, ..TEXT })
                     }
                 }
             }
@@ -576,7 +611,7 @@ priv fn item_page(s: State, mut v: native.View<Msg>) {
         rubro.divider(mut v, "line2")
         rubro.item_with(mut v, "lyrics", "Lyrics", "Not in your country yet", true, .Quality)
         rubro.divider(mut v, "line3")
-        rubro.item_text(mut v, "version", "Version", "0.1.6")
+        rubro.item_text(mut v, "version", "Version", "0.2.0")
     }
 }
 
@@ -719,10 +754,10 @@ priv fn tabs_page(s: State, mut v: native.View<Msg>) {
     rubro.tabs(mut v, "view", ["Songs", "About", "Similar"], s.view, { i => .View(i) })
     if s.view == 0 {
         v.col("songs", native.Style { gap: 16.0 }) { v =>
-            for i in 0..SONGS_1976.len() { v.text("s$i", "${i + 1}. ${SONGS_1976[i]}", native.Style { color: t.ink, ..NAME }) }
+            for i in 0..SONGS_1976.len() { v.text("s$i", "${i + 1}. ${SONGS_1976[i]}", native.Style { font: rubro.text_font(mut v), color: t.ink, ..NAME }) }
         }
     } else if s.view == 1 {
-        v.text("about", "Cartola was 67 when this record came out, his second. It has two of his best known songs.", native.Style { color: t.ink, ..TEXT })
+        v.text("about", "Cartola was 67 when this record came out, his second. It has two of his best known songs.", native.Style { font: rubro.text_font(mut v), color: t.ink, ..TEXT })
     } else {
         records(State { genre: 1 }, mut v)
     }
@@ -737,7 +772,7 @@ priv fn progress_page(s: State, mut v: native.View<Msg>) {
     }
     v.col("download", native.Style { gap: 10.0 }) { v =>
         rubro.progress(mut v, "bar", "Download", s.songs.to_f32() / SONGS.to_f32())
-        v.text("text", if s.songs == SONGS { "All $SONGS songs are on this phone" } else { "${s.songs} of $SONGS songs" }, native.Style { color: t.soft, tabular: true, ..TEXT })
+        v.text("text", if s.songs == SONGS { "All $SONGS songs are on this phone" } else { "${s.songs} of $SONGS songs" }, native.Style { font: rubro.text_font(mut v), color: t.soft, tabular: true, ..TEXT })
     }
     rubro.button_with(mut v, "load", if s.songs == SONGS { "Download again" } else { "Download" }, .Primary, if s.loading { .Busy } else { .Ready }, .Load)
 }
@@ -763,7 +798,7 @@ priv fn skeleton_page(s: State, mut v: native.View<Msg>) {
         for i in 0..4 {
             rubro.card(mut v, "r$i") { v =>
                 v.row("row", native.Style { gap: 14.0, align: .Center }) { v =>
-                    rubro.skeleton(mut v, "sleeve", native.Style { width: 48.0, height: 48.0, radius: 10.0 })
+                    rubro.skeleton(mut v, "sleeve", native.Style { width: 48.0, height: 48.0, radius: 10.0 * rubro.theme(v.env.dark).round })
                     v.col("words", native.Style { flex: 1.0 }) { v => rubro.skeleton_text(mut v, "text", 2) }
                 }
             }
@@ -782,19 +817,19 @@ priv fn toast_page(mut v: native.View<Msg>) {
 priv fn swatch(mut v: native.View<Msg>, name: str, use_for: str, color: native.Color) {
     let t = rubro.theme(v.env.dark)
     v.row(name, native.Style { gap: 14.0, align: .Center }) { v =>
-        v.space("color", native.Style { width: 52.0, height: 52.0, radius: 12.0, background: color, border_width: 1.0, border_color: t.line })
+        v.space("color", native.Style { width: 52.0, height: 52.0, radius: 12.0 * t.round, background: color, border_width: 1.0, border_color: t.line })
         v.col("words", native.Style { flex: 1.0 }) { v =>
-            v.text("name", name, native.Style { color: t.ink, ..NAME })
-            v.text("use", use_for, native.Style { color: t.soft, ..TEXT })
+            v.text("name", name, native.Style { font: rubro.text_font(mut v), color: t.ink, ..NAME })
+            v.text("use", use_for, native.Style { font: rubro.text_font(mut v), color: t.soft, ..TEXT })
         }
     }
 }
 
 priv fn theme_page(mut v: native.View<Msg>) {
     let t = rubro.theme(v.env.dark)
-    v.col("accent", native.Style { background: t.accent, radius: 16.0, padding: 20.0, padding_top: 72.0, gap: 2.0 }) { v =>
-        v.text("name", "accent", native.Style { color: t.on_accent, ..TITLE })
-        v.text("use", "Main color", native.Style { color: t.on_accent, ..TEXT })
+    v.col("accent", native.Style { background: t.accent, radius: 16.0 * t.round, padding: 20.0, padding_top: 72.0, gap: 2.0 }) { v =>
+        v.text("name", "accent", native.Style { font: rubro.title_font(mut v), color: t.on_accent, ..TITLE })
+        v.text("use", "Main color", native.Style { font: rubro.text_font(mut v), color: t.on_accent, ..TEXT })
     }
     part(mut v, "surfaces", "Surfaces") { v =>
         swatch(mut v, "page", "Screen background", t.page)
@@ -806,6 +841,17 @@ priv fn theme_page(mut v: native.View<Msg>) {
         swatch(mut v, "ink", "Main text", t.ink)
         swatch(mut v, "soft", "Secondary text", t.soft)
         swatch(mut v, "danger", "Errors and destructive actions", t.danger)
+    }
+    part(mut v, "outlines", "Outlines") { v =>
+        swatch(mut v, "rim", "Around an input", t.rim)
+        swatch(mut v, "edge", "Around a card and a window", t.edge)
+    }
+    part(mut v, "charts", "Charts") { v =>
+        v.row("chart", native.Style { gap: 8.0 }) { v =>
+            v.space("c0", native.Style { flex: 1.0, height: 52.0, radius: 8.0 * t.round, background: t.accent })
+            for i in 0..t.chart.len() { v.space("c${i + 1}", native.Style { flex: 1.0, height: 52.0, radius: 8.0 * t.round, background: t.chart[i] }) }
+        }
+        v.text("use", "The main color, and the seven that follow it", native.Style { font: rubro.text_font(mut v), color: t.soft, ..TEXT })
     }
 }
 
@@ -822,7 +868,7 @@ priv fn accordion_page(s: State, mut v: native.View<Msg>) {
     rubro.group(mut v, "list", "") { v =>
         for i in 0..QUESTIONS.len() {
             if i > 0 { rubro.divider(mut v, "line$i") }
-            rubro.accordion(mut v, "q$i", QUESTIONS[i], s.faq[i], .Faq(i)) { v => v.text("answer", ANSWERS[i], native.Style { color: t.soft, ..TEXT }) }
+            rubro.accordion(mut v, "q$i", QUESTIONS[i], s.faq[i], .Faq(i)) { v => v.text("answer", ANSWERS[i], native.Style { font: rubro.text_font(mut v), color: t.soft, ..TEXT }) }
         }
     }
 }
@@ -833,7 +879,7 @@ const ORDER_TONES: [rubro.Tone; 4] = [.Success, .Neutral, .Warning, .Danger]
 priv fn badge_page(s: State, mut v: native.View<Msg>) {
     let t = rubro.theme(v.env.dark)
     v.row("top", native.Style { gap: 10.0, align: .Center }) { v =>
-        v.text("title", "Orders", native.Style { color: t.ink, ..TITLE })
+        v.text("title", "Orders", native.Style { font: rubro.title_font(mut v), color: t.ink, ..TITLE })
         rubro.badge_count(mut v, "count", 4 + s.plays, "${4 + s.plays} orders")
     }
     v.col("list", native.Style { gap: 12.0 }) { v =>
@@ -883,7 +929,7 @@ priv fn group_page(s: State, mut v: native.View<Msg>) {
         rubro.item_switch(mut v, "wifi", "Download on Wi-Fi only", "", s.wifi, { on => .Wifi(on) })
     }
     rubro.group(mut v, "about", "About") { v =>
-        rubro.item_text(mut v, "version", "Version", "0.1.6")
+        rubro.item_text(mut v, "version", "Version", "0.2.0")
         rubro.divider(mut v, "line")
         rubro.item(mut v, "license", "License", "", .Say("MIT-0"))
     }
@@ -910,7 +956,7 @@ priv fn icon_page(s: State, mut v: native.View<Msg>) {
     part(mut v, "all", "All icons") { v =>
         v.row("grid", native.Style { wrap: true, gap: 8.0 }) { v =>
             for i in 0..ICONS.len() {
-                v.col("i$i", native.Style { width: 56.0, height: 56.0, radius: 14.0, align: .Center, justify: .Center, background: t.card }) { v => rubro.icon(mut v, "icon", ICONS[i], 24.0, t.ink) }
+                v.col("i$i", native.Style { width: 56.0, height: 56.0, radius: 14.0 * t.round, align: .Center, justify: .Center, background: t.card }) { v => rubro.icon(mut v, "icon", ICONS[i], 24.0, t.ink) }
             }
         }
     }
@@ -957,7 +1003,7 @@ priv fn stepper_page(s: State, mut v: native.View<Msg>) {
     rubro.group(mut v, "buy", "") { v =>
         rubro.stepper(mut v, "tickets", "Tickets", s.tickets, 1, 6, { n => .Tickets(n) })
     }
-    v.text("total", "Total: R$$ ${s.tickets * 40}", native.Style { color: t.ink, tabular: true, ..HEAD })
+    v.text("total", "Total: R$$ ${s.tickets * 40}", native.Style { font: rubro.title_font(mut v), color: t.ink, tabular: true, ..HEAD })
     rubro.button(mut v, "pay", "Buy", .Primary, .Say("See you on Saturday"))
 }
 
@@ -967,8 +1013,8 @@ priv fn tone_page(mut v: native.View<Msg>) {
     let tones: [rubro.Tone; 4] = [.Neutral, .Success, .Warning, .Danger]
     for i in 0..names.len() {
         let c = rubro.tone(tones[i], v.env.dark)
-        v.col("t$i", native.Style { background: c.back, radius: 16.0, padding: 20.0 }) { v =>
-            v.text("name", names[i], native.Style { color: c.ink, ..HEAD })
+        v.col("t$i", native.Style { background: c.back, radius: 16.0 * rubro.theme(v.env.dark).round, padding: 20.0 }) { v =>
+            v.text("name", names[i], native.Style { font: rubro.title_font(mut v), color: c.ink, ..HEAD })
         }
     }
 }

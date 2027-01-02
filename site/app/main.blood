@@ -16,7 +16,10 @@ priv fn build(from: str, folder: str) needs { std.sys.Fs } fails { std.sys.IoErr
     let files = Files { styles, script }
     for l in data.languages {
         site.add_html("/${l.words.path}", home_page(data, l, files))
-        for i in 0..l.pages.len() { site.add_html("/${l.words.path}${l.pages[i].path}/", doc_page(data, l, i, files)) }
+        for i in 0..l.pages.len() {
+            let path = l.pages[i].path
+            site.add_html("/${l.words.path}$path/", if path == "theming" { themes_page(data, l, i, files) } else { doc_page(data, l, i, files) })
+        }
     }
     site.add_html("/404.html", missing_page(data, files))
     let _ = site.build()?

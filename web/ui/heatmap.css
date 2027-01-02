@@ -1,0 +1,18 @@
+.rubro-heat { container-type: inline-size; }
+.rubro-chart-room.rubro-heat-room { padding-right: 0; }
+.rubro-heat-cells { display: grid; gap: 3px var(--rubro-heat-gap); }
+.rubro-heat-cell { border-radius: calc(4px * var(--rubro-round)); }
+.rubro-heat-0 { background: var(--rubro-fill); }
+.rubro-heat-1 { background: color-mix(in srgb, var(--rubro-fill), var(--rubro-accent) 25%); }
+.rubro-heat-2 { background: color-mix(in srgb, var(--rubro-fill), var(--rubro-accent) 50%); }
+.rubro-heat-3 { background: color-mix(in srgb, var(--rubro-fill), var(--rubro-accent) 75%); }
+.rubro-heat-4 { background: var(--rubro-accent); }
+.rubro-heat-none { border: 1px solid var(--rubro-line); }
+.rubro-heat-read { border: 2px solid var(--rubro-ink); }
+.rubro-heat-name { position: absolute; right: calc(100% + 8px); width: var(--rubro-chart-left); overflow: hidden; translate: 0 -50%; white-space: nowrap; text-overflow: ellipsis; }
+.rubro-heat-room > .rubro-chart-names { margin-top: 8px; }
+
+.rubro-heat-scale { display: flex; align-items: center; justify-content: flex-end; gap: 3px; margin-top: 12px; color: var(--rubro-soft); font-size: 0.75rem; line-height: 1rem; font-variant-numeric: tabular-nums; }
+.rubro-heat-scale > i { width: 14px; height: 14px; border-radius: calc(3px * var(--rubro-round)); }
+.rubro-heat-scale > :first-child { margin-right: 5px; }
+.rubro-heat-scale > :last-child { margin-left: 5px; }

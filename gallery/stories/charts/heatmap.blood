@@ -1,0 +1,51 @@
+namespace stories.charts.heatmap
+
+const DAYS: [str; 6] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+
+pub struct State {
+    pub cell: f32 = 32.0
+    pub empty: bool = false
+    state: app.rubro.ChartState = app.rubro.ChartState {}
+}
+
+@derive(Eq)
+pub enum Msg { Read(app.rubro.ChartState) }
+
+/// How many people came by at each hour of each day. Tap or drag along a row to read a cell.
+pub fn busy() -> State { State {} }
+
+/// When there is no data yet.
+pub fn empty() -> State { State { empty: true } }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Read(to) => {
+            let _ = cmds
+            s.state = to
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    let width = v.env.width - v.env.left - v.env.right - 74.0
+    stories.look.page(mut v) { v =>
+        app.rubro.card(mut v, "card") { v =>
+            app.rubro.card_title(mut v, "title", "Busy hours")
+            app.rubro.heatmap(mut v, "chart", "Busy hours", ["10", "11", "12", "13", "14", "15", "16", "17", "18"], visits(s.empty), s.state, app.rubro.HeatLook { width, cell: s.cell }, { n => app.rubro.chart_number(n) }, { to => .Read(to) })
+        }
+    }
+}
+
+priv fn visits(empty: bool) -> Vec<app.rubro.Series> {
+    let hours: [[f64; 9]; 6] = [
+        [2.0, 4.0, 6.0, 9.0, 5.0, 4.0, 7.0, 11.0, 6.0]
+        [1.0, 3.0, 7.0, 8.0, 6.0, 5.0, 9.0, 12.0, 8.0]
+        [3.0, 4.0, 5.0, 10.0, 7.0, 6.0, 8.0, 13.0, 9.0]
+        [2.0, 5.0, 8.0, 11.0, 8.0, 7.0, 12.0, 16.0, 12.0]
+        [4.0, 6.0, 9.0, 14.0, 12.0, 13.0, 18.0, 24.0, 21.0]
+        [8.0, 15.0, 21.0, 27.0, 29.0, 31.0, 26.0, 19.0, 14.0]
+    ]
+    let out: Vec<app.rubro.Series> = []
+    for i in 0..hours.len() { out.push(app.rubro.Series { name: DAYS[i], values: if empty { [] } else { hours[i].to_vec() } }) }
+    out
+}

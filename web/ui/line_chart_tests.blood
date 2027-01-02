@@ -1,0 +1,77 @@
+namespace app.rubro
+
+const LINE_NAMES: [str; 5] = ["Jan", "Feb", "Mar", "Apr", "May"]
+
+priv fn line_data() -> Vec<Series> {
+    [Series { name: "2026", values: [12.0, 18.0, GAP, 30.0, 26.0] }, Series { name: "2025", values: [10.0, 11.0, 14.0, 13.0] }]
+}
+
+// The point that is read, from 1, or 0 for none, and what is hidden.
+priv fn told(to: ChartState) -> Sent { .Moved(if to.at is .Some(at) { at + 1 } else { 0 }, to.hidden) }
+
+priv fn draw_sales(s: ChartState, mut v: web.View<Sent>) { line_chart(mut v, "sales", "Sales", LINE_NAMES.to_vec(), line_data(), s, LineLook {}, { n => chart_number(n) }, { to => told(to) }) }
+
+priv fn sales_html(s: ChartState) -> str { html_of({ v => draw_sales(s, mut v) }) }
+
+test "a point that is read shows its values" {
+    assert !sales_html(ChartState {}).contains("rubro-chart-tip")
+    let html = sales_html(ChartState { at: .Some(1) })
+    assert html.contains("data-at=\"1\"") && html.contains("rubro-chart-tip-name\">Feb<") && html.contains("<strong>18</strong><span>2026</span>")
+}
+
+// In this order: a key, the focus, its end, `chart.js`, and the two names of the legend.
+test "the keys and the script read a point, and the legend hides a line, but never the last one" {
+    assert sent_with("1", { _, v => draw_sales(ChartState {}, mut v) }) == [.Moved(2, 0), .Moved(5, 0), .Moved(0, 0), .Moved(2, 0), .Moved(0, 1), .Moved(0, 2)]
+    // No tenth point: the key sends nothing, and the script closes what was read.
+    assert sent_with("9", { _, v => draw_sales(ChartState { at: .Some(2), hidden: 1 }, mut v) }) == [.Moved(3, 1), .Moved(0, 1), .Moved(0, 1), .Moved(3, 0), .Moved(3, 1)]
+}
+
+test "a hidden line is not drawn, and the legend says so" {
+    let html = sales_html(ChartState { hidden: 1 })
+    assert !html.contains("rubro-chart-stroke rubro-chart-color-1") && html.contains("rubro-chart-stroke rubro-chart-color-2")
+    assert times(html, "aria-checked=\"false\"") == 1 && times(html, "aria-checked=\"true\"") == 1
+}
+
+test "a screen reader hears the chart and each of its points" {
+    let html = sales_html(ChartState { at: .Some(2) })
+    assert html.contains("aria-label=\"Sales. 2026: lowest 12 (Jan), highest 30 (Apr), last 26 (May). 2025: lowest 10 (Jan), highest 14 (Mar), last 13 (Apr)\"")
+    assert html.contains("aria-valuetext=\"Mar. 2026: no value, 2025: 14\"")
+}
+
+test "a chart without values says so" {
+    let html = html_of({ v => line_chart(mut v, "none", "Nothing", LINE_NAMES.to_vec(), [Series { name: "2026", values: [GAP] }], ChartState {}, LineLook {}, { n => chart_number(n) }, { to => told(to) }) })
+    assert html.contains(">$CHART_EMPTY<") && !html.contains("type=\"range\"")
+    assert !sales_html(ChartState { at: .Some(9) }).contains("rubro-chart-tip")
+}
+
+test "a chart without names keeps no room for them" {
+    assert sales_html(ChartState {}).contains("rubro-chart-names")
+    assert !html_of({ v => line_chart(mut v, "sales", "Sales", [], line_data(), ChartState {}, LineLook {}, { n => chart_number(n) }, { to => told(to) }) }).contains("rubro-chart-names")
+}
+
+test "stacked lines stand on each other, and a missing part adds nothing" {
+    let tops = line_tops(line_data(), ChartState {}, 5, true)
+    assert tops[1] == [22.0, 29.0, 14.0, 43.0, 26.0]
+    let one = line_tops(line_data(), ChartState { hidden: 1 }, 5, true)
+    assert one[1] == [10.0, 11.0, 14.0, 13.0, 0.0]
+}
+
+test "the lines are drawn again when anything in them changes" {
+    let tops: Vec<Vec<f64>> = [[1.0, 2.0], [3.0]]
+    let p = ChartPlot { scale: ChartScale.of(0.0, 4.0), all: 2, tall: 200.0, bars: false }
+    let mark = line_mark(tops, p, .Curve, .None, 0)
+    let others = [
+        line_mark([[1.0, 2.5], [3.0]], p, .Curve, .None, 0)
+        line_mark([[-1.0, -2.0], [3.0]], p, .Curve, .None, 0)
+        line_mark([[1.0], [2.0, 3.0]], p, .Curve, .None, 0)
+        line_mark([[1.0, 2.0], []], p, .Curve, .None, 0)
+        line_mark(tops, ChartPlot { tall: 100.0, ..p }, .Curve, .None, 0)
+        line_mark(tops, ChartPlot { all: 3, ..p }, .Curve, .None, 0)
+        line_mark(tops, ChartPlot { bars: true, ..p }, .Curve, .None, 0)
+        line_mark(tops, ChartPlot { scale: ChartScale.of(0.0, 9.0), ..p }, .Curve, .None, 0)
+        line_mark(tops, p, .Step, .None, 0)
+        line_mark(tops, p, .Curve, .Area, 0)
+        line_mark(tops, p, .Curve, .None, 1)
+    ]
+    for other in others { assert other != mark }
+}

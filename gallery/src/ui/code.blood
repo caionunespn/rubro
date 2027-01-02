@@ -15,7 +15,7 @@ pub fn code<Msg: std.Storable>(mut v: native.View<Msg>, key: str, label: str, va
     let _ = v.begin(key, native.V_VIEW, native.Style { gap: 8.0 })
     defer v.close()
     if v.skips() { return }
-    v.text("label", label, native.Style { font_size: 15.0, line_height: 21.0, weight: .Medium, color: t.ink })
+    v.text("label", label, native.Style { font: text_font(mut v), font_size: 15.0, line_height: 21.0, weight: .Medium, color: t.ink })
     let line = v.begin("line", native.V_VIEW, native.Style { max_width: 64.0 * length.to_f32() - 8.0 })
     // Digits go from left to right in every language.
     v.set_str(line, v.name("direction"), "ltr")
@@ -32,12 +32,12 @@ pub fn code<Msg: std.Storable>(mut v: native.View<Msg>, key: str, label: str, va
             min_height: 56.0
             align: .Center
             justify: .Center
-            radius: 14.0
+            radius: 14.0 * t.round
             background: if off { t.page } else { t.card }
             border_width: if here { 2.0 } else { 1.0 }
-            border_color: if off { t.line } else if state is .Error(_) { t.danger } else if here { t.ink } else { t.soft.mix(t.card, 0.25) }
+            border_color: if off { t.line } else if state is .Error(_) { t.danger } else if here { t.ink } else { t.rim }
         })
-        if i < digits { v.text("digit", shown[i..i + 1], native.Style { font_size: 22.0, line_height: 28.0, weight: .Semibold, tabular: true, color: if off { t.soft } else { t.ink } }) }
+        if i < digits { v.text("digit", shown[i..i + 1], native.Style { font: text_font(mut v), font_size: 22.0, line_height: 28.0, weight: .Semibold, tabular: true, color: if off { t.soft } else { t.ink } }) }
         v.close()
     }
     v.close()

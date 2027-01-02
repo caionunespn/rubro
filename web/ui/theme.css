@@ -1,8 +1,10 @@
-/* Every Rubro component takes its colors from here: the light one, then the dark
-   one. `accent` is the one to change first. `on-accent` is the text on it, and
-   needs a contrast of 4.5. */
+/* The look of every Rubro component. Change it here, or let `npx rubro theme` write
+   this file: https://rubro-ui.pages.dev/theming/ shows what you can choose. */
 :root {
   color-scheme: light dark;
+
+  /* The color in light mode, then in dark mode. `accent` is the main one, and
+     `on-accent` is the text on it: the two need a contrast of 4.5. */
   --rubro-accent: light-dark(#c4122f, #d21f3c);
   --rubro-on-accent: light-dark(#ffffff, #ffffff);
   --rubro-page: light-dark(#f6f6f7, #0e0e10);
@@ -12,16 +14,37 @@
   --rubro-ink: light-dark(#17171a, #f4f4f6);
   --rubro-soft: light-dark(#5f5f68, #a6a6af);
   --rubro-danger: light-dark(#b3261e, #ff8a80);
+
+  /* The outline of an input. It needs a contrast of 3 on the page and on a card. */
+  --rubro-rim: light-dark(#87878e, #83838b);
+
+  /* The outline of a card and of a window, and how thick it is: 0px shows none. */
+  --rubro-edge: light-dark(#dedee3, #303036);
+  --rubro-edge-width: 1px;
+
+  /* How round the corners are. 0 is square, 1 is the look of Rubro, 2 is twice as round. */
+  --rubro-round: 1;
+
+  /* The colors of a chart after the accent. In this order, two that meet are easy to
+     tell apart, also for people who do not see red or green well. */
+  --rubro-chart-2: light-dark(#2a59ae, #2972d3);
+  --rubro-chart-3: light-dark(#ba8223, #d9951d);
+  --rubro-chart-4: light-dark(#109da3, #40b9ba);
+  --rubro-chart-5: light-dark(#8259c7, #8a5ab7);
+  --rubro-chart-6: light-dark(#924400, #c16218);
+  --rubro-chart-7: light-dark(#689b49, #73ba5e);
+  --rubro-chart-8: light-dark(#9a4879, #cb5596);
+
+  /* The letters of titles, and of everything else. `inherit` is the font of your page. */
+  --rubro-title-font: inherit;
+  --rubro-text-font: inherit;
 }
 
 /* The mode that the page or its reader chose: `<html data-theme="dark">`. */
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 
-/* The edge of an input: 3 to 1 on the page and on a card. */
-:root { --rubro-rim: color-mix(in srgb, var(--rubro-soft), var(--rubro-card) 25%); }
-
-:where([class*="rubro-"]) { box-sizing: border-box; }
+:where([class*="rubro-"]) { box-sizing: border-box; font-family: var(--rubro-text-font); }
 :where([class*="rubro-"]):focus-visible { outline: 2px solid var(--rubro-accent); outline-offset: 2px; }
 
 /* For a screen reader only. */

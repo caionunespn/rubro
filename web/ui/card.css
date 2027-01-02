@@ -4,22 +4,22 @@
   gap: 4px;
   min-width: 0;
   padding: 16px;
-  border: 1px solid var(--rubro-line);
-  border-radius: 16px;
+  border: var(--rubro-edge-width) solid var(--rubro-edge);
+  border-radius: calc(16px * var(--rubro-round));
   background: var(--rubro-card);
   color: var(--rubro-ink);
   overflow-wrap: anywhere;
 }
 
-.rubro-card-button { width: 100%; margin: 0; font: inherit; text-align: start; cursor: pointer; }
+.rubro-card-button { width: 100%; margin: 0; font: inherit; font-family: var(--rubro-text-font); text-align: start; cursor: pointer; }
 /* A phone keeps the hover on the last thing that was touched. */
 @media (hover: hover) {
-  .rubro-card-button:hover { border-color: var(--rubro-soft); }
+  .rubro-card-button:enabled:hover { border-color: var(--rubro-soft); background: color-mix(in srgb, var(--rubro-card), var(--rubro-ink) 3%); }
 }
 .rubro-card-button:active { scale: 0.98; opacity: 0.85; }
-.rubro-card-button:disabled { border-color: var(--rubro-line); cursor: default; scale: none; opacity: 0.6; }
+.rubro-card-button:disabled { cursor: default; scale: none; opacity: 0.6; }
 
 .rubro-card-header { display: flex; flex-direction: column; gap: 4px; padding-bottom: 8px; }
 .rubro-card-footer { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; }
-.rubro-card-title { margin: 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.35; }
+.rubro-card-title { margin: 0; font-family: var(--rubro-title-font); font-size: 1.0625rem; font-weight: 600; line-height: 1.35; }
 .rubro-card-text { color: var(--rubro-soft); font-size: 0.9375rem; line-height: 1.4; }

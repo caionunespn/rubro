@@ -58,7 +58,7 @@ This makes `countdown.blood`, its test and its line in `gallery/registry.json`. 
 - people would otherwise write it again in each app
 - it works with the released Blood Native, so it uses nothing that only `main` has
 - one file holds it, and it needs only `theme` or another component listed in `needs`
-- its colors come from `theme`, and it looks right in light and dark mode
+- its colors, corners, outlines and letters come from `theme`, so it follows every theme, and it looks right in light and dark mode
 - a finger gets at least 48 points, and large system letters fit
 - a screen reader says what it is and in which state
 - each public function has a `///` line, and its tests cover what it does

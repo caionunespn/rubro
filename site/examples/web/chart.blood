@@ -1,0 +1,46 @@
+namespace app
+
+const MONTHS: [str; 6] = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+const SOLD: [f64; 6] = [342.0, 330.0, 385.0, 402.0, 448.0, 512.0]
+
+@derive(Default, web.Wire)
+pub struct State {
+    months: rubro.ChartState = rubro.ChartState {}
+    genres: rubro.ChartState = rubro.ChartState {}
+}
+
+@derive(Eq)
+pub enum Msg {
+    Months(rubro.ChartState)
+    Genres(rubro.ChartState)
+}
+
+pub fn on(mut s: State, move msg: Msg, mut _cmds: web.Cmds<Msg>) {
+    match move msg {
+        .Months(to) => { s.months = to }
+        .Genres(to) => { s.genres = to }
+    }
+}
+
+pub fn draw(s: State, mut v: web.View<Msg>) {
+    v.main { v =>
+        rubro.card(mut v, "sold") { v =>
+            rubro.stat(mut v, "stat", "Records sold", "2,419", rubro.StatLook { change: 27.4, note: "since 2025", values: SOLD.to_vec() })
+        }
+        rubro.card(mut v, "months") { v =>
+            rubro.card_title(mut v, "title", "Month by month")
+            let series: Vec<rubro.Series> = [
+                rubro.Series { name: "2026", values: SOLD.to_vec() }
+                rubro.Series { name: "2025", values: [232.0, 251.0, rubro.GAP, 276.0, 301.0, 365.0] }
+            ]
+            rubro.line_chart(mut v, "chart", "Month by month", MONTHS.to_vec(), series, s.months, rubro.LineLook { fill: .Area }, { n => rubro.chart_number(n) }, { to => .Months(to) })
+        }
+        rubro.card(mut v, "genres") { v =>
+            rubro.card_title(mut v, "title", "By genre")
+            rubro.pie_chart(mut v, "chart", "By genre", ["Samba", "Soul", "Bossa nova", "Rock"], [1284.0, 862.0, 541.0, 308.0], s.genres, rubro.PieLook {}, { n => rubro.chart_number(n) }, { to => .Genres(to) })
+        }
+    }
+}
+
+@export("bw_call")
+pub fn bw_call(op: u32, h: u64, arg: u32, input: [u8], mut out: [u8]) -> u64 { web.host.dispatch(web.App.new("app", draw, on), op, h, arg, input, mut out) }

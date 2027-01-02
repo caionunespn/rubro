@@ -17,7 +17,7 @@ pub fn textarea<Msg>(mut v: native.View<Msg>, key: str, label: str, value: str, 
     if v.skips() { return }
     let count = text_count(value)
     let says = if most == 0 { "" } else { "$count $TEXTAREA_OF $most $TEXTAREA_UNIT" }
-    v.text("label", label, native.Style { color: t.ink, ..NAME })
+    v.text("label", label, native.Style { font: text_font(mut v), color: t.ink, ..NAME })
     field_input(mut v, label, value, note, says, 120.0, native.Field { multiline: true, ..input }, send)
     if most == 0 {
         field_note(mut v, note)
@@ -32,7 +32,7 @@ pub fn textarea<Msg>(mut v: native.View<Msg>, key: str, label: str, value: str, 
     v.label(says)
     // TalkBack says the count at once only when it is over: at every letter it would talk over the typing.
     if over && v.env.platform is .Android { v.set_str(end, v.name("accessibilityLiveRegion"), "polite") }
-    v.text("text", "$count/$most", native.Style { font_size: 14.0, line_height: 20.0, tabular: true, weight: if over { .Bold } else { .Regular }, color: if over { t.danger } else { t.soft } })
+    v.text("text", "$count/$most", native.Style { font: text_font(mut v), font_size: 14.0, line_height: 20.0, tabular: true, weight: if over { .Bold } else { .Regular }, color: if over { t.danger } else { t.soft } })
     v.close()
     v.close()
 }

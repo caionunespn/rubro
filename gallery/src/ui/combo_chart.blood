@@ -1,0 +1,36 @@
+namespace app.rubro
+
+/// How a `combo_chart` looks. `height` is that of the drawing, without the names and the
+/// legend. `stacked` puts the bars on top of each other.
+@derive(Copy)
+pub struct ComboLook {
+    pub width: f32
+    pub height: f32 = 200.0
+    pub stacked: bool = false
+    pub bend: ChartBend = .Curve
+}
+
+/// Bars with lines over them, such as what was sold and what was planned. Both use the same
+/// axis, so their sizes can be compared:
+/// `rubro.combo_chart(mut v, "sales", "Sales", ["Jan", "Feb"], [rubro.Series { name: "Sold", values: [12.0, 18.0] }], [rubro.Series { name: "Planned", values: [14.0, 16.0] }], s.sales, rubro.ComboLook { width: v.env.width - 40.0 }, { n => rubro.chart_number(n) }, { to => .Sales(to) })`.
+///
+/// It reads like a `bar_chart`. The bars come first in the legend.
+pub fn combo_chart<Msg: std.Storable>(mut v: native.View<Msg>, key: str, label: str, names: Vec<str>, bars: Vec<Series>, lines: Vec<Series>, state: ChartState, look: ComboLook, shown: |f64| -> str, send: |ChartState| -> Msg) {
+    chart_begin(mut v, key, native.Style { width: look.width })
+    defer v.close()
+    if v.skips() { return }
+    let series = bars.clone()
+    for line in lines { series.push(line.clone()) }
+    let all = chart_count(series)
+    let ends = bar_ends(bars, state, all, look.stacked)
+    let tops = line_tops(lines, ChartState { hidden: if bars.len() < 64 { state.hidden >> bars.len() } else { 0 }, ..state }, all, false)
+    let values = bar_tops(ends)
+    for top in tops { values.push(top.clone()) }
+    let (low, high) = chart_span(values, GAP, true)
+    let summary = chart_summary(label, names, series, state, shown)
+    chart_page(mut v, summary, names, series, state, ChartSize { width: look.width, height: look.height, low, high, bars: true }, shown, send) { v, p =>
+        bar_shapes(mut v, ends, p, look.stacked)
+        line_shapes(mut v, tops, p, look.bend, .None, bars.len())
+        line_dots(mut v, tops, p, state, bars.len())
+    }
+}

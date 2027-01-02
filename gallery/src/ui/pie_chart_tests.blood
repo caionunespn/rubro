@@ -1,0 +1,114 @@
+namespace app.rubro
+
+const PIE_NAMES: [str; 3] = ["Samba", "Soul", "Other"]
+const PIE_VALUES: [f64; 3] = [320.0, 179.0, 1.0]
+
+@derive(Eq)
+priv enum PieSent { To(ChartState) }
+
+priv fn pie_test_names() -> Vec<str> { PIE_NAMES.to_vec() }
+
+priv fn pie_test_values() -> Vec<f64> { PIE_VALUES.to_vec() }
+
+priv fn draw_pie_test(s: ChartState, mut v: native.View<PieSent>) {
+    v.col("page", native.Style {}) { v =>
+        pie_chart(mut v, "donut", "Genres", pie_test_names(), pie_test_values(), s, PieLook {}, { n => chart_number(n) }, { to => .To(to) })
+        pie_chart(mut v, "solid", "Payment", ["Pix", "Card"], [60.0, 40.0], s, PieLook { hole: false }, { n => chart_number(n) }, { to => .To(to) })
+        pie_chart(mut v, "none", "Empty", ["A", "B"], [0.0, GAP], s, PieLook {}, { n => chart_number(n) }, { to => .To(to) })
+        pie_chart(mut v, "nonames", "Parts", [], [75.0, 25.0], s, PieLook { total_name: "All" }, { n => chart_number(n) }, { to => .To(to) })
+    }
+}
+
+priv fn on_pie_test(mut s: ChartState, move msg: PieSent, mut cmds: native.Cmds<PieSent>) {
+    let _ = cmds
+    match move msg { .To(to) => { s = to } }
+}
+
+priv fn pie_test_app(s: ChartState, env: native.Env) -> native.Test<ChartState, PieSent> {
+    native.Test.open_in<ChartState, PieSent>(s, env, draw_pie_test, on_pie_test)
+}
+
+test "pie math sums positive values and formats tiny non-zero shares as under one percent" {
+    assert pie_total([320.0, 180.0]) == 500.0
+    assert pie_total([10.0, 0.0, -5.0, GAP, std.f64.INFINITY, std.f64.NEG_INFINITY, 20.0]) == 30.0
+    assert pie_total([]) == 0.0
+    assert pie_total([0.0, -4.0, GAP]) == 0.0
+
+    assert pie_share(50.0, 200.0) == 0.25
+    assert pie_share(0.0, 200.0) == 0.0
+    assert pie_share(-10.0, 200.0) == 0.0
+    assert pie_share(GAP, 200.0) == 0.0
+
+    assert pie_percent(0.0) == "0%"
+    assert pie_percent(0.001) == "<1%"
+    assert pie_percent(0.004) == "<1%"
+    assert pie_percent(0.005) == "1%"
+    assert pie_percent(0.64) == "64%"
+    assert pie_percent(1.0) == "100%"
+}
+
+test "a donut shows total in center and switches to the selected slice on tap" {
+    let t = pie_test_app(ChartState {}, native.Env { reduce_motion: true })
+    assert t.text("page/donut/ring/middle/value") == "500"
+    assert t.text("page/donut/ring/middle/name") == "Total"
+    assert t.text("page/donut/rows/row0/name") == "Samba"
+    assert t.text("page/donut/rows/row0/percent") == "64%"
+    assert t.text("page/donut/rows/row0/value") == "320"
+    assert t.text("page/donut/rows/row2/percent") == "<1%"
+
+    t.tap("page/donut/rows/row1")
+    assert t.app.state.at == .Some(1)
+    assert t.text("page/donut/ring/middle/value") == "179"
+    assert t.text("page/donut/ring/middle/name") == "Soul"
+
+    t.tap("page/donut/rows/row1")
+    assert t.app.state.at == .None
+    assert t.text("page/donut/ring/middle/value") == "500"
+    assert t.text("page/donut/ring/middle/name") == "Total"
+
+    assert t.has("page/donut/ring/parts/part0")
+    t.tap("page/donut/ring/parts/part0")
+    assert t.app.state.at == .Some(0)
+    assert t.text("page/donut/ring/middle/value") == "320"
+    assert t.text("page/donut/ring/middle/name") == "Samba"
+    t.tap("page/donut/ring/parts/part0")
+    assert t.app.state.at == .None
+}
+
+test "a solid pie has no center text and still selects rows" {
+    let t = pie_test_app(ChartState {}, native.Env { reduce_motion: true })
+    assert !t.has("page/solid/ring/middle")
+    assert t.has("page/solid/ring/parts/part0") && t.has("page/solid/ring/parts/part1")
+    t.tap("page/solid/rows/row1")
+    assert t.app.state.at == .Some(1)
+    assert !t.has("page/solid/ring/middle")
+    assert t.prop("page/solid/rows/row1", "accessibilityState").contains("true")
+    assert t.prop("page/solid/rows/row0", "accessibilityState").contains("false")
+}
+
+test "a pie chart without positive values shows No data and ignores out-of-range selection" {
+    let t = pie_test_app(ChartState { at: .Some(9) }, native.Env { reduce_motion: true })
+    assert t.text("page/none/ring/middle/value") == "No data"
+    assert !t.has("page/none/ring/middle/name")
+    assert t.has("page/none/ring/parts/none") && !t.has("page/none/ring/parts/part0")
+    assert t.text("page/none/rows/row0/percent") == "–" && t.text("page/none/rows/row0/value") == "0"
+    assert t.text("page/none/rows/row1/percent") == "–" && t.text("page/none/rows/row1/value") == "–"
+    assert t.text("page/donut/ring/middle/value") == "500"
+    assert t.text("page/donut/ring/middle/name") == "Total"
+    assert t.prop("page/donut/rows/row0", "accessibilityState").contains("false")
+}
+
+test "a screen reader hears the pie chart total, row labels and selected state" {
+    let t = pie_test_app(ChartState { at: .Some(1) }, native.Env {})
+    assert t.prop("page/donut/ring", "accessibilityRole") == "image"
+    assert t.prop("page/donut/ring", "accessibilityLabel") == "Genres. Total: 500"
+    assert t.prop("page/none/ring", "accessibilityLabel") == "Empty. Total: No data"
+    assert t.prop("page/nonames/ring", "accessibilityLabel") == "Parts. All: 100"
+    assert t.prop("page/donut/rows/row0", "accessibilityRole") == "button"
+    assert t.prop("page/donut/rows/row0", "accessibilityLabel") == "Samba, 64%, 320"
+    assert t.prop("page/donut/rows/row0", "accessibilityState").contains("false")
+    assert t.prop("page/donut/rows/row1", "accessibilityLabel") == "Soul, 36%, 179"
+    assert t.prop("page/donut/rows/row1", "accessibilityState").contains("true")
+    assert t.prop("page/donut/rows/row2", "accessibilityLabel") == "Other, <1%, 1"
+    assert t.prop("page/nonames/rows/row0", "accessibilityLabel") == "1, 75%, 75"
+}

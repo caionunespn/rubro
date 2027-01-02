@@ -1,9 +1,9 @@
 .rubro-group { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.rubro-group-title { margin: 0; padding: 0 16px; color: var(--rubro-soft); font-size: 0.9375rem; font-weight: 600; line-height: 1.4; }
+.rubro-group-title { margin: 0; padding: 0 16px; color: var(--rubro-soft); font-family: var(--rubro-title-font); font-size: 0.9375rem; font-weight: 600; line-height: 1.4; }
 .rubro-group-box {
   padding: 0 16px;
-  border: 1px solid var(--rubro-line);
-  border-radius: 16px;
+  border: var(--rubro-edge-width) solid var(--rubro-edge);
+  border-radius: calc(16px * var(--rubro-round));
   background: var(--rubro-card);
   color: var(--rubro-ink);
 }

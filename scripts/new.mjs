@@ -18,7 +18,7 @@ writeFileSync(file, `namespace app.rubro
 /// Say in one line what it is for.
 pub fn ${name}<Msg>(mut v: native.View<Msg>, key: str, text: str) {
     let t = theme(v.env.dark)
-    v.text(key, text, native.Style { color: t.ink })
+    v.text(key, text, native.Style { font: text_font(mut v), color: t.ink })
 }
 `)
 writeFileSync(at(`gallery/src/ui/${name}_tests.blood`), `namespace app.rubro
@@ -44,8 +44,9 @@ test "${name} shows its text" {
 const registry = JSON.parse(readFileSync(at('gallery/registry.json'), 'utf8'))
 registry[name] = { about: 'Say in one line what it is for', needs: ['theme'] }
 const lines = Object.keys(registry).sort().map((key) => {
-  const { about, needs } = registry[key]
-  return `  ${JSON.stringify(key)}: { "about": ${JSON.stringify(about)}, "needs": [${needs.map((need) => JSON.stringify(need)).join(', ')}] }`
+  const { about, needs, group } = registry[key]
+  const more = group ? `, "group": ${JSON.stringify(group)}` : ''
+  return `  ${JSON.stringify(key)}: { "about": ${JSON.stringify(about)}, "needs": [${needs.map((need) => JSON.stringify(need)).join(', ')}]${more} }`
 })
 writeFileSync(at('gallery/registry.json'), `{\n${lines.join(',\n')}\n}\n`)
 console.log(`Made gallery/src/ui/${name}.blood and its tests, and a line in gallery/registry.json.

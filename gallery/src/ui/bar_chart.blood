@@ -1,0 +1,215 @@
+namespace app.rubro
+
+// Up to this many bars, each glides to its new size. More would cost frames.
+const BAR_GLIDES: u64 = 150
+
+/// How a `bar_chart` looks. `height` is that of the drawing, without the names and the
+/// legend. `stacked` puts the series on top of each other, for parts of a whole. `goal` draws
+/// a dashed line at a value. `sideways` is for long names and rankings: each name has its
+/// bars under it, with their values, and the chart is as tall as that needs.
+pub struct BarLook {
+    pub width: f32
+    pub height: f32 = 200.0
+    pub stacked: bool = false
+    pub sideways: bool = false
+    pub goal: f64 = GAP
+    pub goal_name: str = "Goal"
+}
+
+/// Sizes to compare, such as what each month sold. `names` are the bars from left to right,
+/// and with more than one series each name has a group of them. `label` is what a screen
+/// reader calls the chart, and `shown` writes a value:
+/// `rubro.bar_chart(mut v, "sales", "Sales", ["Jan", "Feb"], [rubro.Series { name: "2026", values: [12.0, 18.0] }], s.sales, rubro.BarLook { width: v.env.width - 40.0 }, { n => rubro.chart_number(n) }, { to => .Sales(to) })`.
+///
+/// A press or a drag reads the bars of a name, and a press on a name of the legend hides its
+/// bars. Zero is always on the axis, or the sizes would lie.
+pub fn bar_chart<Msg: std.Storable>(mut v: native.View<Msg>, key: str, label: str, names: Vec<str>, series: Vec<Series>, state: ChartState, look: BarLook, shown: |f64| -> str, send: |ChartState| -> Msg) {
+    chart_begin(mut v, key, native.Style { width: look.width })
+    defer v.close()
+    if v.skips() { return }
+    let ends = bar_ends(series, state, chart_count(series), look.stacked)
+    let (low, high) = chart_span(bar_tops(ends), if look.sideways { GAP } else { look.goal }, true)
+    if look.sideways && low <= high {
+        bar_rows(mut v, label, names, series, state, ends, look, low, high, shown, send)
+        return
+    }
+    let goal = "${look.goal_name} ${shown(look.goal)}"
+    let summary = chart_summary(label, names, series, state, shown)
+    chart_page(mut v, summary, if look.sideways { [] } else { names.clone() }, series, state, ChartSize { width: look.width, height: look.height, low, high, bars: true }, shown, send) { v, p =>
+        bar_shapes(mut v, ends, p, look.stacked)
+        chart_goal(mut v, p, look.goal, goal, chart_goal_first(bar_tops(ends), look.goal))
+    }
+}
+
+// The bars, which glide when their values change. In a group they stand side by side.
+fn bar_shapes<Msg>(mut v: native.View<Msg>, ends: Vec<Vec<BarEnds>>, p: ChartPlot, stacked: bool) {
+    let side = if stacked { 1 } else { bar_count(ends) }
+    let wide = std.num.clamp((p.inset * 1.5 + 2.0) / side.to_f32() - 2.0, 1.0, 24.0)
+    let round = 4.0 * theme(v.env.dark).round
+    let glides = p.all * ends.len() <= BAR_GLIDES
+    let _ = v.svg_begin("bars", native.Svg { width: p.wide, height: p.tall }, native.Style { position: .Absolute, left: 0.0, top: 0.0 })
+    let nth = 0u64
+    for s in 0..ends.len() {
+        if ends[s].is_empty() { continue }
+        let d = ""
+        for i in 0..ends[s].len() {
+            let (from, to) = (p.y(ends[s][i].from), p.y(ends[s][i].to))
+            if !to.is_finite() || from == to { continue }
+            if glides {
+                from = v.spring("from$s-$i", from, CHART_MOTION)
+                to = v.spring("to$s-$i", to, CHART_MOTION)
+            }
+            // What stands on another part leaves a little room between the two.
+            if ends[s][i].from != 0.0 && (to - from).abs() > 3.0 { from += if to < from { -2.0 } else { 2.0 } }
+            let left = p.x(i) + nth.to_f32() * (wide + 2.0) - (side.to_f32() * (wide + 2.0) - 2.0) / 2.0
+            bar_path(mut d, left, wide, from, to, if bar_ends_stack(ends, s, i) { round } else { 0.0 })
+        }
+        if !d.is_empty() { v.path("bar$s", d, native.Shape { fill: .Solid(chart_color(v.env.dark, s)) }) }
+        if !stacked { nth += 1 }
+    }
+    v.close()
+}
+
+// Adds a bar to the `d` of a path, with round corners where it ends.
+priv fn bar_path(mut d: str, left: f32, wide: f32, from: f32, to: f32, round: f32) {
+    let r = std.num.min(round, std.num.min(wide / 2.0, (to - from).abs()))
+    let back = if to < from { to + r } else { to - r }
+    let right = left + wide
+    chart_step(mut d, "M", left, from)
+    chart_step(mut d, "L", left, back)
+    chart_step(mut d, "Q", left, to)
+    chart_step(mut d, " ", left + r, to)
+    chart_step(mut d, "L", right - r, to)
+    chart_step(mut d, "Q", right, to)
+    chart_step(mut d, " ", right, back)
+    chart_step(mut d, "L", right, from)
+    d.push("Z")
+}
+
+// A name on each line, with its bars and their values under it.
+priv fn bar_rows<Msg: std.Storable>(mut v: native.View<Msg>, label: str, names: Vec<str>, series: Vec<Series>, state: ChartState, ends: Vec<Vec<BarEnds>>, look: BarLook, low: f64, high: f64, shown: |f64| -> str, send: |ChartState| -> Msg) {
+    let t = theme(v.env.dark)
+    let all = chart_count(series)
+    let read = state.read(all)
+    let sums = bar_sums(ends, look.stacked)
+    let most = 1u64
+    for sum in sums { for value in sum { if value.is_finite() { most = std.num.max(most, chart_length(shown(value))) } } }
+    let side = most.to_f32() * 8.4 * v.env.font_scale + 4.0
+    let wide = std.num.max(look.width - side - 8.0, 1.0)
+    // The longest bar goes from side to side, as there is no axis that needs round numbers.
+    let scale = ChartScale { low, high: if high > low { high } else { low + 1.0 }, step: 1.0 }
+    let zero = scale.share(0.0) * wide
+
+    // Over what comes after it, as the box with the parts of the last bar is there.
+    let _ = v.begin("plot", native.V_VIEW, native.Style { margin_top: 4.0, z: if read.is_some() { 1.0 } else { native.UNSET } })
+    let _ = v.begin("summary", native.V_VIEW, native.Style { position: .Absolute, left: 0.0, top: 0.0, right: 0.0, bottom: 0.0 })
+    v.role(.Image)
+    if !v.skips() { v.label(chart_summary(label, names, series, state, shown)) }
+    v.close()
+    for i in 0..all {
+        let on = read == .Some(i)
+        let row = v.begin("at$i", native.V_VIEW, native.Style { justify: .Center, gap: 4.0, min_height: 48.0, margin_x: -8.0, padding_x: 8.0, padding_y: 6.0, radius: 10.0 * t.round, background: if on { t.fill } else { native.CLEAR }, z: if on { 1.0 } else { native.UNSET } })
+        v.on_press(send(state.press(i)))
+        if !v.skips() { v.label(chart_words(names, series, state, i, shown)) }
+        v.set_json(row, native.K_ACCESSIBILITY_STATE, "{\"selected\":$on}")
+        v.text("name", chart_title(names, i), native.Style { font: text_font(mut v), font_size: 14.0, line_height: 20.0, color: t.ink })
+        for line in 0..sums.len() {
+            if sums[line].is_empty() { continue }
+            let _ = v.begin("line$line", native.V_VIEW, native.Style { dir: .Row, align: .Center, gap: 8.0 })
+            let _ = v.begin("bars", native.V_VIEW, native.Style { width: wide, height: 10.0 })
+            if low < 0.0 { v.space("zero", native.Style { position: .Absolute, left: zero - 0.5, top: -3.0, bottom: -3.0, width: 1.0, background: t.soft.mix(t.card, 0.5) }) }
+            for s in 0..ends.len() {
+                if !look.stacked && s != line || i >= ends[s].len() { continue }
+                let bar = ends[s][i]
+                if !bar.to.is_finite() || bar.from == bar.to { continue }
+                let to = v.spring("to$i-$s", scale.share(bar.to) * wide, CHART_MOTION)
+                let from = scale.share(bar.from) * wide
+                let long = std.num.max((to - from).abs() - (if bar.from == 0.0 { 0.0 } else { 2.0 }), 1.0)
+                let round = if bar_ends_stack(ends, s, i) { std.num.min(4.0 * t.round, 5.0) } else { 0.0 }
+                let right = bar.to > bar.from
+                v.space("bar$s", native.Style { position: .Absolute, left: if right { to - long } else { to }, top: 0.0, width: long, height: 10.0, radius_top_right: if right { round } else { 0.0 }, radius_bottom_right: if right { round } else { 0.0 }, radius_top_left: if right { 0.0 } else { round }, radius_bottom_left: if right { 0.0 } else { round }, background: chart_color(v.env.dark, s) })
+            }
+            v.close()
+            let sum = if i < sums[line].len() { sums[line][i] } else { GAP }
+            v.lines("value", if sum.is_finite() { shown(sum) } else { "–" }, 1, native.Style { font: text_font(mut v), flex: 1.0, text_align: .Right, font_size: 14.0, line_height: 18.0, weight: .Semibold, tabular: true, color: t.ink })
+            v.close()
+        }
+        // The value of a stack is the sum of its parts, and these are the parts.
+        if on && look.stacked && series.len() > 1 {
+            let _ = v.begin("parts", native.V_VIEW, native.Style { position: .Absolute, left: 8.0, bottom: 0.0, width: look.width, height: 0.0 })
+            chart_tip(mut v, chart_title(names, i), chart_rows(series, state, i, true, v.env.dark, shown), 0.0, 0.0, 0.0, look.width)
+            v.close()
+        }
+        v.close()
+    }
+    v.close()
+    chart_legend(mut v, chart_titles(series), state, send)
+}
+
+// Where a bar begins and ends, as values.
+@derive(Copy)
+struct BarEnds {
+    from: f64
+    to: f64
+}
+
+// The ends of each bar. It begins at zero, or where the one that it stands on ends: what is
+// below zero goes down on its own.
+fn bar_ends(series: Vec<Series>, state: ChartState, all: u64, stacked: bool) -> Vec<Vec<BarEnds>> {
+    let out: Vec<Vec<BarEnds>> = []
+    let (ups, downs) = (Vec.filled<f64>(all, 0.0), Vec.filled<f64>(all, 0.0))
+    for s in 0..series.len() {
+        let ends: Vec<BarEnds> = []
+        if state.shows(s) {
+            for i in 0..series[s].values.len() {
+                let value = series[s].values[i]
+                let from = if !stacked || !value.is_finite() { 0.0 } else if value < 0.0 { downs[i] } else { ups[i] }
+                ends.push(BarEnds { from, to: from + value })
+                if !stacked || !value.is_finite() { continue }
+                if value < 0.0 { downs[i] = from + value } else { ups[i] = from + value }
+            }
+        }
+        out.push(move ends)
+    }
+    out
+}
+
+// Where the bars of each series end.
+fn bar_tops(ends: Vec<Vec<BarEnds>>) -> Vec<Vec<f64>> {
+    let tops: Vec<Vec<f64>> = []
+    for bars in ends {
+        let top: Vec<f64> = []
+        for bar in bars { top.push(bar.to) }
+        tops.push(move top)
+    }
+    tops
+}
+
+// The values that are written beside the bars: one for each bar, or one for each stack.
+fn bar_sums(ends: Vec<Vec<BarEnds>>, stacked: bool) -> Vec<Vec<f64>> {
+    if !stacked { return bar_tops(ends) }
+    let sums: Vec<f64> = []
+    for bars in ends {
+        for i in 0..bars.len() {
+            if i >= sums.len() { sums.push(GAP) }
+            let part = bars[i].to - bars[i].from
+            if part.is_finite() { sums[i] = part + (if sums[i].is_finite() { sums[i] } else { 0.0 }) }
+        }
+    }
+    [move sums]
+}
+
+// How many series are shown, or 1 if there is none.
+fn bar_count(ends: Vec<Vec<BarEnds>>) -> u64 {
+    let count = 0u64
+    for bars in ends { if !bars.is_empty() { count += 1 } }
+    std.num.max(count, 1)
+}
+
+// If no other bar stands on this one.
+fn bar_ends_stack(ends: Vec<Vec<BarEnds>>, s: u64, i: u64) -> bool {
+    for o in s + 1..ends.len() {
+        if i < ends[o].len() && ends[o][i].from == ends[s][i].to && ends[o][i].to != ends[o][i].from { return false }
+    }
+    true
+}

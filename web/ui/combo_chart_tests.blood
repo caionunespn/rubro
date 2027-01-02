@@ -1,0 +1,74 @@
+namespace app.rubro
+
+const COMBO_NAMES: [str; 5] = ["Jan", "Feb", "Mar", "Apr", "May"]
+
+priv fn combo_test_bars() -> Vec<Series> {
+    [Series { name: "Sold", values: [12.0, 18.0, GAP, 30.0, 26.0] }]
+}
+
+priv fn combo_test_lines() -> Vec<Series> {
+    [Series { name: "Plan", values: [15.0, 20.0, 25.0, 80.0, 40.0] }]
+}
+
+// The point that is read, from 1, or 0 for none, and what is hidden.
+priv fn combo_told(to: ChartState) -> Sent { .Moved(if to.at is .Some(at) { at + 1 } else { 0 }, to.hidden) }
+
+priv fn draw_combo_test(s: ChartState, mut v: web.View<Sent>) {
+    combo_chart(mut v, "plan", "Sales", COMBO_NAMES.to_vec(), combo_test_bars(), combo_test_lines(), s, ComboLook {}, { n => chart_number(n) }, { to => combo_told(to) })
+}
+
+priv fn combo_html(s: ChartState) -> str { html_of({ v => draw_combo_test(s, mut v) }) }
+
+test "a combo chart renders bars and lines together on a shared scale" {
+    let html = combo_html(ChartState {})
+    assert html.contains("data-how=\"bars\"") && html.contains("rubro-bars")
+    assert html.contains("rubro-bar-up rubro-bar-end rubro-chart-color-1")
+    assert html.contains("rubro-chart-edge") && html.contains("rubro-chart-stroke rubro-chart-color-2") && html.contains("rubro-chart-dot rubro-chart-color-2")
+    assert html.contains("<span>80</span>")
+
+    let stacked = html_of({ v =>
+        combo_chart(mut v, "parts", "Parts", ["Q1", "Q2"], [Series { name: "In", values: [10.0, 20.0] }, Series { name: "Extra", values: [15.0, 25.0] }], [Series { name: "Goal", values: [30.0, 50.0] }], ChartState {}, ComboLook { stacked: true, bend: .Straight }, { n => chart_number(n) }, { to => combo_told(to) })
+    })
+    assert stacked.contains("rubro-bar-part") && stacked.contains("rubro-chart-stroke rubro-chart-color-3")
+}
+
+test "a combo chart point that is read shows both bar and line values" {
+    assert !combo_html(ChartState {}).contains("rubro-chart-tip")
+    let html = combo_html(ChartState { at: .Some(1) })
+    assert html.contains("data-at=\"1\"") && html.contains("rubro-chart-band") && html.contains("rubro-chart-tip-name\">Feb<")
+    assert html.contains("<strong>18</strong><span>Sold</span>") && html.contains("<strong>20</strong><span>Plan</span>")
+    let gap = combo_html(ChartState { at: .Some(2) })
+    assert gap.contains("rubro-chart-tip-name\">Mar<") && gap.contains("<strong>–</strong><span>Sold</span>") && gap.contains("<strong>25</strong><span>Plan</span>")
+}
+
+// In this order: a key, the focus, its end, `chart.js`, and the legend buttons (bars then lines).
+test "combo chart keys, script and legend toggle bars or lines, never hiding the last" {
+    assert sent_with("1", { _, v => draw_combo_test(ChartState {}, mut v) }) == [.Moved(2, 0), .Moved(5, 0), .Moved(0, 0), .Moved(2, 0), .Moved(0, 1), .Moved(0, 2)]
+    assert sent_with("9", { _, v => draw_combo_test(ChartState { at: .Some(2), hidden: 1 }, mut v) }) == [.Moved(3, 1), .Moved(0, 1), .Moved(0, 1), .Moved(3, 0), .Moved(3, 1)]
+    assert sent_with("9", { _, v => draw_combo_test(ChartState { at: .Some(2), hidden: 2 }, mut v) }) == [.Moved(3, 2), .Moved(0, 2), .Moved(0, 2), .Moved(3, 2), .Moved(3, 0)]
+}
+
+test "hiding a bar or line series removes it and updates the shared scale" {
+    let no_bar = combo_html(ChartState { hidden: 1 })
+    assert !no_bar.contains("rubro-bar-up rubro-bar-end rubro-chart-color-1")
+    assert no_bar.contains("rubro-chart-stroke rubro-chart-color-2") && no_bar.contains("rubro-chart-dot rubro-chart-color-2")
+    assert times(no_bar, "aria-checked=\"false\"") == 1 && times(no_bar, "aria-checked=\"true\"") == 1
+
+    let no_line = combo_html(ChartState { hidden: 2 })
+    assert no_line.contains("rubro-bar-up rubro-bar-end rubro-chart-color-1")
+    assert !no_line.contains("rubro-chart-stroke rubro-chart-color-2") && !no_line.contains("rubro-chart-dot")
+    assert !no_line.contains("<span>80</span>") && no_line.contains("<span>30</span>")
+}
+
+test "a screen reader hears the combo chart summary and point labels" {
+    let html = combo_html(ChartState { at: .Some(2) })
+    assert html.contains("aria-label=\"Sales. Sold: lowest 12 (Jan), highest 30 (Apr), last 26 (May). Plan: lowest 15 (Jan), highest 80 (Apr), last 40 (May)\"")
+    assert html.contains("aria-valuetext=\"Mar. Sold: no value, Plan: 25\"")
+}
+
+test "a combo chart without values says No data and ignores out-of-range selection" {
+    let none = html_of({ v => combo_chart(mut v, "none", "Nothing", COMBO_NAMES.to_vec(), [Series { name: "Sold", values: [GAP] }], [Series { name: "Plan", values: [GAP] }], ChartState {}, ComboLook {}, { n => chart_number(n) }, { to => combo_told(to) }) })
+    assert none.contains(">$CHART_EMPTY<") && !none.contains("type=\"range\"")
+    assert !combo_html(ChartState { at: .Some(9) }).contains("rubro-chart-tip")
+    assert !html_of({ v => combo_chart(mut v, "plan", "Sales", [], combo_test_bars(), combo_test_lines(), ChartState {}, ComboLook {}, { n => chart_number(n) }, { to => combo_told(to) }) }).contains("rubro-chart-names")
+}

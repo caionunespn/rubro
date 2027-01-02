@@ -1,0 +1,30 @@
+namespace app
+
+@derive(Eq, std.Json)
+pub struct State { busy: rubro.ChartState = rubro.ChartState {} }
+
+@derive(Eq)
+pub enum Msg { Busy(rubro.ChartState) }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    let _ = cmds
+    match move msg { .Busy(to) => { s.busy = to } }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.col("page", native.Style {
+        flex: 1.0
+        padding_x: 20.0
+        padding_top: v.env.top + 24.0
+        gap: 16.0
+        background: rubro.theme(v.env.dark).page
+    }) { v =>
+        let hours: Vec<str> = ["10", "12", "14", "16", "18"]
+        let visits: Vec<rubro.Series> = [
+            rubro.Series { name: "Thu", values: [2.0, 8.0, 8.0, 12.0, 12.0] }
+            rubro.Series { name: "Fri", values: [4.0, 9.0, 12.0, 18.0, 21.0] }
+            rubro.Series { name: "Sat", values: [8.0, 21.0, 29.0, 26.0, 14.0] }
+        ]
+        rubro.heatmap(mut v, "busy", "Busy hours", hours, visits, s.busy, rubro.HeatLook { width: v.env.width - 40.0 }, { n => rubro.chart_number(n) }, { to => .Busy(to) })
+    }
+}

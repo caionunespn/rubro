@@ -1,0 +1,135 @@
+namespace app.rubro
+
+// Up to this many values, a line glides to its new place. More would cost frames.
+const LINE_GLIDES: u64 = 150
+
+/// What is under the lines: nothing, the color of each down to zero, or the lines one on
+/// top of the other, for parts of a whole.
+@derive(Copy, Eq)
+pub enum LineFill { None, Area, Stacked }
+
+/// How a `line_chart` looks. `height` is that of the drawing, without the names and the
+/// legend. `goal` draws a dashed line at a value.
+pub struct LineLook {
+    pub width: f32
+    pub height: f32 = 200.0
+    pub bend: ChartBend = .Curve
+    pub fill: LineFill = .None
+    pub goal: f64 = GAP
+    pub goal_name: str = "Goal"
+}
+
+/// How values change, such as the sales of a year. `names` are the points from left to
+/// right, `label` is what a screen reader calls the chart, and `shown` writes a value:
+/// `rubro.line_chart(mut v, "sales", "Sales", ["Jan", "Feb"], [rubro.Series { name: "2026", values: [12.0, 18.0] }], s.sales, rubro.LineLook { width: v.env.width - 40.0 }, { n => rubro.chart_number(n) }, { to => .Sales(to) })`.
+///
+/// A press or a drag reads a point, and a press on a name of the legend hides its line.
+pub fn line_chart<Msg: std.Storable>(mut v: native.View<Msg>, key: str, label: str, names: Vec<str>, series: Vec<Series>, state: ChartState, look: LineLook, shown: |f64| -> str, send: |ChartState| -> Msg) {
+    chart_begin(mut v, key, native.Style { width: look.width })
+    defer v.close()
+    if v.skips() { return }
+    let tops = line_tops(series, state, chart_count(series), look.fill is .Stacked)
+    // An area without its zero would lie about how much there is.
+    let (low, high) = chart_span(tops, look.goal, !(look.fill is .None))
+    let goal = "${look.goal_name} ${shown(look.goal)}"
+    let summary = chart_summary(label, names, series, state, shown)
+    chart_page(mut v, summary, names, series, state, ChartSize { width: look.width, height: look.height, low, high }, shown, send) { v, p =>
+        line_shapes(mut v, tops, p, look.bend, look.fill, 0)
+        chart_goal(mut v, p, look.goal, goal, chart_goal_first(tops, look.goal))
+        line_dots(mut v, tops, p, state, 0)
+    }
+}
+
+// Lines through these values, and what is under them. `first` is the color of the first line,
+// and how many bars are behind them: a thin edge in the color of the card keeps both apart.
+fn line_shapes<Msg: std.Storable>(mut v: native.View<Msg>, tops: Vec<Vec<f64>>, p: ChartPlot, bend: ChartBend, fill: LineFill, first: u64) {
+    let lines: Vec<Vec<ChartPoint>> = []
+    let glides = p.all * tops.len() <= LINE_GLIDES
+    for s in 0..tops.len() {
+        let points: Vec<ChartPoint> = []
+        // Stacked lines need the same places, or one could not stand on another.
+        for i in chart_picks(tops[if fill is .Stacked && !tops[s].is_empty() { line_last(tops) } else { s }], std.num.max(p.wide.to_u64(), 1)) {
+            let y = p.y(tops[s][i])
+            points.push(ChartPoint { x: p.x(i), y: if glides && y.is_finite() { v.spring("y$s-$i", y, CHART_MOTION) } else { y } })
+        }
+        lines.push(move points)
+    }
+    chart_reveal(mut v, "lines", p) { v =>
+        if !(fill is .None) {
+            for s in 0..lines.len() {
+                let d = line_area(lines, s, bend, fill is .Stacked, p.zero())
+                if !d.is_empty() { v.path("fill$s", d, native.Shape { fill: .Solid(chart_color(v.env.dark, first + s)), fill_opacity: if fill is .Stacked { 0.28 } else { 0.12 } }) }
+            }
+        }
+        for s in 0..lines.len() {
+            let d = ""
+            for run in chart_runs(lines[s]) { chart_trace(mut d, run, bend, "M") }
+            if d.is_empty() { continue }
+            let line = native.Shape { fill: .None, stroke: .Solid(chart_color(v.env.dark, first + s)), stroke_width: 2.5, stroke_cap: .Round, stroke_join: .Round }
+            if first > 0 { v.path("edge$s", d, native.Shape { stroke: .Solid(theme(v.env.dark).card), stroke_width: 5.5, ..line }) }
+            v.path("line$s", d, line)
+        }
+    }
+}
+
+// A dot on each line, at the point that is read or else at its end.
+fn line_dots<Msg>(mut v: native.View<Msg>, tops: Vec<Vec<f64>>, p: ChartPlot, state: ChartState, first: u64) {
+    let t = theme(v.env.dark)
+    let read = state.read(p.all)
+    for s in 0..tops.len() {
+        let at = if read is .Some(i) { i } else { chart_end(tops[s]) }
+        if at >= tops[s].len() || !tops[s][at].is_finite() { continue }
+        v.space("dot$s", native.Style { position: .Absolute, left: -6.0, top: -6.0, width: 12.0, height: 12.0, radius: 6.0 * std.num.min(t.round, 1.0), border_width: 2.0, border_color: t.card, background: chart_color(v.env.dark, first + s), move_x: p.x(at), move_y: p.y(tops[s][at]) })
+    }
+}
+
+// The values where each line goes: its own, or on top of the lines before it.
+fn line_tops(series: Vec<Series>, state: ChartState, all: u64, stacked: bool) -> Vec<Vec<f64>> {
+    let tops: Vec<Vec<f64>> = []
+    let sums = Vec.filled<f64>(all, 0.0)
+    for s in 0..series.len() {
+        let top: Vec<f64> = []
+        if state.shows(s) {
+            if !stacked { top = series[s].values.clone() }
+            else {
+                // A missing part adds nothing, so the parts after it have something to stand on.
+                for i in 0..all {
+                    if i < series[s].values.len() && series[s].values[i].is_finite() { sums[i] += series[s].values[i] }
+                    top.push(sums[i])
+                }
+            }
+        }
+        tops.push(move top)
+    }
+    tops
+}
+
+// The last line that is shown.
+fn line_last(tops: Vec<Vec<f64>>) -> u64 {
+    let last = 0u64
+    for s in 0..tops.len() { if !tops[s].is_empty() { last = s } }
+    last
+}
+
+// The `d` of what is under a line: down to zero, or to the line that it stands on.
+fn line_area(lines: Vec<Vec<ChartPoint>>, s: u64, bend: ChartBend, stacked: bool, zero: f32) -> str {
+    let d = ""
+    let under = s
+    if stacked { for i in 0..s { if !lines[i].is_empty() { under = i } } }
+    for run in chart_runs(lines[s]) {
+        chart_trace(mut d, run, bend, "M")
+        let back: Vec<ChartPoint> = []
+        for i in 0..run.len() {
+            let x = run[run.len() - 1 - i].x
+            back.push(ChartPoint { x, y: if under < s { line_at(lines[under], x, zero) } else { zero } })
+        }
+        chart_trace(mut d, back, bend, "L")
+        d.push("Z")
+    }
+    d
+}
+
+priv fn line_at(line: Vec<ChartPoint>, x: f32, zero: f32) -> f32 {
+    for p in line { if p.x == x && p.y.is_finite() { return p.y } }
+    zero
+}

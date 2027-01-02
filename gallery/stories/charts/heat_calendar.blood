@@ -1,0 +1,48 @@
+namespace stories.charts.heat_calendar
+
+const LAST: app.rubro.Day = app.rubro.Day { year: 2026, month: 12, day: 31 }
+
+pub struct State {
+    pub cell: f32 = 14.0
+    pub empty: bool = false
+    state: app.rubro.ChartState = app.rubro.ChartState {}
+}
+
+@derive(Eq)
+pub enum Msg { Read(app.rubro.ChartState) }
+
+/// A shade for each day of a year. Tap a day or drag across weeks to read it.
+pub fn year() -> State { State {} }
+
+/// When there is no data yet.
+pub fn empty() -> State { State { empty: true } }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Read(to) => {
+            let _ = cmds
+            s.state = to
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    let width = v.env.width - v.env.left - v.env.right - 74.0
+    stories.look.page(mut v) { v =>
+        app.rubro.card(mut v, "card") { v =>
+            let values: Vec<f64> = if s.empty { [] } else { listened() }
+            app.rubro.card_title(mut v, "title", "Days with music")
+            app.rubro.heat_calendar(mut v, "chart", "Days with music", values, LAST, s.state, app.rubro.HeatCalendarLook { width, cell: s.cell }, { n => if n == 1.0 { "1 record" } else { "${app.rubro.chart_number(n)} records" } }, { to => .Read(to) })
+        }
+    }
+}
+
+priv fn listened() -> Vec<f64> {
+    let days: Vec<f64> = []
+    for i in 0..365u64 {
+        let weekend = (i + 5) % 7 > 4
+        let n = (i * i * 7 + i * 13 + i / 9) % 11
+        days.push(if n < 4 && !weekend { 0.0 } else { (n / 2 + (if weekend { 3 } else { 0 })).to_f64() })
+    }
+    days
+}

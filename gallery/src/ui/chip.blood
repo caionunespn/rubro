@@ -27,12 +27,13 @@ pub fn chip_with<Msg>(mut v: native.View<Msg>, key: str, label: str, selected: b
     let _ = v.begin("pill", native.V_VIEW, native.Style {
         padding_x: 14.0 - edge
         padding_y: 8.0 - edge
-        radius: 18.0
+        radius: 18.0 * t.round
         border_width: edge
         border_color: if selected { t.soft } else { t.line }
         background: if disabled { native.CLEAR } else if selected { t.accent } else { t.fill }
     })
     v.lines("label", label, 1, native.Style {
+        font: text_font(mut v)
         font_size: 15.0
         line_height: 20.0
         weight: .Medium

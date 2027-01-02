@@ -1,0 +1,106 @@
+namespace app.rubro
+
+/// How a `pie_chart` looks. Without the `hole`, it has no room for the total, which
+/// `total_name` names.
+pub struct PieLook {
+    pub size: f32 = 200.0
+    pub hole: bool = true
+    pub total_name: str = "Total"
+}
+
+/// The parts of a whole, such as the sales of each genre. `names` and `values` go together,
+/// `label` is what a screen reader calls the chart, and `shown` writes a value:
+/// `rubro.pie_chart(mut v, "genres", "Genres", ["Samba", "Soul"], [320.0, 180.0], s.genres, rubro.PieLook {}, { n => rubro.chart_number(n) }, { to => .Genres(to) })`.
+///
+/// A press on a part, or on its line under the chart, reads it. Two to six parts are easy to
+/// compare: join the small ones into one called "Other", or use a `bar_chart`.
+pub fn pie_chart<Msg: std.Storable>(mut v: native.View<Msg>, key: str, label: str, names: Vec<str>, values: Vec<f64>, state: ChartState, look: PieLook, shown: |f64| -> str, send: |ChartState| -> Msg) {
+    let t = theme(v.env.dark)
+    let total = pie_total(values)
+    let read: Option<u64> = if total > 0.0 { state.read(values.len()) } else { .None }
+    let _ = v.begin(key, native.V_VIEW, native.Style { align: .Center, gap: 12.0 })
+    defer v.close()
+
+    let ring = v.begin("ring", native.V_VIEW, native.Style { width: look.size, height: look.size, margin_top: 8.0 })
+    v.set_bool(ring, native.K_COLLAPSABLE, false)
+    v.role(.Image)
+    if !v.skips() { v.label("$label. ${look.total_name}: ${if total > 0.0 { shown(total) } else { CHART_EMPTY.clone() }}") }
+    pie_ring(mut v, values, total, state, read, look, send)
+    let hole = if look.hole { look.size * 0.56 } else { look.size * 0.8 }
+    if read is .Some(at) { if look.hole { chart_middle(mut v, hole, shown(values[at]), chart_title(names, at), t.soft) } }
+    else if total <= 0.0 { chart_middle(mut v, hole, CHART_EMPTY, "", t.soft) }
+    else if look.hole { chart_middle(mut v, hole, shown(total), look.total_name, t.soft) }
+    v.close()
+
+    let _ = v.begin("rows", native.V_VIEW, native.Style { align_self: .Stretch, margin_x: -8.0 })
+    for i in 0..values.len() {
+        let on = read == .Some(i)
+        let row = v.begin("row$i", native.V_VIEW, native.Style { dir: .Row, align: .Center, gap: 10.0, min_height: 48.0, padding_x: 8.0, radius: 10.0 * t.round, background: if on { t.fill } else { native.CLEAR }, press_opacity: 0.6 })
+        let name = chart_title(names, i)
+        let percent = if total > 0.0 { pie_percent(pie_share(values[i], total)) } else { "–" }
+        let value = if values[i].is_finite() { shown(values[i]) } else { "–" }
+        v.on_press(send(state.press(i)))
+        v.role(.Button)
+        v.label("$name, $percent, $value")
+        v.set_json(row, native.K_ACCESSIBILITY_STATE, "{\"selected\":$on}")
+        v.space("dot", native.Style { width: 10.0, height: 10.0, radius: 5.0 * std.num.min(t.round, 1.0), background: chart_color(v.env.dark, i) })
+        v.lines("name", name, 1, native.Style { font: text_font(mut v), flex: 1.0, font_size: 15.0, line_height: 20.0, color: t.ink })
+        v.text("percent", percent, native.Style { font: text_font(mut v), font_size: 14.0, line_height: 20.0, tabular: true, color: t.soft })
+        v.text("value", value, native.Style { font: text_font(mut v), min_width: 56.0, text_align: .Right, font_size: 15.0, line_height: 20.0, weight: .Semibold, tabular: true, color: t.ink })
+        v.close()
+    }
+    v.close()
+}
+
+// The parts of the ring. One that is read leaves the others pale.
+priv fn pie_ring<Msg: std.Storable>(mut v: native.View<Msg>, values: Vec<f64>, total: f64, state: ChartState, read: Option<u64>, look: PieLook, send: |ChartState| -> Msg) {
+    let middle = look.size / 2.0
+    let inner = if look.hole { middle * 0.66 } else { 0.0 }
+    // Two points between the parts, at two thirds of the way out.
+    let gap = 0.45 / look.size
+    let start = 0.0f32
+    let _ = v.svg_begin("parts", native.Svg { width: look.size, height: look.size }, native.Style {})
+    if total <= 0.0 {
+        v.path("none", pie_slice(middle, inner, 0.0, 1.0), native.Shape { fill: .Solid(theme(v.env.dark).fill), fill_rule: .Evenodd })
+        v.close()
+        return
+    }
+    for i in 0..values.len() {
+        let share = pie_share(values[i], total)
+        let from = v.spring("from$i", start, CHART_MOTION)
+        let to = v.spring("to$i", start + share, CHART_MOTION)
+        start += share
+        if to - from < 0.0005 { continue }
+        let part = v.svg_group_begin("part$i", native.Shape { fill: .Solid(chart_color(v.env.dark, i)), fill_rule: .Evenodd, opacity: v.spring("seen$i", if read.is_none() || read == .Some(i) { 1.0 } else { 0.35 }, native.SNAPPY) })
+        // So that the finger is on the part, and not on the whole drawing.
+        v.set_bool(part, v.name("responsible"), true)
+        v.on_press(send(state.press(i)))
+        v.path("slice", if share >= 1.0 { pie_slice(middle, inner, from, to) } else { pie_slice(middle, inner, from + gap, std.num.max(to - gap, from + gap + 0.001)) }, native.Shape {})
+        v.close()
+    }
+    v.close()
+}
+
+// The `d` of a part: out on one side, around and back.
+priv fn pie_slice(middle: f32, inner: f32, from: f32, to: f32) -> str {
+    let d = ""
+    chart_arc(mut d, middle, middle, from, to, "M")
+    if inner > 0.0 { chart_arc(mut d, middle, inner, to, from, "L") } else { chart_step(mut d, "L", middle, middle) }
+    d.push("Z")
+    d
+}
+
+// The sum of the values. What is not above zero is no part of a whole.
+fn pie_total(values: Vec<f64>) -> f64 {
+    let total = 0.0
+    for value in values { if value.is_finite() && value > 0.0 { total += value } }
+    total
+}
+
+fn pie_share(value: f64, total: f64) -> f32 { if value.is_finite() && value > 0.0 { (value / total).to_f32() } else { 0.0 } }
+
+// A share as people write it. A part that is there never has 0%.
+fn pie_percent(share: f32) -> str {
+    let percent = (share * 100.0).round().to_u64()
+    if percent == 0 && share > 0.0 { "<1%" } else { "$percent%" }
+}

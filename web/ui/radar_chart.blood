@@ -1,0 +1,136 @@
+namespace app.rubro
+
+/// How a `radar_chart` looks. `height` is that of the drawing with the names around it.
+@derive(Copy)
+pub struct RadarLook {
+    pub height: f32 = 260.0
+}
+
+/// A few things compared from many sides, such as two record players. `names` are the sides,
+/// three to eight of them, and each series is a shape. All sides use the same axis, from zero
+/// in the middle, so give them values of the same kind, such as marks from 0 to 10:
+/// `rubro.radar_chart(mut v, "players", "Record players", ["Sound", "Price", "Looks"], [rubro.Series { name: "Deck", values: [9.0, 4.0, 7.0] }], s.players, rubro.RadarLook {}, { n => rubro.chart_number(n) }, { to => .Players(to) })`.
+///
+/// The mouse, a finger or the arrow keys read a side, and a press on a name of the legend hides
+/// a shape. More than three shapes hide each other: use a `bar_chart`. It needs `chart.js` on
+/// the page.
+pub fn radar_chart<Msg: std.Storable>(mut v: web.View<Msg>, key: str, label: str, names: Vec<str>, series: Vec<Series>, state: ChartState, look: RadarLook, shown: |f64| -> str, send: |ChartState| -> Msg) {
+    let sides = names.len()
+    let rows = radar_rows(series, state)
+    let (low, high) = chart_span(rows, GAP, true)
+    let scale = ChartScale.of(low, high)
+    let empty = low > high
+    let read: Option<u64> = if empty { .None } else { state.read(sides) }
+    let ticks = if empty { [] } else { chart_ticks(scale, shown) }
+    let summary = chart_summary(label, names, series, state, shown)
+    let words = if empty { "" } else { chart_words(names, series, state, if read is .Some(at) { at } else { 0 }, shown) }
+    let parts = if read is .Some(at) { chart_rows(series, state, at, true, shown) } else { [] }
+    v.div(key: key) { v =>
+        chart_reader(mut v, "turn", if empty { 0 } else { sides }, summary, words, state, send) { v =>
+            v.div(class: "rubro-chart-plot rubro-radar", decorative: true) { v =>
+                v.attr("style", "height: ${look.height}px")
+                v.div(class: "rubro-radar-room") { v =>
+                    v.attr("style", "width: min(${look.height - 56.0}px, 100% - 132px)")
+                    radar_shapes(mut v, rows, scale, sides, read, ticks)
+                    if empty { v.div(class: "rubro-chart-empty") { v => v.text(CHART_EMPTY) } }
+                    for i in 0..sides { radar_name(mut v, names[i], i, sides, read == .Some(i)) }
+                }
+                // In a corner that is away from the side.
+                if read is .Some(at) { chart_tip(mut v, chart_title(names, at), parts, if at * 2 > sides || at == 0 { 1.0 } else { 0.0 }, "0px") }
+            }
+        }
+        chart_legend(mut v, chart_titles(series), state, send)
+    }
+}
+
+// The net with its numbers, and the shapes, which grow from the middle when they come.
+priv fn radar_shapes<Msg: std.Storable>(mut v: web.View<Msg>, rows: Vec<Vec<f64>>, scale: ChartScale, sides: u64, read: Option<u64>, ticks: Vec<str>) {
+    // Where each side ends for a pointer, as a share of the circle.
+    let ends = ""
+    for i in 0..sides { ends.push("${(i.to_f32() + 0.5) / sides.to_f32()} ") }
+    v.attr("data-ends", ends.trim())
+    v.el("svg", class: "rubro-chart-svg") { v =>
+        v.attr("viewBox", "0 0 400 400")
+        let net = radar_net(scale, sides, 200.0, 200.0)
+        v.el("path", class: "rubro-radar-net") { v => v.attr("d", net) }
+        if read is .Some(at) {
+            let line = ""
+            chart_trace(mut line, [ChartPoint { x: 200.0, y: 200.0 }, chart_turn(200.0, 200.0, at.to_f32() / sides.to_f32())], .Straight, "M")
+            v.el("path", class: "rubro-radar-net rubro-radar-side") { v => v.attr("d", line) }
+        }
+    }
+    for i in 1..ticks.len() {
+        v.span(class: "rubro-radar-tick") { v =>
+            v.attr("style", "top: ${chart_percent((1.0 - scale.share(scale.tick(i))) / 2.0)}")
+            v.text(ticks[i])
+        }
+    }
+    v.el("svg", class: "rubro-chart-svg rubro-radar-shapes") { v =>
+        v.attr("viewBox", "0 0 400 400")
+        for s in 0..rows.len() {
+            if rows[s].is_empty() { continue }
+            let d = radar_line(rows[s], scale, sides, 200.0, 200.0)
+            if d.is_empty() { continue }
+            let name = "shape$s"
+            let class = "rubro-chart-stroke ${if d.ends_with("Z") { "rubro-radar-whole " } else { "" }}${chart_color(s)}"
+            v.el("path", key: name, class: class) { v => v.attr("d", d) }
+        }
+    }
+    if read is .Some(at) {
+        for s in 0..rows.len() {
+            if at >= rows[s].len() || !rows[s][at].is_finite() { continue }
+            let dot = chart_turn(0.5, scale.share(rows[s][at]) / 2.0, at.to_f32() / sides.to_f32())
+            let name = "dot$s"
+            let class = "rubro-chart-dot rubro-chart-dot-read ${chart_color(s)}"
+            v.div(key: name, class: class) { v => v.attr("style", "left: ${chart_percent(dot.x)}; top: ${chart_percent(dot.y)}") }
+        }
+    }
+}
+
+// A name at a side begins there, and one at the top or at the bottom is over its middle.
+priv fn radar_name<Msg: std.Storable>(mut v: web.View<Msg>, name: str, i: u64, sides: u64, on: bool) {
+    let end = chart_turn(0.0, 1.0, i.to_f32() / sides.to_f32())
+    let way = if end.x > 0.01 { " rubro-radar-right" } else if end.x < -0.01 { " rubro-radar-left" } else { "" }
+    let class = "rubro-radar-name$way${if on { " rubro-radar-read" } else { "" }}"
+    v.span(class: class) { v =>
+        v.attr("style", "--rubro-radar-x: ${end.x}; --rubro-radar-y: ${end.y}")
+        v.text(name)
+    }
+}
+
+// The values of the series that are shown.
+fn radar_rows(series: Vec<Series>, state: ChartState) -> Vec<Vec<f64>> {
+    let rows: Vec<Vec<f64>> = []
+    for s in 0..series.len() { rows.push(if state.shows(s) { series[s].values.clone() } else { [] }) }
+    rows
+}
+
+// The `d` of a line that goes around, with a value on each side. Without one of them, the
+// line is open there.
+fn radar_line(values: Vec<f64>, scale: ChartScale, sides: u64, middle: f32, round: f32) -> str {
+    let points: Vec<ChartPoint> = []
+    let gap: Option<u64> = .None
+    for i in 0..sides {
+        let share = if i < values.len() && values[i].is_finite() { scale.share(values[i]) } else { std.f32.NAN }
+        if !share.is_finite() { gap = .Some(i) }
+        points.push(if share.is_finite() { chart_turn(middle, share * round, i.to_f32() / sides.to_f32()) } else { ChartPoint { x: 0.0, y: share } })
+    }
+    // It begins after the gap, as the top is not the end of a part.
+    let turned: Vec<ChartPoint> = []
+    for i in 0..sides { turned.push(points[(i + (if gap is .Some(at) { at } else { 0 })) % sides]) }
+    let d = ""
+    for run in chart_runs(turned) { chart_trace(mut d, run, .Straight, "M") }
+    if gap.is_none() && sides > 0 { d.push("Z") }
+    d
+}
+
+// The `d` of the net: a ring for each step of the axis, and a line to each side.
+fn radar_net(scale: ChartScale, sides: u64, middle: f32, round: f32) -> str {
+    let d = ""
+    for i in 1..scale.steps() + 1 { d.push(radar_line(Vec.filled<f64>(sides, scale.tick(i)), scale, sides, middle, round)) }
+    for i in 0..sides {
+        let end = chart_turn(middle, round, i.to_f32() / sides.to_f32())
+        chart_trace(mut d, [ChartPoint { x: middle, y: middle }, end], .Straight, "M")
+    }
+    d
+}

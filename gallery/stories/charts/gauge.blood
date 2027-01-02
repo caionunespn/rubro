@@ -1,0 +1,44 @@
+namespace stories.charts.gauge
+
+pub struct State {
+    pub title: str = "Shelf"
+    pub value: f64 = 64.0
+    pub low: f64 = 0.0
+    pub high: f64 = 100.0
+    pub size: f32 = 200.0
+    pub whole: bool = false
+    pub bands: bool = false
+    pub unit: str = "%"
+    pub empty: bool = false
+}
+
+/// One value between two ends, open at the bottom.
+pub fn half() -> State { State {} }
+
+/// Color-coded bands that name the zone where the value falls.
+pub fn bands() -> State { State { title: "Noise of the needle", value: 71.0, high: 120.0, bands: true, unit: " dB" } }
+
+/// A full circle for a goal or share.
+pub fn whole() -> State { State { title: "Goal of the week", value: 82.0, size: 140.0, whole: true } }
+
+/// When the value is missing.
+pub fn empty() -> State { State { empty: true } }
+
+pub fn draw(s: State, mut v: native.View<kit.Event>) {
+    let value = if s.empty { app.rubro.GAP } else { s.value }
+    stories.look.page(mut v) { v =>
+        app.rubro.card(mut v, "card") { v =>
+            app.rubro.card_title(mut v, "title", s.title)
+            app.rubro.gauge(mut v, "chart", s.title, value, app.rubro.GaugeLook { size: s.size, low: s.low, high: s.high, whole: s.whole, bands: if s.bands { gauge_bands(s.low, s.high) } else { [] } }, { n => "${app.rubro.chart_number(n)}${s.unit}" })
+        }
+    }
+}
+
+priv fn gauge_bands(low: f64, high: f64) -> Vec<app.rubro.GaugeBand> {
+    let span = high - low
+    [
+        app.rubro.GaugeBand { to: low + span / 3.0, name: "Quiet", tone: .Success }
+        app.rubro.GaugeBand { to: low + span * 2.0 / 3.0, name: "Take care", tone: .Warning }
+        app.rubro.GaugeBand { to: high, name: "Too loud", tone: .Danger }
+    ]
+}

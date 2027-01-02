@@ -72,6 +72,23 @@
       ]
     },
     {
+      "name": "bar_chart",
+      "type": "registry:item",
+      "title": "bar_chart (Blood Native)",
+      "description": "Sizes to compare, side by side, stacked or sideways, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/chart",
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/bar_chart.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/bar_chart.blood"
+        }
+      ]
+    },
+    {
       "name": "button",
       "type": "registry:item",
       "title": "button (Blood Native)",
@@ -104,6 +121,24 @@
       ]
     },
     {
+      "name": "candle_chart",
+      "type": "registry:item",
+      "title": "candle_chart (Blood Native)",
+      "description": "The price of each day: open, high, low and close, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/chart",
+        "caionunespn/rubro/theme",
+        "caionunespn/rubro/tone"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/candle_chart.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/candle_chart.blood"
+        }
+      ]
+    },
+    {
       "name": "card",
       "type": "registry:item",
       "title": "card (Blood Native)",
@@ -116,6 +151,22 @@
           "path": "gallery/src/ui/card.blood",
           "type": "registry:file",
           "target": "~/src/ui/card.blood"
+        }
+      ]
+    },
+    {
+      "name": "chart",
+      "type": "registry:item",
+      "title": "chart (Blood Native)",
+      "description": "What every chart is made of: axes, curves, colors, legend, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/chart.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/chart.blood"
         }
       ]
     },
@@ -166,6 +217,25 @@
           "path": "gallery/src/ui/code.blood",
           "type": "registry:file",
           "target": "~/src/ui/code.blood"
+        }
+      ]
+    },
+    {
+      "name": "combo_chart",
+      "type": "registry:item",
+      "title": "combo_chart (Blood Native)",
+      "description": "Bars with lines over them, on the same axis, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/bar_chart",
+        "caionunespn/rubro/chart",
+        "caionunespn/rubro/line_chart",
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/combo_chart.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/combo_chart.blood"
         }
       ]
     },
@@ -261,6 +331,24 @@
       ]
     },
     {
+      "name": "gauge",
+      "type": "registry:item",
+      "title": "gauge (Blood Native)",
+      "description": "One value between two ends, with the name of its band, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/chart",
+        "caionunespn/rubro/theme",
+        "caionunespn/rubro/tone"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/gauge.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/gauge.blood"
+        }
+      ]
+    },
+    {
       "name": "group",
       "type": "registry:item",
       "title": "group (Blood Native)",
@@ -273,6 +361,42 @@
           "path": "gallery/src/ui/group.blood",
           "type": "registry:file",
           "target": "~/src/ui/group.blood"
+        }
+      ]
+    },
+    {
+      "name": "heat_calendar",
+      "type": "registry:item",
+      "title": "heat_calendar (Blood Native)",
+      "description": "A shade for each day, week by week, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/calendar",
+        "caionunespn/rubro/chart",
+        "caionunespn/rubro/heatmap",
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/heat_calendar.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/heat_calendar.blood"
+        }
+      ]
+    },
+    {
+      "name": "heatmap",
+      "type": "registry:item",
+      "title": "heatmap (Blood Native)",
+      "description": "Values as shades of a color, such as busy hours, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/chart",
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/heatmap.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/heatmap.blood"
         }
       ]
     },
@@ -305,6 +429,23 @@
           "path": "gallery/src/ui/item.blood",
           "type": "registry:file",
           "target": "~/src/ui/item.blood"
+        }
+      ]
+    },
+    {
+      "name": "line_chart",
+      "type": "registry:item",
+      "title": "line_chart (Blood Native)",
+      "description": "How values change, as lines or areas, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/chart",
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/line_chart.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/line_chart.blood"
         }
       ]
     },
@@ -378,6 +519,23 @@
       ]
     },
     {
+      "name": "pie_chart",
+      "type": "registry:item",
+      "title": "pie_chart (Blood Native)",
+      "description": "The parts of a whole, as a ring or a pie, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/chart",
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/pie_chart.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/pie_chart.blood"
+        }
+      ]
+    },
+    {
       "name": "progress",
       "type": "registry:item",
       "title": "progress (Blood Native)",
@@ -390,6 +548,23 @@
           "path": "gallery/src/ui/progress.blood",
           "type": "registry:file",
           "target": "~/src/ui/progress.blood"
+        }
+      ]
+    },
+    {
+      "name": "radar_chart",
+      "type": "registry:item",
+      "title": "radar_chart (Blood Native)",
+      "description": "A few things compared from many sides, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/chart",
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/radar_chart.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/radar_chart.blood"
         }
       ]
     },
@@ -425,6 +600,23 @@
           "path": "gallery/src/ui/rating.blood",
           "type": "registry:file",
           "target": "~/src/ui/rating.blood"
+        }
+      ]
+    },
+    {
+      "name": "scatter_chart",
+      "type": "registry:item",
+      "title": "scatter_chart (Blood Native)",
+      "description": "How two numbers go together, as dots or bubbles, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/chart",
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/scatter_chart.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/scatter_chart.blood"
         }
       ]
     },
@@ -530,6 +722,42 @@
       ]
     },
     {
+      "name": "sparkline",
+      "type": "registry:item",
+      "title": "sparkline (Blood Native)",
+      "description": "A tiny chart that fits in a line of text, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/chart",
+        "caionunespn/rubro/theme"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/sparkline.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/sparkline.blood"
+        }
+      ]
+    },
+    {
+      "name": "stat",
+      "type": "registry:item",
+      "title": "stat (Blood Native)",
+      "description": "A big number, with how much it changed, for Blood Native",
+      "registryDependencies": [
+        "caionunespn/rubro/chart",
+        "caionunespn/rubro/sparkline",
+        "caionunespn/rubro/theme",
+        "caionunespn/rubro/tone"
+      ],
+      "files": [
+        {
+          "path": "gallery/src/ui/stat.blood",
+          "type": "registry:file",
+          "target": "~/src/ui/stat.blood"
+        }
+      ]
+    },
+    {
       "name": "stepper",
       "type": "registry:item",
       "title": "stepper (Blood Native)",
@@ -600,7 +828,7 @@
       "name": "theme",
       "type": "registry:item",
       "title": "theme (Blood Native)",
-      "description": "The colors of all components in light and dark mode, for Blood Native",
+      "description": "The look of all components: colors, corners, letters and outlines, for Blood Native",
       "files": [
         {
           "path": "gallery/src/ui/theme.blood",
@@ -749,6 +977,29 @@
       "docs": "Load ui/banner.css in your page."
     },
     {
+      "name": "bar_chart-web",
+      "type": "registry:item",
+      "title": "bar_chart (blood-web)",
+      "description": "Sizes to compare, side by side, stacked or sideways, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/chart-web",
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/bar_chart.blood",
+          "type": "registry:file",
+          "target": "~/ui/bar_chart.blood"
+        },
+        {
+          "path": "web/ui/bar_chart.css",
+          "type": "registry:file",
+          "target": "~/ui/bar_chart.css"
+        }
+      ],
+      "docs": "Load ui/bar_chart.css in your page."
+    },
+    {
       "name": "button-web",
       "type": "registry:item",
       "title": "button (blood-web)",
@@ -799,6 +1050,30 @@
       "docs": "Load ui/calendar.css and ui/calendar.js in your page."
     },
     {
+      "name": "candle_chart-web",
+      "type": "registry:item",
+      "title": "candle_chart (blood-web)",
+      "description": "The price of each day: open, high, low and close, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/chart-web",
+        "caionunespn/rubro/theme-web",
+        "caionunespn/rubro/tone-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/candle_chart.blood",
+          "type": "registry:file",
+          "target": "~/ui/candle_chart.blood"
+        },
+        {
+          "path": "web/ui/candle_chart.css",
+          "type": "registry:file",
+          "target": "~/ui/candle_chart.css"
+        }
+      ],
+      "docs": "Load ui/candle_chart.css in your page."
+    },
+    {
       "name": "card-web",
       "type": "registry:item",
       "title": "card (blood-web)",
@@ -819,6 +1094,33 @@
         }
       ],
       "docs": "Load ui/card.css in your page."
+    },
+    {
+      "name": "chart-web",
+      "type": "registry:item",
+      "title": "chart (blood-web)",
+      "description": "What every chart is made of: axes, curves, colors, legend, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/chart.blood",
+          "type": "registry:file",
+          "target": "~/ui/chart.blood"
+        },
+        {
+          "path": "web/ui/chart.css",
+          "type": "registry:file",
+          "target": "~/ui/chart.css"
+        },
+        {
+          "path": "web/ui/chart.js",
+          "type": "registry:file",
+          "target": "~/ui/chart.js"
+        }
+      ],
+      "docs": "Load ui/chart.css and ui/chart.js in your page."
     },
     {
       "name": "checkbox-web",
@@ -893,6 +1195,25 @@
         }
       ],
       "docs": "Load ui/code.css and ui/code.js in your page."
+    },
+    {
+      "name": "combo_chart-web",
+      "type": "registry:item",
+      "title": "combo_chart (blood-web)",
+      "description": "Bars with lines over them, on the same axis, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/bar_chart-web",
+        "caionunespn/rubro/chart-web",
+        "caionunespn/rubro/line_chart-web",
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/combo_chart.blood",
+          "type": "registry:file",
+          "target": "~/ui/combo_chart.blood"
+        }
+      ]
     },
     {
       "name": "combobox-web",
@@ -1018,6 +1339,30 @@
       "docs": "Load ui/field.css in your page."
     },
     {
+      "name": "gauge-web",
+      "type": "registry:item",
+      "title": "gauge (blood-web)",
+      "description": "One value between two ends, with the name of its band, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/chart-web",
+        "caionunespn/rubro/theme-web",
+        "caionunespn/rubro/tone-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/gauge.blood",
+          "type": "registry:file",
+          "target": "~/ui/gauge.blood"
+        },
+        {
+          "path": "web/ui/gauge.css",
+          "type": "registry:file",
+          "target": "~/ui/gauge.css"
+        }
+      ],
+      "docs": "Load ui/gauge.css in your page."
+    },
+    {
       "name": "group-web",
       "type": "registry:item",
       "title": "group (blood-web)",
@@ -1038,6 +1383,54 @@
         }
       ],
       "docs": "Load ui/group.css in your page."
+    },
+    {
+      "name": "heat_calendar-web",
+      "type": "registry:item",
+      "title": "heat_calendar (blood-web)",
+      "description": "A shade for each day, week by week, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/calendar-web",
+        "caionunespn/rubro/chart-web",
+        "caionunespn/rubro/heatmap-web",
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/heat_calendar.blood",
+          "type": "registry:file",
+          "target": "~/ui/heat_calendar.blood"
+        },
+        {
+          "path": "web/ui/heat_calendar.css",
+          "type": "registry:file",
+          "target": "~/ui/heat_calendar.css"
+        }
+      ],
+      "docs": "Load ui/heat_calendar.css in your page."
+    },
+    {
+      "name": "heatmap-web",
+      "type": "registry:item",
+      "title": "heatmap (blood-web)",
+      "description": "Values as shades of a color, such as busy hours, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/chart-web",
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/heatmap.blood",
+          "type": "registry:file",
+          "target": "~/ui/heatmap.blood"
+        },
+        {
+          "path": "web/ui/heatmap.css",
+          "type": "registry:file",
+          "target": "~/ui/heatmap.css"
+        }
+      ],
+      "docs": "Load ui/heatmap.css in your page."
     },
     {
       "name": "icon-web",
@@ -1082,6 +1475,23 @@
         }
       ],
       "docs": "Load ui/item.css in your page."
+    },
+    {
+      "name": "line_chart-web",
+      "type": "registry:item",
+      "title": "line_chart (blood-web)",
+      "description": "How values change, as lines or areas, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/chart-web",
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/line_chart.blood",
+          "type": "registry:file",
+          "target": "~/ui/line_chart.blood"
+        }
+      ]
     },
     {
       "name": "menu-web",
@@ -1183,6 +1593,29 @@
       "docs": "Load ui/password.css in your page."
     },
     {
+      "name": "pie_chart-web",
+      "type": "registry:item",
+      "title": "pie_chart (blood-web)",
+      "description": "The parts of a whole, as a ring or a pie, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/chart-web",
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/pie_chart.blood",
+          "type": "registry:file",
+          "target": "~/ui/pie_chart.blood"
+        },
+        {
+          "path": "web/ui/pie_chart.css",
+          "type": "registry:file",
+          "target": "~/ui/pie_chart.css"
+        }
+      ],
+      "docs": "Load ui/pie_chart.css in your page."
+    },
+    {
       "name": "progress-web",
       "type": "registry:item",
       "title": "progress (blood-web)",
@@ -1203,6 +1636,29 @@
         }
       ],
       "docs": "Load ui/progress.css in your page."
+    },
+    {
+      "name": "radar_chart-web",
+      "type": "registry:item",
+      "title": "radar_chart (blood-web)",
+      "description": "A few things compared from many sides, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/chart-web",
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/radar_chart.blood",
+          "type": "registry:file",
+          "target": "~/ui/radar_chart.blood"
+        },
+        {
+          "path": "web/ui/radar_chart.css",
+          "type": "registry:file",
+          "target": "~/ui/radar_chart.css"
+        }
+      ],
+      "docs": "Load ui/radar_chart.css in your page."
     },
     {
       "name": "radio-web",
@@ -1252,6 +1708,29 @@
         }
       ],
       "docs": "Load ui/rating.css in your page."
+    },
+    {
+      "name": "scatter_chart-web",
+      "type": "registry:item",
+      "title": "scatter_chart (blood-web)",
+      "description": "How two numbers go together, as dots or bubbles, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/chart-web",
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/scatter_chart.blood",
+          "type": "registry:file",
+          "target": "~/ui/scatter_chart.blood"
+        },
+        {
+          "path": "web/ui/scatter_chart.css",
+          "type": "registry:file",
+          "target": "~/ui/scatter_chart.css"
+        }
+      ],
+      "docs": "Load ui/scatter_chart.css in your page."
     },
     {
       "name": "search-web",
@@ -1401,6 +1880,54 @@
       "docs": "Load ui/sortable.css and ui/sortable.js in your page."
     },
     {
+      "name": "sparkline-web",
+      "type": "registry:item",
+      "title": "sparkline (blood-web)",
+      "description": "A tiny chart that fits in a line of text, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/chart-web",
+        "caionunespn/rubro/theme-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/sparkline.blood",
+          "type": "registry:file",
+          "target": "~/ui/sparkline.blood"
+        },
+        {
+          "path": "web/ui/sparkline.css",
+          "type": "registry:file",
+          "target": "~/ui/sparkline.css"
+        }
+      ],
+      "docs": "Load ui/sparkline.css in your page."
+    },
+    {
+      "name": "stat-web",
+      "type": "registry:item",
+      "title": "stat (blood-web)",
+      "description": "A big number, with how much it changed, for blood-web",
+      "registryDependencies": [
+        "caionunespn/rubro/chart-web",
+        "caionunespn/rubro/sparkline-web",
+        "caionunespn/rubro/theme-web",
+        "caionunespn/rubro/tone-web"
+      ],
+      "files": [
+        {
+          "path": "web/ui/stat.blood",
+          "type": "registry:file",
+          "target": "~/ui/stat.blood"
+        },
+        {
+          "path": "web/ui/stat.css",
+          "type": "registry:file",
+          "target": "~/ui/stat.css"
+        }
+      ],
+      "docs": "Load ui/stat.css in your page."
+    },
+    {
       "name": "stepper-web",
       "type": "registry:item",
       "title": "stepper (blood-web)",
@@ -1496,7 +2023,7 @@
       "name": "theme-web",
       "type": "registry:item",
       "title": "theme (blood-web)",
-      "description": "The colors of all components, for blood-web",
+      "description": "The look of all components: colors, corners, letters and outlines, for blood-web",
       "files": [
         {
           "path": "web/ui/theme.css",

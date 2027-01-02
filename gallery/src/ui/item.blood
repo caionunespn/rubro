@@ -76,7 +76,10 @@ pub fn item_switch_with<Msg>(mut v: native.View<Msg>, key: str, title: str, deta
     let control = v.begin("control", native.V_VIEW, native.Style { shrink: 0.0, opacity: if disabled { 0.5 } else { 1.0 } })
     defer v.close()
     v.set_str(control, v.name("importantForAccessibility"), "no-hide-descendants")
-    v.switch("switch", on, theme(v.env.dark).accent, { flag => send(flag) })
+    let t = theme(v.env.dark)
+    v.switch("switch", on, t.accent, { flag => send(flag) })
+    // The circle of the phone's switch is white, and a light color would hide it.
+    if on && t.on_accent.argb != native.WHITE.argb { v.set_color(v.tree.nodes.len().to_u32() - 1, native.K_THUMB_TINT_COLOR, t.on_accent) }
     let cover = v.begin("cover", native.V_VIEW, native.Style { position: .Absolute, top: 0.0, right: 0.0, bottom: 0.0, left: 0.0 })
     v.set_bool(cover, native.K_COLLAPSABLE, false)
     v.close()
@@ -86,16 +89,16 @@ priv fn item_texts<Msg>(mut v: native.View<Msg>, title: str, detail: str, disabl
     let t = theme(v.env.dark)
     let _ = v.begin("texts", native.V_VIEW, native.Style { flex: 3.0, gap: 2.0 })
     defer v.close()
-    v.text("title", title, native.Style { font_size: 17.0, line_height: 23.0, color: if disabled { t.soft } else { t.ink } })
+    v.text("title", title, native.Style { font: text_font(mut v), font_size: 17.0, line_height: 23.0, color: if disabled { t.soft } else { t.ink } })
     if !detail.is_empty() {
-        v.text("detail", detail, native.Style { font_size: 15.0, line_height: 21.0, color: t.soft })
+        v.text("detail", detail, native.Style { font: text_font(mut v), font_size: 15.0, line_height: 21.0, color: t.soft })
     }
 }
 
 priv fn item_end<Msg>(mut v: native.View<Msg>, value: str) {
     // Three parts for the title and two for the value, so neither can push the other out.
     v.col("end", native.Style { flex: 2.0, align: .End }) { v =>
-        v.text("value", value, native.Style { font_size: 17.0, line_height: 23.0, color: theme(v.env.dark).soft })
+        v.text("value", value, native.Style { font: text_font(mut v), font_size: 17.0, line_height: 23.0, color: theme(v.env.dark).soft })
     }
 }
 

@@ -1,0 +1,52 @@
+namespace app.rubro
+
+// The texts of the change for a screen reader. Change them for an app in another language.
+const STAT_UP: str = "up"
+const STAT_DOWN: str = "down"
+
+/// What is around the number of a `stat`. `change` is by how many percent it went up, or down
+/// if it is below zero, and `note` says since when. Where less is better, such as the time
+/// that people wait, `less_is_good` turns the colors around. `values` draws how it got there.
+pub struct StatLook {
+    pub change: f64 = GAP
+    pub note: str = ""
+    pub less_is_good: bool = false
+    pub values: Vec<f64> = []
+}
+
+/// A number that matters, such as the sales of a month. `value` is a text, so you write it as
+/// you like:
+/// `rubro.stat(mut v, "sold", "Records sold", "512", rubro.StatLook { change: 14.3, note: "since November" })`.
+/// It has no box of its own: put it in a `card`, or a few side by side.
+pub fn stat<Msg: std.Storable>(mut v: web.View<Msg>, key: str, name: str, value: str, look: StatLook) {
+    let kind: Tone = if look.change.is_finite() { stat_tone(look.change, look.less_is_good) } else { .Neutral }
+    v.div(key: key, class: "rubro-stat") { v =>
+        v.div(class: "rubro-stat-texts") { v =>
+            v.div { v => v.text(name) }
+            v.div(class: "rubro-stat-value") { v => v.text(value) }
+            v.div(class: "rubro-stat-under") { v =>
+                if look.change.is_finite() {
+                    let class = if kind == .Neutral { "rubro-stat-change" } else { "rubro-stat-change rubro-stat-moved ${tone(kind)}" }
+                    v.span(class: class) { v =>
+                        if kind != .Neutral {
+                            v.span(decorative: true) { v => v.text(if look.change > 0.0 { "↑ " } else { "↓ " }) }
+                            v.span(class: "rubro-unseen") { v => v.text(if look.change > 0.0 { STAT_UP } else { STAT_DOWN }) }
+                        }
+                        v.text(stat_percent(look.change))
+                    }
+                }
+                if !look.note.is_empty() { v.span() { v => v.text(look.note) } }
+            }
+        }
+        // It says nothing new, so it is only for the eye.
+        if !look.values.is_empty() { spark_shapes(mut v, look.values, SparkLook { height: 40.0 }) }
+    }
+}
+
+// The change with one decimal, such as "14.3%".
+fn stat_percent(change: f64) -> str { "${chart_number((change.abs() * 10.0).round() / 10.0)}%" }
+
+// If a change is good, bad or nothing.
+fn stat_tone(change: f64, less_is_good: bool) -> Tone {
+    if (change * 10.0).round() == 0.0 { .Neutral } else if (change < 0.0) == less_is_good { .Success } else { .Danger }
+}

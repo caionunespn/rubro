@@ -1,0 +1,83 @@
+namespace app.rubro
+
+// The names of the four prices. Change them for an app in another language.
+const CANDLE_OPEN: str = "Open"
+const CANDLE_HIGH: str = "High"
+const CANDLE_LOW: str = "Low"
+const CANDLE_CLOSE: str = "Close"
+
+/// The prices of a day, or of any other time: the first, the highest, the lowest and the last.
+@derive(Copy)
+pub struct Candle {
+    pub open: f64
+    pub high: f64
+    pub low: f64
+    pub close: f64
+}
+
+/// How a `candle_chart` looks. `height` is that of the drawing, without the names.
+@derive(Copy)
+pub struct CandleLook {
+    pub width: f32
+    pub height: f32 = 200.0
+}
+
+/// How a price moved, such as that of a share. Each candle goes from the first to the last
+/// price of its time, and the thin line goes to the highest and the lowest. One that went up is
+/// hollow and one that went down is full, so nobody has to tell green from red:
+/// `rubro.candle_chart(mut v, "price", "Price", ["Mon", "Tue"], [rubro.Candle { open: 20.0, high: 26.0, low: 18.0, close: 24.0 }, rubro.Candle { open: 24.0, high: 25.0, low: 19.0, close: 21.0 }], s.price, rubro.CandleLook { width: v.env.width - 40.0 }, { n => rubro.chart_number(n) }, { to => .Price(to) })`.
+///
+/// A press or a drag reads the four prices of a time.
+pub fn candle_chart<Msg: std.Storable>(mut v: native.View<Msg>, key: str, label: str, names: Vec<str>, candles: Vec<Candle>, state: ChartState, look: CandleLook, shown: |f64| -> str, send: |ChartState| -> Msg) {
+    chart_begin(mut v, key, native.Style { width: look.width })
+    defer v.close()
+    if v.skips() { return }
+    let series = candle_series(candles)
+    let (low, high) = chart_span([series[1].values.clone(), series[2].values.clone()], GAP, false)
+    let summary = chart_summary(label, names, [series[3].clone()], ChartState {}, shown)
+    chart_page(mut v, summary, names, series, state, ChartSize { width: look.width, height: look.height, low, high, bars: true, keys: false }, shown, send) { v, p => candle_shapes(mut v, candles, p) }
+}
+
+// Those that went up are one drawing, and those that went down another.
+priv fn candle_shapes<Msg: std.Storable>(mut v: native.View<Msg>, candles: Vec<Candle>, p: ChartPlot) {
+    let card = theme(v.env.dark).card
+    let wide = std.num.clamp(p.inset * 1.4, 1.0, 16.0)
+    chart_reveal(mut v, "candles", p) { v =>
+        for up in [true, false] {
+            let (lines, boxes) = ("", "")
+            for i in 0..candles.len() {
+                let one = candles[i]
+                if !one.whole() || (one.close >= one.open) != up { continue }
+                let x = p.x(i)
+                chart_step(mut lines, "M", x, p.y(one.high))
+                chart_step(mut lines, "L", x, p.y(one.low))
+                let (top, bottom) = (p.y(std.num.max(one.open, one.close)), p.y(std.num.min(one.open, one.close)))
+                chart_step(mut boxes, "M", x - wide / 2.0, top)
+                chart_step(mut boxes, "L", x + wide / 2.0, top)
+                chart_step(mut boxes, "L", x + wide / 2.0, bottom)
+                chart_step(mut boxes, "L", x - wide / 2.0, bottom)
+                boxes.push("Z")
+            }
+            if lines.is_empty() { continue }
+            let ink = tone(if up { .Success } else { .Danger }, v.env.dark).ink
+            let line = native.Shape { fill: .None, stroke: .Solid(ink), stroke_width: 1.5 }
+            v.path(if up { "up" } else { "down" }, lines, line)
+            v.path(if up { "up_box" } else { "down_box" }, boxes, native.Shape { fill: .Solid(if up { card.mix(ink, 0.16) } else { ink }), stroke_join: .Round, ..line })
+        }
+    }
+}
+
+// The four prices as series, which is how a chart reads them.
+fn candle_series(candles: Vec<Candle>) -> Vec<Series> {
+    let (opens, highs, lows, closes): (Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>) = ([], [], [], [])
+    for one in candles {
+        opens.push(one.open)
+        highs.push(one.high)
+        lows.push(one.low)
+        closes.push(one.close)
+    }
+    [Series { name: CANDLE_OPEN, values: move opens }, Series { name: CANDLE_HIGH, values: move highs }, Series { name: CANDLE_LOW, values: move lows }, Series { name: CANDLE_CLOSE, values: move closes }]
+}
+
+// If all four prices are there.
+fn Candle.whole(c: Candle) -> bool { c.open.is_finite() && c.high.is_finite() && c.low.is_finite() && c.close.is_finite() }

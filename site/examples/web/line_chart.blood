@@ -1,0 +1,25 @@
+namespace app
+
+@derive(Default, web.Wire)
+pub struct State { sales: rubro.ChartState = rubro.ChartState {} }
+
+@derive(Eq)
+pub enum Msg { Sales(rubro.ChartState) }
+
+pub fn on(mut s: State, move msg: Msg, mut _cmds: web.Cmds<Msg>) {
+    match move msg { .Sales(to) => { s.sales = to } }
+}
+
+pub fn draw(s: State, mut v: web.View<Msg>) {
+    v.main { v =>
+        let months: Vec<str> = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+        let series: Vec<rubro.Series> = [
+            rubro.Series { name: "2026", values: [342.0, 330.0, 385.0, 402.0, 448.0, 512.0] }
+            rubro.Series { name: "2025", values: [232.0, 251.0, 240.0, 276.0, 301.0, 365.0] }
+        ]
+        rubro.line_chart(mut v, "sales", "Records sold", months, series, s.sales, rubro.LineLook { goal: 400.0 }, { n => rubro.chart_number(n) }, { to => .Sales(to) })
+    }
+}
+
+@export("bw_call")
+pub fn bw_call(op: u32, h: u64, arg: u32, input: [u8], mut out: [u8]) -> u64 { web.host.dispatch(web.App.new("app", draw, on), op, h, arg, input, mut out) }

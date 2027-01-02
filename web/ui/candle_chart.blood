@@ -1,0 +1,72 @@
+namespace app.rubro
+
+// The names of the four prices. Change them for an app in another language.
+const CANDLE_OPEN: str = "Open"
+const CANDLE_HIGH: str = "High"
+const CANDLE_LOW: str = "Low"
+const CANDLE_CLOSE: str = "Close"
+
+/// The prices of a day, or of any other time: the first, the highest, the lowest and the last.
+@derive(Copy)
+pub struct Candle {
+    pub open: f64
+    pub high: f64
+    pub low: f64
+    pub close: f64
+}
+
+/// How a `candle_chart` looks. `height` is that of the drawing, without the names.
+@derive(Copy)
+pub struct CandleLook {
+    pub height: f32 = 200.0
+}
+
+/// How a price moved, such as that of a share. Each candle goes from the first to the last
+/// price of its time, and the thin line goes to the highest and the lowest. One that went up is
+/// hollow and one that went down is full, so nobody has to tell green from red:
+/// `rubro.candle_chart(mut v, "price", "Price", ["Mon", "Tue"], [rubro.Candle { open: 20.0, high: 26.0, low: 18.0, close: 24.0 }, rubro.Candle { open: 24.0, high: 25.0, low: 19.0, close: 21.0 }], s.price, rubro.CandleLook {}, { n => rubro.chart_number(n) }, { to => .Price(to) })`.
+///
+/// The mouse, a finger or the arrow keys read the four prices of a time. It needs `chart.js`
+/// on the page.
+pub fn candle_chart<Msg: std.Storable>(mut v: web.View<Msg>, key: str, label: str, names: Vec<str>, candles: Vec<Candle>, state: ChartState, look: CandleLook, shown: |f64| -> str, send: |ChartState| -> Msg) {
+    let series = candle_series(candles)
+    let (low, high) = chart_span([series[1].values.clone(), series[2].values.clone()], GAP, false)
+    let summary = chart_summary(label, names, [series[3].clone()], ChartState {}, shown)
+    chart_page(mut v, key, summary, names, series, state, ChartSize { height: look.height, low, high, bars: true, keys: false }, shown, send) { v, p => candle_shapes(mut v, candles, p) }
+}
+
+// Each is a thin line from the highest to the lowest price, with a box on it.
+priv fn candle_shapes<Msg: std.Storable>(mut v: web.View<Msg>, candles: Vec<Candle>, p: ChartPlot) {
+    v.div(class: "rubro-candles rubro-chart-reveal") { v =>
+        v.attr("style", "--rubro-candle-room: ${chart_percent(0.7 / std.num.max(p.all, 1).to_f32())}")
+        for i in 0..candles.len() {
+            let one = candles[i]
+            if !one.whole() { continue }
+            let up = one.close >= one.open
+            let class = if up { "rubro-candle rubro-candle-up ${tone(.Success)}" } else { "rubro-candle ${tone(.Danger)}" }
+            v.div(class: class) { v =>
+                let (top, bottom) = (p.y(std.num.max(one.open, one.close)), p.y(std.num.min(one.open, one.close)))
+                v.attr("style", "left: ${chart_percent(p.x(i))}; top: ${chart_percent(p.y(one.high))}; bottom: ${chart_percent(1.0 - p.y(one.low))}")
+                v.el("i") { v => v.attr("style", "top: ${candle_percent(top - p.y(one.high), p.y(one.low) - p.y(one.high))}; bottom: ${candle_percent(p.y(one.low) - bottom, p.y(one.low) - p.y(one.high))}") }
+            }
+        }
+    }
+}
+
+// A part of the line of a candle, in percent.
+priv fn candle_percent(part: f32, whole: f32) -> str { if whole > 0.0 { chart_percent(part / whole) } else { "0%" } }
+
+// The four prices as series, which is how a chart reads them.
+fn candle_series(candles: Vec<Candle>) -> Vec<Series> {
+    let (opens, highs, lows, closes): (Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>) = ([], [], [], [])
+    for one in candles {
+        opens.push(one.open)
+        highs.push(one.high)
+        lows.push(one.low)
+        closes.push(one.close)
+    }
+    [Series { name: CANDLE_OPEN, values: move opens }, Series { name: CANDLE_HIGH, values: move highs }, Series { name: CANDLE_LOW, values: move lows }, Series { name: CANDLE_CLOSE, values: move closes }]
+}
+
+// If all four prices are there.
+fn Candle.whole(c: Candle) -> bool { c.open.is_finite() && c.high.is_finite() && c.low.is_finite() && c.close.is_finite() }

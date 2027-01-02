@@ -1,0 +1,105 @@
+namespace app.rubro
+
+@derive(Eq)
+priv enum StatSent { Nothing }
+
+priv fn draw_stat(s: u64, mut v: native.View<StatSent>) {
+    let _ = s
+    v.col("page", native.Style {}) { v =>
+        stat(mut v, "up", "Sales", "512", StatLook { change: 14.3, note: "since November", values: [3.0, 5.0, 4.0, 9.0] })
+        stat(mut v, "down", "Churn", "42", StatLook { change: -8.26, note: "this week" })
+        stat(mut v, "up_bad", "Wait time", "12s", StatLook { change: 5.5, less_is_good: true })
+        stat(mut v, "down_good", "Errors", "3", StatLook { change: -20.0, less_is_good: true })
+        stat(mut v, "zero", "Uptime", "99%", StatLook { change: 0.0, note: "unchanged" })
+        stat(mut v, "tiny", "Drift", "1.0", StatLook { change: -0.04 })
+        stat(mut v, "plain", "Users", "1,200", StatLook {})
+        stat(mut v, "note_only", "Active", "80", StatLook { note: "right now" })
+    }
+}
+
+priv fn on_stat(mut s: u64, move msg: StatSent, mut cmds: native.Cmds<StatSent>) {
+    let _ = cmds
+    match move msg { .Nothing => { s = 0 } }
+}
+
+priv fn stat_app(env: native.Env) -> native.Test<u64, StatSent> {
+    native.Test.open_in<u64, StatSent>(0, env, draw_stat, on_stat)
+}
+
+test "stat_tone and stat_percent classify and format changes" {
+    assert stat_tone(14.3, false) == .Success
+    assert stat_tone(14.3, true) == .Danger
+    assert stat_tone(-8.2, false) == .Danger
+    assert stat_tone(-8.2, true) == .Success
+    assert stat_tone(0.0, false) == .Neutral
+    assert stat_tone(0.0, true) == .Neutral
+    assert stat_tone(0.04, false) == .Neutral
+    assert stat_tone(-0.04, true) == .Neutral
+
+    assert stat_percent(14.3) == "14.3%"
+    assert stat_percent(-8.26) == "8.3%"
+    assert stat_percent(0.0) == "0%"
+    assert stat_percent(-0.04) == "0%"
+    assert stat_percent(1234.5) == "1,234.5%"
+}
+
+test "a positive or negative stat shows its arrow and flips tone when less is good" {
+    let t = stat_app(native.Env {})
+    assert t.text("page/up/texts/name") == "Sales"
+    assert t.text("page/up/texts/value") == "512"
+    assert t.text("page/up/texts/under/change") == "↑ 14.3%"
+    assert t.text("page/up/texts/under/note") == "since November"
+    assert t.text("page/down/texts/under/change") == "↓ 8.3%"
+    assert t.text("page/up_bad/texts/under/change") == "↑ 5.5%"
+    assert t.text("page/down_good/texts/under/change") == "↓ 20%"
+
+    let ok = t.prop("page/up/texts/under/change", "color")
+    let bad = t.prop("page/down/texts/under/change", "color")
+    assert ok != bad
+    assert t.prop("page/up_bad/texts/under/change", "color") == bad
+    assert t.prop("page/down_good/texts/under/change", "color") == ok
+}
+
+test "a zero or missing stat change stays neutral and omits empty parts" {
+    let t = stat_app(native.Env {})
+    let soft = t.prop("page/zero/texts/name", "color")
+    assert t.text("page/zero/texts/under/change") == "0%"
+    assert t.text("page/zero/texts/under/note") == "unchanged"
+    assert t.prop("page/zero/texts/under/change", "color") == soft
+    assert t.text("page/tiny/texts/under/change") == "0%"
+    assert t.prop("page/tiny/texts/under/change", "color") == soft
+
+    assert !t.has("page/plain/texts/under")
+    assert t.has("page/note_only/texts/under")
+    assert !t.has("page/note_only/texts/under/change")
+    assert t.text("page/note_only/texts/under/note") == "right now"
+}
+
+test "a stat draws a sparkline only when values are given" {
+    let t = stat_app(native.Env {})
+    assert t.has("page/up/spark/svg/line")
+    assert t.has("page/up/spark/svg/area")
+    assert t.has("page/up/spark/svg/dot")
+    assert !t.has("page/down/spark")
+    assert !t.has("page/plain/spark")
+}
+
+test "a screen reader hears a stat as one sentence" {
+    let t = stat_app(native.Env {})
+    assert t.prop("page/up", "accessibilityLabel") == "Sales, 512, up 14.3%, since November"
+    assert t.prop("page/down", "accessibilityLabel") == "Churn, 42, down 8.3%, this week"
+    assert t.prop("page/up_bad", "accessibilityLabel") == "Wait time, 12s, up 5.5%"
+    assert t.prop("page/down_good", "accessibilityLabel") == "Errors, 3, down 20%"
+    assert t.prop("page/zero", "accessibilityLabel") == "Uptime, 99%, 0%, unchanged"
+    assert t.prop("page/tiny", "accessibilityLabel") == "Drift, 1.0, 0%"
+    assert t.prop("page/plain", "accessibilityLabel") == "Users, 1,200"
+    assert t.prop("page/note_only", "accessibilityLabel") == "Active, 80, right now"
+}
+
+test "a stat follows dark mode" {
+    let light = stat_app(native.Env {})
+    let dark = stat_app(native.Env { dark: true })
+    assert light.prop("page/up/texts/value", "color") != dark.prop("page/up/texts/value", "color")
+    assert light.prop("page/up/texts/under/change", "color") != dark.prop("page/up/texts/under/change", "color")
+    assert light.prop("page/down/texts/under/change", "color") != dark.prop("page/down/texts/under/change", "color")
+}

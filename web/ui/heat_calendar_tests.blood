@@ -1,0 +1,101 @@
+namespace app.rubro
+
+priv fn heat_cal_day(year: i64, month: i64, day: i64) -> Day { Day { year, month, day } }
+
+priv fn heat_cal_last() -> Day { heat_cal_day(2027, 1, 9) }
+
+priv fn heat_cal_values() -> Vec<f64> { [2.0, GAP, 0.0, 4.0, 8.0, 12.0, 6.0, 10.0, 3.0, 1.0, 5.0, 7.0, 9.0, 2.0, 4.0, 6.0] }
+
+// The day that is read, from 1, or 0 for none.
+priv fn heat_cal_told(to: ChartState) -> Sent { .At(if to.at is .Some(at) { at + 1 } else { 0 }) }
+
+priv fn draw_heat_cal(s: ChartState, mut v: web.View<Sent>) {
+    heat_calendar(mut v, "days", "Days with music", heat_cal_values(), heat_cal_last(), s, HeatCalendarLook {}, { n => chart_number(n) }, { to => heat_cal_told(to) })
+}
+
+priv fn heat_cal_html(s: ChartState) -> str { html_of({ v => draw_heat_cal(s, mut v) }) }
+
+test "heat_days crosses month, year, leap and non-leap boundaries" {
+    assert heat_days(heat_cal_day(2026, 6, 15), 1) == [heat_cal_day(2026, 6, 15)]
+    assert heat_days(heat_cal_day(2027, 1, 2), 4) == [heat_cal_day(2026, 12, 30), heat_cal_day(2026, 12, 31), heat_cal_day(2027, 1, 1), heat_cal_day(2027, 1, 2)]
+    assert heat_days(heat_cal_day(2024, 3, 1), 3) == [heat_cal_day(2024, 2, 28), heat_cal_day(2024, 2, 29), heat_cal_day(2024, 3, 1)]
+    assert heat_days(heat_cal_day(2025, 3, 1), 3) == [heat_cal_day(2025, 2, 27), heat_cal_day(2025, 2, 28), heat_cal_day(2025, 3, 1)]
+    assert heat_days(heat_cal_day(2026, 5, 1), 3) == [heat_cal_day(2026, 4, 29), heat_cal_day(2026, 4, 30), heat_cal_day(2026, 5, 1)]
+}
+
+test "heat_row places each day on its weekday row" {
+    assert heat_row(heat_cal_day(2026, 3, 1)) == 0
+    assert heat_row(heat_cal_day(2026, 12, 29)) == 2
+    assert heat_row(heat_cal_day(2027, 1, 1)) == 5
+    assert heat_row(heat_cal_day(2027, 1, 9)) == 6
+}
+
+test "heat_months skips a cramped first month and the last partial column" {
+    assert heat_months([]).is_empty()
+    let one = heat_months(heat_days(heat_cal_day(2026, 3, 5), 5))
+    assert one.len() == 1 && one[0].0 == 0 && one[0].1 == "Mar"
+    let cramped = heat_months(heat_days(heat_cal_day(2026, 4, 25), 35))
+    assert cramped.len() == 1 && cramped[0].0 == 2 && cramped[0].1 == "Apr"
+    let room = heat_months(heat_days(heat_cal_day(2026, 4, 25), 42))
+    assert room.len() == 2 && room[0].0 == 0 && room[0].1 == "Mar" && room[1].0 == 3 && room[1].1 == "Apr"
+    let tail = heat_months(heat_days(heat_cal_day(2026, 5, 4), 65))
+    assert tail.len() == 2 && tail[0].0 == 0 && tail[0].1 == "Mar" && tail[1].0 == 5 && tail[1].1 == "Apr"
+    let full = heat_months(heat_days(heat_cal_day(2026, 5, 11), 72))
+    assert full.len() == 3 && full[2].0 == 9 && full[2].1 == "May"
+}
+
+test "heat_short takes up to three UTF-8 characters safely" {
+    assert heat_short("January") == "Jan"
+    assert heat_short("May") == "May"
+    assert heat_short("Go") == "Go"
+    assert heat_short("") == ""
+    assert heat_short("März") == "Mär"
+    assert heat_short("février") == "fév"
+    assert heat_short("一二三四") == "一二三"
+    assert heat_short("áé") == "áé"
+}
+
+test "a calendar day that is read shows its date and value" {
+    let base = heat_cal_html(ChartState {})
+    assert !base.contains("rubro-chart-tip") && base.contains("grid-row-start: 6")
+    assert times(base, "data-i=") == 16 && times(base, "rubro-heat-none") == 1
+    assert base.contains("rubro-heat-scale") && base.contains("<span>0</span>") && base.contains("<span>12</span>")
+
+    let html = heat_cal_html(ChartState { at: .Some(5) })
+    assert html.contains("data-at=\"5\"") && html.contains("rubro-heat-cell rubro-heat-4 rubro-heat-read")
+    assert html.contains("rubro-chart-tip-name\">Wednesday, December 30, 2026<") && html.contains("<strong>12</strong>")
+    assert html.contains("bottom: ") && !html.contains("top: ")
+
+    let upper = heat_cal_html(ChartState { at: .Some(2) })
+    assert upper.contains("top: ") && !upper.contains("bottom: ")
+
+    let gap = heat_cal_html(ChartState { at: .Some(1) })
+    assert gap.contains("rubro-heat-cell rubro-heat-none rubro-heat-read")
+    assert gap.contains("rubro-chart-tip-name\">Saturday, December 26, 2026<") && gap.contains("<strong>$CHART_MISSING</strong>")
+}
+
+// In this order: a key, the focus, its end, and `chart.js`.
+test "the keys and the script read a calendar day and close it" {
+    assert sent_with("5", { _, v => draw_heat_cal(ChartState {}, mut v) }) == [.At(6), .At(16), .At(0), .At(6)]
+    assert sent_with("99", { _, v => draw_heat_cal(ChartState { at: .Some(4) }, mut v) }) == [.At(5), .At(0), .At(0)]
+    let html = heat_cal_html(ChartState {})
+    assert html.contains("data-across=\"7\"") && html.contains("data-down=\"1\"")
+}
+
+test "a screen reader hears the heat calendar summary and active day" {
+    let html = heat_cal_html(ChartState { at: .Some(5) })
+    assert html.contains("aria-label=\"Days with music: lowest 0 (Sunday, December 27, 2026), highest 12 (Wednesday, December 30, 2026), last 6 (Saturday, January 9, 2027)\"")
+    assert html.contains("aria-valuetext=\"Wednesday, December 30, 2026: 12\"")
+    assert heat_cal_html(ChartState { at: .Some(1) }).contains("aria-valuetext=\"Saturday, December 26, 2026: no value\"")
+}
+
+test "a heat calendar without values says so, and ignores out-of-range days" {
+    let none = html_of({ v => heat_calendar(mut v, "none", "Nothing", [GAP, GAP], heat_cal_last(), ChartState {}, HeatCalendarLook {}, { n => chart_number(n) }, { to => heat_cal_told(to) }) })
+    assert none.contains("rubro-unseen\">Nothing. $CHART_EMPTY<") && !none.contains("type=\"range\"")
+    assert !none.contains("rubro-heat-scale") && !none.contains("data-i=") && times(none, "rubro-heat-none") == 126
+
+    let empty = html_of({ v => heat_calendar(mut v, "empty", "Empty", [], heat_cal_last(), ChartState {}, HeatCalendarLook {}, { n => chart_number(n) }, { to => heat_cal_told(to) }) })
+    assert empty.contains("rubro-unseen\">Empty. $CHART_EMPTY<") && !empty.contains("type=\"range\"") && !empty.contains("rubro-heat-scale")
+
+    assert !heat_cal_html(ChartState { at: .Some(99) }).contains("rubro-chart-tip")
+}

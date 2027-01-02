@@ -62,7 +62,7 @@ Two things to know if you do not use `rubro`:
 
 - **The code is yours.** There is no Rubro package to depend on. Change any line, and `rubro diff` shows what is new in the original.
 - **Accessible.** Names and states for screen readers, tested with TalkBack on Android, large touch areas, room for large system letters, and the keyboard in the browser.
-- **Light and dark.** All colors come from one file, `theme`, with a contrast of at least 4.5 to 1 for text.
+- **One file for the look.** Colors, corners, letters and outlines come from `theme`, in light and dark mode. Six themes are ready, and text has a contrast of at least 4.5 to 1 with any color you choose.
 - **Tested.** Every component has tests, and is compiled alone in an empty app.
 
 ## Components
@@ -88,6 +88,11 @@ Two things to know if you do not use `rubro`:
 <td width="33%" align="center"><a href="https://rubro-ui.pages.dev/components/steps/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/steps-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/steps-light.png" alt="The steps component" width="100%"></picture><br><b>steps</b></a></td>
 <td width="33%" align="center"><a href="https://rubro-ui.pages.dev/components/combobox/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/combobox-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/combobox-light.png" alt="The combobox component" width="100%"></picture><br><b>combobox</b></a></td>
 </tr>
+<tr>
+<td width="33%" align="center"><a href="https://rubro-ui.pages.dev/components/line_chart/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/line_chart-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/line_chart-light.png" alt="The line_chart component" width="100%"></picture><br><b>line_chart</b></a></td>
+<td width="33%" align="center"><a href="https://rubro-ui.pages.dev/components/bar_chart/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/bar_chart-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/bar_chart-light.png" alt="The bar_chart component" width="100%"></picture><br><b>bar_chart</b></a></td>
+<td width="33%" align="center"><a href="https://rubro-ui.pages.dev/components/pie_chart/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/pie_chart-dark.png"><img src="https://raw.githubusercontent.com/caionunespn/rubro/main/.github/assets/pie_chart-light.png" alt="The pie_chart component" width="100%"></picture><br><b>pie_chart</b></a></td>
+</tr>
 </table>
 
 | | |
@@ -96,11 +101,22 @@ Two things to know if you do not use `rubro`:
 | **Forms** | [calendar](https://rubro-ui.pages.dev/components/calendar/), [checkbox](https://rubro-ui.pages.dev/components/checkbox/), [code](https://rubro-ui.pages.dev/components/code/), [combobox](https://rubro-ui.pages.dev/components/combobox/), [editable](https://rubro-ui.pages.dev/components/editable/), [field](https://rubro-ui.pages.dev/components/field/), [note](https://rubro-ui.pages.dev/components/note/), [password](https://rubro-ui.pages.dev/components/password/), [radio](https://rubro-ui.pages.dev/components/radio/), [rating](https://rubro-ui.pages.dev/components/rating/), [search](https://rubro-ui.pages.dev/components/search/), [select](https://rubro-ui.pages.dev/components/select/), [slider](https://rubro-ui.pages.dev/components/slider/), [stepper](https://rubro-ui.pages.dev/components/stepper/), [textarea](https://rubro-ui.pages.dev/components/textarea/) |
 | **Content** | [accordion](https://rubro-ui.pages.dev/components/accordion/), [avatar](https://rubro-ui.pages.dev/components/avatar/), [badge](https://rubro-ui.pages.dev/components/badge/), [card](https://rubro-ui.pages.dev/components/card/), [empty](https://rubro-ui.pages.dev/components/empty/), [group](https://rubro-ui.pages.dev/components/group/), [item](https://rubro-ui.pages.dev/components/item/), [sortable](https://rubro-ui.pages.dev/components/sortable/), [steps](https://rubro-ui.pages.dev/components/steps/), [tabs](https://rubro-ui.pages.dev/components/tabs/) |
 | **Messages and windows** | [banner](https://rubro-ui.pages.dev/components/banner/), [dialog](https://rubro-ui.pages.dev/components/dialog/), [modal](https://rubro-ui.pages.dev/components/modal/), [progress](https://rubro-ui.pages.dev/components/progress/), [sheet](https://rubro-ui.pages.dev/components/sheet/), [skeleton](https://rubro-ui.pages.dev/components/skeleton/), [toast](https://rubro-ui.pages.dev/components/toast/) |
-| **Colors** | [theme](https://rubro-ui.pages.dev/components/theme/), [tone](https://rubro-ui.pages.dev/components/tone/) |
+| **Charts** | [bar_chart](https://rubro-ui.pages.dev/components/bar_chart/), [candle_chart](https://rubro-ui.pages.dev/components/candle_chart/), [chart](https://rubro-ui.pages.dev/components/chart/), [combo_chart](https://rubro-ui.pages.dev/components/combo_chart/), [gauge](https://rubro-ui.pages.dev/components/gauge/), [heat_calendar](https://rubro-ui.pages.dev/components/heat_calendar/), [heatmap](https://rubro-ui.pages.dev/components/heatmap/), [line_chart](https://rubro-ui.pages.dev/components/line_chart/), [pie_chart](https://rubro-ui.pages.dev/components/pie_chart/), [radar_chart](https://rubro-ui.pages.dev/components/radar_chart/), [scatter_chart](https://rubro-ui.pages.dev/components/scatter_chart/), [sparkline](https://rubro-ui.pages.dev/components/sparkline/), [stat](https://rubro-ui.pages.dev/components/stat/) |
+| **Look** | [theme](https://rubro-ui.pages.dev/components/theme/), [tone](https://rubro-ui.pages.dev/components/tone/) |
 
 [All components, with live demos](https://rubro-ui.pages.dev/components/).
 
 Every state of the Blood Native components is in [the catalog](https://rubro-ui.pages.dev/stories/), where you can change their values. It is made with [Rubrica](https://rubrica-ui.pages.dev/).
+
+## Themes
+
+```sh
+npx rubro theme caju
+```
+
+This writes the `theme` file of your app, and every component follows it. `rubro`, `breu`, `caju`, `mata`, `anil` and `acai` are ready, and each one is a start: change the main color, the grays, the corners, the letters or the outlines, and the command works out the other colors for light and dark mode.
+
+[The page of themes](https://rubro-ui.pages.dev/theming/) shows them on real components while you choose, and gives you the command.
 
 ## Requirements
 
@@ -120,6 +136,7 @@ You also need Node 22.13 or later, and Git for `rubro diff`. The tools of Blood 
 | `rubro add <name...>` | Copies components and the files they need, and updates the ones you have not edited |
 | `rubro add <name...> --force` | Also replaces the components you name if you edited them |
 | `rubro diff [name...]` | Shows the differences between your files and this version of Rubro |
+| `rubro theme [name]` | Changes the look of all components. Without a name, it starts from the theme of your app. `--color`, `--grays`, `--corners`, `--titles`, `--text` and `--outline` change a part of it |
 | `rubro list` | Lists all components |
 
 Pass `--project <folder>` to use an app in another folder. Updating Rubro never changes your app: run `npx rubro@latest diff` to see what is new.

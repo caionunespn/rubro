@@ -1,6 +1,9 @@
 // Just enough of Blood to color it and to list what a file makes public.
 export const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
+// A command that does not break in the middle of an option such as --force.
+export const highlightCommand = (text) => escape(text).replace(/--\w+/g, '<span class="whole">$&</span>')
+
 const TOKEN = /(\/\/\/[^\n]*)|(\/\/[^\n]*)|("(?:\\.|[^"\\])*")|(@\w+)|\b(namespace|pub|priv|fn|let|const|struct|enum|match|if|else|for|in|is|return|defer|mut|move|true|false|test|assert|while|continue|break|catch|impl)\b|\b(0x[0-9A-Fa-f_]+|\d[\d_]*(?:\.\d+)?)\b/g
 const CLASS = ['say', 'rem', 'str', 'at', 'key', 'num']
 

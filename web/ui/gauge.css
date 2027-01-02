@@ -1,0 +1,20 @@
+.rubro-gauge { position: relative; max-width: 100%; aspect-ratio: 1; margin-inline: auto; direction: ltr; color: var(--rubro-soft); font-size: 0.75rem; line-height: 1rem; }
+.rubro-gauge-arcs { display: block; width: 100%; height: 100%; fill: none; stroke-width: 100; stroke-linecap: round; }
+.rubro-gauge-arcs > circle { transform-origin: 50% 50%; }
+.rubro-gauge-track { stroke: var(--rubro-fill); }
+.rubro-gauge-whole > .rubro-gauge-track { stroke-linecap: butt; }
+.rubro-gauge-done { stroke: var(--rubro-accent); }
+.rubro-gauge-band .rubro-gauge-track { stroke: var(--rubro-tone-back); }
+.rubro-gauge-band .rubro-gauge-done { stroke: var(--rubro-tone-ink); }
+.rubro-gauge-band .rubro-gauge-name { color: var(--rubro-tone-ink); }
+.rubro-gauge-ends { stroke: var(--rubro-card); stroke-linecap: butt; stroke-width: 2px; vector-effect: non-scaling-stroke; }
+/* Under the two ends of the arc. */
+.rubro-gauge-end { position: absolute; top: calc(87% + 2px); left: 17.6%; translate: -50%; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rubro-gauge-end:last-child { left: 82.4%; }
+/* In a square theme the ends of the arc are square too. */
+@container style(--rubro-round: 0) { .rubro-gauge-arcs { stroke-linecap: butt; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .rubro-gauge-done { animation: rubro-gauge-fill 0.6s cubic-bezier(0.3, 0, 0.1, 1); transition: stroke-dasharray 0.35s ease; }
+}
+@keyframes rubro-gauge-fill { from { stroke-dasharray: 0 1; } }

@@ -1,0 +1,110 @@
+namespace app.rubro
+
+const BAR_NAMES: [str; 5] = ["Jan", "Feb", "Mar", "Apr", "May"]
+
+priv fn bar_test_data() -> Vec<Series> {
+    [Series { name: "2026", values: [12.0, 18.0, GAP, 30.0, 26.0] }, Series { name: "2025", values: [10.0, 11.0, 14.0, 13.0] }]
+}
+
+priv fn bar_test_mixed() -> Vec<Series> {
+    [
+        Series { name: "In", values: [20.0, -5.0, 15.0] }
+        Series { name: "Out", values: [-10.0, -15.0, 5.0] }
+        Series { name: "Bonus", values: [10.0, GAP, -8.0] }
+    ]
+}
+
+// The point that is read, from 1, or 0 for none, and what is hidden.
+priv fn bar_told(to: ChartState) -> Sent { .Moved(if to.at is .Some(at) { at + 1 } else { 0 }, to.hidden) }
+
+priv fn draw_bar_test(s: ChartState, mut v: web.View<Sent>) {
+    bar_chart(mut v, "sales", "Sales", BAR_NAMES.to_vec(), bar_test_data(), s, BarLook {}, { n => chart_number(n) }, { to => bar_told(to) })
+}
+
+priv fn draw_bar_sideways_test(s: ChartState, stacked: bool, mut v: web.View<Sent>) {
+    bar_chart(mut v, "side", "Sideways", BAR_NAMES.to_vec(), bar_test_data(), s, BarLook { sideways: true, stacked }, { n => chart_number(n) }, { to => bar_told(to) })
+}
+
+priv fn bar_html(s: ChartState) -> str { html_of({ v => draw_bar_test(s, mut v) }) }
+
+priv fn bar_sideways_html(s: ChartState, stacked: bool) -> str { html_of({ v => draw_bar_sideways_test(s, stacked, mut v) }) }
+
+test "a bar group that is read shows its band and values" {
+    assert !bar_html(ChartState {}).contains("rubro-chart-tip")
+    assert !bar_html(ChartState {}).contains("rubro-chart-band")
+    let html = bar_html(ChartState { at: .Some(1) })
+    assert html.contains("data-how=\"bars\"") && html.contains("data-at=\"1\"") && html.contains("rubro-chart-band")
+    assert html.contains("rubro-chart-tip-name\">Feb<") && html.contains("<strong>18</strong><span>2026</span>") && html.contains("<strong>11</strong><span>2025</span>")
+    let end = bar_html(ChartState { at: .Some(4) })
+    assert end.contains("rubro-chart-tip-name\">May<") && end.contains("<strong>26</strong><span>2026</span>") && end.contains("<strong>–</strong><span>2025</span>")
+}
+
+// In this order: a key, the focus, its end, `chart.js`, and the two names of the legend.
+test "bar chart keys, script and legend read a group and never hide the last series" {
+    assert sent_with("1", { _, v => draw_bar_test(ChartState {}, mut v) }) == [.Moved(2, 0), .Moved(5, 0), .Moved(0, 0), .Moved(2, 0), .Moved(0, 1), .Moved(0, 2)]
+    assert sent_with("9", { _, v => draw_bar_test(ChartState { at: .Some(2), hidden: 1 }, mut v) }) == [.Moved(3, 1), .Moved(0, 1), .Moved(0, 1), .Moved(3, 0), .Moved(3, 1)]
+    assert sent_with("1", { _, v => draw_bar_sideways_test(ChartState {}, true, mut v) }) == [.Moved(2, 0), .Moved(5, 0), .Moved(0, 0), .Moved(2, 0), .Moved(0, 1), .Moved(0, 2)]
+}
+
+test "a hidden bar series is not drawn, and the legend says so" {
+    let html = bar_html(ChartState { hidden: 1 })
+    assert !html.contains("rubro-bar-up rubro-bar-end rubro-chart-color-1") && html.contains("rubro-bar-up rubro-bar-end rubro-chart-color-2")
+    assert times(html, "aria-checked=\"false\"") == 1 && times(html, "aria-checked=\"true\"") == 1
+}
+
+test "stacked bars stack positive and negative values independently" {
+    let ends = bar_ends(bar_test_mixed(), ChartState {}, 3, true)
+    assert ends[0][0].from == 0.0 && ends[0][0].to == 20.0
+    assert ends[1][0].from == 0.0 && ends[1][0].to == -10.0
+    assert ends[2][0].from == 20.0 && ends[2][0].to == 30.0
+    assert ends[0][1].from == 0.0 && ends[0][1].to == -5.0
+    assert ends[1][1].from == -5.0 && ends[1][1].to == -20.0
+    assert ends[2][1].from == 0.0 && !ends[2][1].to.is_finite()
+    assert !bar_ends_stack(ends, 0, 0) && bar_ends_stack(ends, 1, 0) && bar_ends_stack(ends, 2, 0)
+    assert bar_sums(ends, true)[0] == [20.0, -20.0, 12.0]
+
+    let hidden = bar_ends(bar_test_mixed(), ChartState { hidden: 1 }, 3, true)
+    assert hidden[0].is_empty() && bar_sums(hidden, true)[0] == [0.0, -15.0, -3.0]
+
+    let html = html_of({ v => bar_chart(mut v, "mixed", "Mixed", ["Q1", "Q2", "Q3"], bar_test_mixed(), ChartState {}, BarLook { stacked: true, goal: 25.0 }, { n => chart_number(n) }, { to => bar_told(to) }) })
+    assert html.contains("rubro-bar-up") && html.contains("rubro-bar-down") && html.contains("rubro-bar-part")
+    assert html.contains("rubro-chart-goal") && html.contains(">Goal 25<")
+}
+
+test "a sideways bar chart renders rows, sums and stacked parts tooltip" {
+    let plain = bar_sideways_html(ChartState { at: .Some(1) }, false)
+    assert plain.contains("data-how=\"near\"") && plain.contains("rubro-bar-rows") && times(plain, "rubro-bar-row-read") == 1
+    assert plain.contains("rubro-bar-title\">Feb<") && plain.contains("rubro-bar-value\">18<") && plain.contains("rubro-bar-value\">–<")
+    assert !plain.contains("rubro-chart-tip")
+
+    let stacked = bar_sideways_html(ChartState { at: .Some(1) }, true)
+    assert stacked.contains("rubro-bar-value\">22<") && stacked.contains("rubro-bar-value\">29<")
+    assert stacked.contains("rubro-chart-tip") && stacked.contains("rubro-chart-tip-name\">Feb<")
+    assert stacked.contains("<strong>18</strong><span>2026</span>") && stacked.contains("<strong>11</strong><span>2025</span>")
+
+    let mixed = html_of({ v => bar_chart(mut v, "mixed", "Mixed", ["Q1", "Q2", "Q3"], bar_test_mixed(), ChartState {}, BarLook { sideways: true, stacked: true }, { n => chart_number(n) }, { to => bar_told(to) }) })
+    assert mixed.contains("rubro-bar-zero") && mixed.contains("rubro-bar-left") && mixed.contains("rubro-bar-right")
+}
+
+test "a screen reader hears the bar chart summary and point labels" {
+    let html = bar_html(ChartState { at: .Some(2) })
+    assert html.contains("aria-label=\"Sales. 2026: lowest 12 (Jan), highest 30 (Apr), last 26 (May). 2025: lowest 10 (Jan), highest 14 (Mar), last 13 (Apr)\"")
+    assert html.contains("aria-valuetext=\"Mar. 2026: no value, 2025: 14\"")
+    let side = bar_sideways_html(ChartState { at: .Some(2) }, true)
+    assert side.contains("aria-valuetext=\"Mar. 2026: no value, 2025: 14\"")
+}
+
+test "a bar chart without values says No data and ignores out-of-range selection" {
+    let none = html_of({ v => bar_chart(mut v, "none", "Nothing", BAR_NAMES.to_vec(), [Series { name: "2026", values: [GAP] }], ChartState {}, BarLook {}, { n => chart_number(n) }, { to => bar_told(to) }) })
+    assert none.contains(">$CHART_EMPTY<") && !none.contains("type=\"range\"")
+    let side_none = html_of({ v => bar_chart(mut v, "none", "Nothing", BAR_NAMES.to_vec(), [Series { name: "2026", values: [GAP] }], ChartState {}, BarLook { sideways: true }, { n => chart_number(n) }, { to => bar_told(to) }) })
+    assert side_none.contains(">$CHART_EMPTY<") && !side_none.contains("type=\"range\"") && !side_none.contains("rubro-chart-names")
+    assert !bar_html(ChartState { at: .Some(9) }).contains("rubro-chart-tip")
+    assert !bar_sideways_html(ChartState { at: .Some(9) }, true).contains("rubro-chart-tip")
+}
+
+test "a bar chart without names keeps no room for them" {
+    assert bar_html(ChartState {}).contains("rubro-chart-names")
+    let html = html_of({ v => bar_chart(mut v, "sales", "Sales", [], bar_test_data(), ChartState { at: .Some(0) }, BarLook {}, { n => chart_number(n) }, { to => bar_told(to) }) })
+    assert !html.contains("rubro-chart-names") && html.contains("rubro-chart-tip-name\">1<")
+}

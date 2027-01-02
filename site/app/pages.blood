@@ -12,7 +12,7 @@ pub fn doc_page(d: Data, l: Language, at: u64, files: Files) -> str {
     let p = l.pages[at]
     let w = l.words
     let look = if p.demo.is_empty() { "doc" } else { "doc component" }
-    frame(d, l, About { path: "${p.path}/", title: p.title.clone(), name: p.name.clone(), description: p.description.clone(), card: p.card.clone(), facts: p.facts.clone(), look }, files) { v =>
+    frame(d, l, about(p, look), files) { v =>
         v.div(class: "shell") { v =>
             menu(d, w, p.path, mut v)
             v.main(id: "content", tab: .Skip) { v =>
@@ -28,26 +28,145 @@ pub fn doc_page(d: Data, l: Language, at: u64, files: Files) -> str {
                         only("web", mut v) { v => v.p { v => v.text(w.live_web) } }
                     }
                 }
-                v.el("article") { v =>
-                    for i in 0..p.blocks.len() { only(p.blocks[i].kit, mut v) { v => block(d, l, p.blocks[i].kind, mut v) } }
+                article(d, l, at, mut v)
+            }
+            if p.demo.is_empty() && p.places.len() > 2 { contents(w, p, mut v) }
+        }
+    }
+}
+
+/// The page of themes: where one is put together, and under it the documentation.
+pub fn themes_page(d: Data, l: Language, at: u64, files: Files) -> str {
+    let p = l.pages[at]
+    frame(d, l, about(p, "doc"), files) { v =>
+        v.main(id: "content", tab: .Skip) { v =>
+            v.div(class: "themes") { v =>
+                v.div(class: "intro") { v =>
+                    v.h1 { v => v.text(p.name) }
+                    v.p(class: "lead") { v => raw(mut v, p.lead) }
+                    presets(l.themes, mut v)
                 }
-                v.div(class: "end") { v =>
-                    raw(mut v, d.signature)
-                    v.span { v => v.text("Rubro ${d.version}") }
-                }
-                let label = "${w.previous}, ${w.next}"
-                v.nav(class: "steps", label: label) { v =>
-                    if at > 0 { step(d, l, l.pages[at - 1].path, w.previous, "prev", mut v) }
-                    if at + 1 < l.pages.len() { step(d, l, l.pages[at + 1].path, w.next, "next", mut v) }
+                controls(d, l, mut v)
+                v.aside(class: "view", label: l.themes.view) { v =>
+                    picks("mode", l.themes.view, l.themes.modes, mut v)
+                    phone(l.words, "", "${d.base}demo-web/index.html#/shop", l.themes.view, mut v)
+                    v.p { v => v.text(l.themes.caption) }
                 }
             }
-            if p.demo.is_empty() && p.places.len() > 2 {
-                v.nav(class: "toc", label: w.on_page) { v =>
-                    v.h2 { v => v.text(w.on_page) }
-                    v.ul { v => for place in p.places { v.li { v => v.link("#${place.id}") { v => raw(mut v, place.html) } } } }
-                }
+            v.div(class: "shell") { v =>
+                v.div { v => article(d, l, at, mut v) }
+                contents(l.words, p, mut v)
             }
         }
+        raw(mut v, "<script type=\"application/json\" id=\"themes\">${l.themes.given}</script>")
+        raw(mut v, "<script type=\"module\" src=\"${d.base}js/themes.js\"></script>")
+    }
+}
+
+priv fn presets(t: Themes, mut v: web.View<()>) {
+    v.div(class: "tiles", role: "group", label: t.presets) { v =>
+        for tile in t.tiles {
+            v.el("button", class: "tile") { v =>
+                v.attr("type", "button")
+                v.attr("data-preset", tile.name)
+                v.attr("aria-pressed", if tile.name == "rubro" { "true" } else { "false" })
+                v.span(class: "sample", decorative: true) { v =>
+                    v.attr("style", tile.look)
+                    v.el("b") { v => v.text("Aa") }
+                    for shape in ["i", "u", "s"] { v.leaf(shape) }
+                }
+                v.el("strong") { v => v.text(tile.title) }
+                v.el("small") { v => v.text(tile.about) }
+            }
+        }
+    }
+}
+
+priv fn controls(d: Data, l: Language, mut v: web.View<()>) {
+    let t = l.themes
+    v.div(class: "controls") { v =>
+        v.div(class: "set") { v =>
+            for choice in t.choices {
+                if choice.picks.is_empty() {
+                    rubro.slider(mut v, choice.key, choice.label, "1", 10, rubro.SliderScale { high: 20, step: 1 }, { _ => () })
+                    continue
+                }
+                v.span(class: "name", decorative: true) { v => v.text(choice.label) }
+                if choice.key == "color" { colors(t, choice, mut v) } else { picks(choice.key, choice.label, choice.picks, mut v) }
+            }
+        }
+        v.div(class: "run-it") { v =>
+            command(l.words, t.command, mut v)
+            v.leaf("p", id: "notes", role: "status")
+        }
+        v.div(class: "also") { v =>
+            copy_as(l.words, t.link, .Plain, "", mut v)
+            v.span { v =>
+                v.attr("data-back", "")
+                v.attr("hidden", "")
+                rubro.button(mut v, "back", t.back, .Plain, ())
+            }
+        }
+        for file in t.files { only(file.kit, mut v) { v => block(d, l, file.kind, mut v) } }
+    }
+}
+
+/// Chips of which one is on. The script knows them by their order.
+priv fn picks(key: str, label: str, all: [Pick], mut v: web.View<()>) {
+    v.div(role: "group", label: label) { v =>
+        v.attr("data-picks", key)
+        rubro.chips(mut v, key) { v => for pick in all { rubro.chip(mut v, pick.value, pick.label, pick.on, ()) } }
+    }
+}
+
+priv fn colors(t: Themes, choice: Choice, mut v: web.View<()>) {
+    v.div(class: "colors", role: "group", label: choice.label) { v =>
+        for pick in choice.picks {
+            v.el("button", class: "dot", label: pick.label) { v =>
+                v.attr("type", "button")
+                v.attr("data-color", pick.value)
+                v.attr("aria-pressed", if pick.on { "true" } else { "false" })
+                v.attr("style", "--dot: #${pick.value}")
+            }
+        }
+        for (kind, label) in [("color", t.other.clone()), ("text", t.hex.clone())] {
+            v.el("input", label: label) { v =>
+                v.attr("type", kind)
+                v.attr("value", "#${choice.picks[0].value}")
+                v.attr("maxlength", "7")
+                v.attr("spellcheck", "false")
+                v.attr("autocomplete", "off")
+            }
+        }
+    }
+}
+
+priv fn about(p: Page, look: str) -> About {
+    About { path: "${p.path}/", title: p.title.clone(), name: p.name.clone(), description: p.description.clone(), card: p.card.clone(), facts: p.facts.clone(), look: look.clone() }
+}
+
+/// What a page says, and its end.
+priv fn article(d: Data, l: Language, at: u64, mut v: web.View<()>) {
+    let p = l.pages[at]
+    let w = l.words
+    v.el("article") { v =>
+        for i in 0..p.blocks.len() { only(p.blocks[i].kit, mut v) { v => block(d, l, p.blocks[i].kind, mut v) } }
+    }
+    v.div(class: "end") { v =>
+        raw(mut v, d.signature)
+        v.span { v => v.text("Rubro ${d.version}") }
+    }
+    let label = "${w.previous}, ${w.next}"
+    v.nav(class: "steps", label: label) { v =>
+        if at > 0 { step(d, l, l.pages[at - 1].path, w.previous, "prev", mut v) }
+        if at + 1 < l.pages.len() { step(d, l, l.pages[at + 1].path, w.next, "next", mut v) }
+    }
+}
+
+priv fn contents(w: Words, p: Page, mut v: web.View<()>) {
+    v.nav(class: "toc", label: w.on_page) { v =>
+        v.h2 { v => v.text(w.on_page) }
+        v.ul { v => for place in p.places { v.li { v => v.link("#${place.id}") { v => raw(mut v, place.html) } } } }
     }
 }
 
@@ -85,7 +204,7 @@ priv fn block(d: Data, l: Language, kind: Kind, mut v: web.View<()>) {
     let w = l.words
     match kind {
         .Html(html) => raw(mut v, html)
-        .Command(text) => command(w, text, mut v)
+        .Command(code) => command(w, code, mut v)
         .Output(html) => v.div(class: "code run") { v => code_text(mut v, html) }
         .Code(code) => code_box(w, code, mut v)
         .Source(code) => {
@@ -99,14 +218,25 @@ priv fn block(d: Data, l: Language, kind: Kind, mut v: web.View<()>) {
         }
         .Note(note) => rubro.banner(mut v, "note", .Neutral, note.title, "") { v => v.div(class: "note") { v => raw(mut v, note.html) } }
         .Table(table) => table_of(table, mut v)
-        .Listing => listing(d, l, l.components, mut v)
+        .Listing => listing_all(d, l, mut v)
     }
 }
 
-priv fn command(w: Words, text: str, mut v: web.View<()>) {
+priv fn listing_all(d: Data, l: Language, mut v: web.View<()>) {
+    let plain: Vec<Component> = []
+    let charts: Vec<Component> = []
+    for c in l.components { if c.group == "charts" { charts.push(c.clone()) } else { plain.push(c.clone()) } }
+    listing(d, l, plain, mut v)
+    if !charts.is_empty() {
+        v.h2(id: "charts") { v => v.text(l.words.charts) }
+        listing(d, l, charts, mut v)
+    }
+}
+
+priv fn command(w: Words, code: Code, mut v: web.View<()>) {
     v.div(class: "code cmd") { v =>
-        v.pre(tab: .Yes) { v => v.code { v => v.text(text) } }
-        copy_button(w, text, mut v)
+        code_text(mut v, code.html)
+        copy_button(w, code.text, mut v)
     }
 }
 

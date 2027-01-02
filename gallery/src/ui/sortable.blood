@@ -72,7 +72,7 @@ pub fn sortable<Msg: std.Storable>(mut v: native.View<Msg>, key: str, rows: Vec<
         let mine = picked && i == from
         let step = if moving { sort.tall(rows[from].key) + SORT_GAP } else { 0.0 }
         let aside = if moving && i > from && i <= to { -step } else if moving && i < from && i >= to { step } else { 0.0 }
-        v.native(rows[i].key, "RCTView", "", native.Style {
+        sort_box(mut v, rows[i].key, native.Style {
             dir: .Row
             align: .Center
             gap: 4.0
@@ -80,10 +80,10 @@ pub fn sortable<Msg: std.Storable>(mut v: native.View<Msg>, key: str, rows: Vec<
             padding_left: 4.0
             padding_right: 12.0
             padding_y: 4.0
-            radius: 14.0
+            radius: 14.0 * t.round
             background: t.card
-            border_width: 1.0
-            border_color: if mine { t.accent } else { t.line }
+            border_width: if mine { std.num.max(t.edge_width, 1.0) } else { t.edge_width }
+            border_color: if mine { t.accent } else { t.edge }
             z: if mine && moving { 1.0 } else { 0.0 }
             shadow_y: if mine && moving { 8.0 } else { 0.0 }
             shadow_blur: if mine && moving { 24.0 } else { 0.0 }
@@ -92,7 +92,7 @@ pub fn sortable<Msg: std.Storable>(mut v: native.View<Msg>, key: str, rows: Vec<
             move_y: if !moving { 0.0 } else if mine { sort.reach(rows, from) } else { v.spring("aside-${rows[i].key}", aside, native.SNAPPY) }
         }) { v =>
             v.on_event("onLayout") { move e => send(sort.measured(rows[i].key, e.body)) }
-            v.native("grip", "RCTView", "", native.Style { width: 48.0, height: 48.0, shrink: 0.0, align: .Center, justify: .Center, radius: 10.0, press_opacity: 0.6 }) { v =>
+            sort_box(mut v, "grip", native.Style { width: 48.0, height: 48.0, shrink: 0.0, align: .Center, justify: .Center, radius: 10.0 * t.round, press_opacity: 0.6 }) { v =>
                 // A drag on a page that scrolls would scroll it. These come before the first move.
                 v.on_event("onTouchStart") { move _ => send(Sort { held: true, ..sort.clone() }) }
                 v.on_event("onTouchEnd") { move _ => send(Sort { held: false, ..sort.clone() }) }
@@ -137,6 +137,12 @@ priv fn grip_dots<Msg>(mut v: native.View<Msg>, color: native.Color) {
     let _ = v.svg_begin("dots", native.Svg { width: 20.0, height: 20.0, vb_width: 20.0, vb_height: 20.0 }, native.Style { shrink: 0.0 })
     v.path("lines", "M7 4V4.01M7 10V10.01M7 16V16.01M13 4V4.01M13 10V10.01M13 16V16.01", native.Shape { fill: .None, stroke: .Solid(color), stroke_width: 2.5, stroke_cap: .Round })
     v.close()
+}
+
+// A view that tells of its size and of a finger on it. The browser draws the name of such
+// a view over it, and tells of neither, so there it is a plain one.
+priv fn sort_box<Msg>(mut v: native.View<Msg>, key: str, look: native.Style, body: |mut native.View<Msg>| -> ()) {
+    if v.env.platform is .Web { v.col(key, look, body) } else { v.native(key, "RCTView", "", look, body) }
 }
 
 // Stops every page around the list from scrolling.

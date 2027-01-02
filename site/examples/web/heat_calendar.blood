@@ -1,0 +1,26 @@
+namespace app
+
+@derive(Default, web.Wire)
+pub struct State { days: rubro.ChartState = rubro.ChartState {} }
+
+@derive(Eq)
+pub enum Msg { Days(rubro.ChartState) }
+
+pub fn on(mut s: State, move msg: Msg, mut _cmds: web.Cmds<Msg>) {
+    match move msg { .Days(to) => { s.days = to } }
+}
+
+pub fn draw(s: State, mut v: web.View<Msg>) {
+    v.main { v =>
+        let plays: Vec<f64> = []
+        for i in 0..120u64 {
+            let n = (i * i * 7 + i * 13) % 7
+            plays.push(if n < 2 { 0.0 } else { (n - 1).to_f64() })
+        }
+        let last = rubro.Day { year: 2026, month: 12, day: 31 }
+        rubro.heat_calendar(mut v, "days", "Days with music", plays, last, s.days, rubro.HeatCalendarLook {}, { n => if n == 1.0 { "1 record" } else { "${rubro.chart_number(n)} records" } }, { to => .Days(to) })
+    }
+}
+
+@export("bw_call")
+pub fn bw_call(op: u32, h: u64, arg: u32, input: [u8], mut out: [u8]) -> u64 { web.host.dispatch(web.App.new("app", draw, on), op, h, arg, input, mut out) }

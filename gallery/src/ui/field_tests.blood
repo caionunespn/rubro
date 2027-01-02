@@ -58,12 +58,6 @@ test "the border shows focus and error" {
     assert t.prop("page/email/input", "borderWidth") == "1.0"
 }
 
-test "the border can be seen on the page and on a card" {
-    for t in [LIGHT, DARK] {
-        for back in [t.page, t.card] { assert contrast(rim(t), back) >= 3.0 }
-    }
-}
-
 test "a screen reader hears the label and the note of a field" {
     let t = native.Test.open<str, FieldMsg>("", draw_field, on_field)
     assert t.prop("page/email/input", "accessibilityLabel") == "Email"

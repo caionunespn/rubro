@@ -1,0 +1,95 @@
+namespace app.rubro
+
+priv fn gauge_test_bands() -> Vec<GaugeBand> {
+    [
+        GaugeBand { to: 40.0, name: "Quiet", tone: .Success }
+        GaugeBand { to: 80.0, name: "Take care", tone: .Warning }
+        GaugeBand { to: 120.0, name: "Too loud", tone: .Danger }
+    ]
+}
+
+priv fn gauge_html(value: f64, look: GaugeLook) -> str {
+    html_of({ v => gauge(mut v, "disk", "Disk", value, look, { n => "${chart_number(n)}%" }) })
+}
+
+test "gauge math clamps shares and picks the matching band" {
+    assert gauge_share(50.0, 0.0, 100.0) == 0.5
+    assert gauge_share(-25.0, 0.0, 100.0) == 0.0
+    assert gauge_share(150.0, 0.0, 100.0) == 1.0
+    assert gauge_share(10.0, -20.0, 40.0) == 0.5
+    assert gauge_share(GAP, 0.0, 100.0) == 0.0
+    assert gauge_share(std.f64.INFINITY, 0.0, 100.0) == 0.0
+    assert gauge_share(50.0, 10.0, 10.0) == 0.0
+
+    let (open_start, open_turn) = gauge_turn(false)
+    assert open_start == -0.375 && open_turn == 0.75
+    let (full_start, full_turn) = gauge_turn(true)
+    assert full_start == 0.0 && full_turn == 1.0
+
+    let bands = gauge_test_bands()
+    assert gauge_band([], 50.0) == .None
+    assert gauge_band(bands, GAP) == .None
+    assert gauge_band(bands, 20.0) == .Some(0)
+    assert gauge_band(bands, 40.0) == .Some(0)
+    assert gauge_band(bands, 71.0) == .Some(1)
+    assert gauge_band(bands, 120.0) == .Some(2)
+    assert gauge_band(bands, 200.0) == .Some(2)
+}
+
+test "a gauge renders its track, done arc, value and end labels in normal range" {
+    let half_open: f32 = 0.375
+    let html = gauge_html(50.0, GaugeLook {})
+    assert html.contains("class=\"rubro-gauge\"")
+    assert html.contains("rubro-gauge-track") && html.contains("rubro-gauge-done")
+    assert html.contains("stroke-dasharray: $half_open 1")
+    assert html.contains(">50%</strong>")
+    assert times(html, "rubro-gauge-end\"") == 2 && html.contains("rubro-gauge-end\">0%<") && html.contains("rubro-gauge-end\">100%<")
+    assert !html.contains("rubro-gauge-ends") && !html.contains("rubro-gauge-whole") && !html.contains("rubro-gauge-band")
+}
+
+test "a gauge clamps values below low and above high" {
+    let full_open: f32 = 0.75
+    let below = gauge_html(-15.0, GaugeLook {})
+    assert !below.contains("rubro-gauge-done") && below.contains(">-15%</strong>")
+    assert !gauge_html(0.0, GaugeLook {}).contains("rubro-gauge-done")
+
+    let above = gauge_html(150.0, GaugeLook {})
+    assert above.contains("rubro-gauge-done") && above.contains("stroke-dasharray: $full_open 1") && above.contains(">150%</strong>")
+}
+
+test "a whole gauge draws a full circle without end labels" {
+    let half_whole: f32 = 0.5
+    let rot_whole: f32 = -0.25
+    let html = gauge_html(50.0, GaugeLook { whole: true })
+    assert html.contains("rubro-gauge-whole") && !html.contains("rubro-gauge-end\"")
+    assert html.contains("rotate: ${rot_whole}turn") && html.contains("stroke-dasharray: $half_whole 1")
+}
+
+test "gauge bands apply the matching name, tone class and dividers" {
+    let ok = gauge_html(30.0, GaugeLook { high: 120.0, bands: gauge_test_bands() })
+    assert ok.contains("rubro-gauge rubro-gauge-band rubro-tone-success") && ok.contains("rubro-gauge-name\">Quiet<") && ok.contains("rubro-gauge-ends")
+
+    let warn = gauge_html(71.0, GaugeLook { high: 120.0, bands: gauge_test_bands() })
+    assert warn.contains("rubro-gauge rubro-gauge-band rubro-tone-warning") && warn.contains("rubro-gauge-name\">Take care<")
+
+    let bad = gauge_html(140.0, GaugeLook { high: 120.0, bands: gauge_test_bands() })
+    assert bad.contains("rubro-gauge rubro-gauge-band rubro-tone-danger") && bad.contains("rubro-gauge-name\">Too loud<")
+}
+
+test "a gauge with a non-finite or GAP value shows no value and no band" {
+    for bad in [GAP, std.f64.INFINITY, std.f64.NEG_INFINITY] {
+        let html = gauge_html(bad, GaugeLook { high: 120.0, bands: gauge_test_bands() })
+        assert html.contains(">$CHART_MISSING</strong>")
+        assert !html.contains("rubro-gauge-done") && !html.contains("rubro-gauge-band") && !html.contains("rubro-gauge-name")
+        assert html.contains("aria-label=\"Disk, $CHART_MISSING\"")
+    }
+}
+
+test "a gauge formats with a custom shown callback and exposes screen reader attributes" {
+    let temp = html_of({ v => gauge(mut v, "temp", "Temperature", 21.5, GaugeLook { low: -10.0, high: 40.0 }, { n => "${chart_number(n)} C" }) })
+    assert temp.contains("role=\"img\"") && temp.contains("aria-label=\"Temperature, 21.5 C\"")
+    assert temp.contains(">21.5 C</strong>") && temp.contains("rubro-gauge-end\">-10 C<") && temp.contains("rubro-gauge-end\">40 C<")
+
+    let noise = html_of({ v => gauge(mut v, "noise", "Noise", 71.0, GaugeLook { high: 120.0, bands: gauge_test_bands() }, { n => "${chart_number(n)} dB" }) })
+    assert noise.contains("role=\"img\"") && noise.contains("aria-label=\"Noise, 71 dB, Take care\"")
+}

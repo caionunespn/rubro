@@ -1,0 +1,88 @@
+namespace stories.charts.bar_chart
+
+const MONTHS: [str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+const SOLD: [f64; 12] = [186.0, 205.0, 237.0, 273.0, 259.0, 314.0, 342.0, 330.0, 385.0, 402.0, 448.0, 512.0]
+const SOLD_BEFORE: [f64; 12] = [142.0, 158.0, 171.0, 165.0, 198.0, 214.0, 232.0, 251.0, 240.0, 276.0, 301.0, 365.0]
+const WEEK: [str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+const ALBUMS: [str; 5] = ["Acabou Chorare", "Clube da Esquina", "A Tábua de Esmeralda", "Tim Maia Racional", "Secos & Molhados"]
+
+pub struct State {
+    pub stacked: bool = false
+    pub sideways: bool = false
+    pub negative: bool = false
+    pub has_goal: bool = false
+    pub goal: f64 = 400.0
+    pub empty: bool = false
+    state: app.rubro.ChartState = app.rubro.ChartState {}
+}
+
+@derive(Eq)
+pub enum Msg { Read(app.rubro.ChartState) }
+
+/// Sizes to compare side by side. Press or drag to read a group, or tap the legend to hide a series.
+pub fn grouped() -> State { State {} }
+
+/// Parts of a whole stacked on top of each other.
+pub fn stacked() -> State { State { stacked: true } }
+
+/// Horizontal bars for long names and rankings.
+pub fn sideways() -> State { State { sideways: true } }
+
+/// Positive and negative values growing away from zero.
+pub fn negative() -> State { State { stacked: true, negative: true } }
+
+/// With a dashed goal line to reach.
+pub fn goal() -> State { State { has_goal: true } }
+
+/// When there is no data yet.
+pub fn empty() -> State { State { empty: true } }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Read(to) => {
+            let _ = cmds
+            s.state = to
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    let width = v.env.width - v.env.left - v.env.right - 74.0
+    let hours = !s.empty && !s.negative && s.stacked
+    let goal = if s.has_goal { s.goal } else { app.rubro.GAP }
+    stories.look.page(mut v) { v =>
+        app.rubro.card(mut v, "card") { v =>
+            let title = if s.negative { "Coming in and going out" } else if s.stacked { "Hours played" } else if s.sideways { "Most wanted" } else { "Records sold" }
+            let names: Vec<str> = if s.empty { [] } else if s.negative { MONTHS[8..12].to_vec() } else if s.stacked { WEEK.to_vec() } else if s.sideways { ALBUMS.to_vec() } else { MONTHS[6..12].to_vec() }
+            let series: Vec<app.rubro.Series> = if s.empty { [] } else if s.negative { in_out() } else if s.stacked { plays() } else if s.sideways { wanted() } else { half_year() }
+            app.rubro.card_title(mut v, "title", title)
+            app.rubro.bar_chart(mut v, "chart", title, names, series, s.state, app.rubro.BarLook { width, stacked: s.stacked, sideways: s.sideways, goal }, { n => if hours { "${app.rubro.chart_number(n)} h" } else { app.rubro.chart_number(n) } }, { to => .Read(to) })
+        }
+    }
+}
+
+priv fn half_year() -> Vec<app.rubro.Series> {
+    [
+        app.rubro.Series { name: "2026", values: SOLD[6..12].to_vec() }
+        app.rubro.Series { name: "2025", values: SOLD_BEFORE[6..12].to_vec() }
+    ]
+}
+
+priv fn plays() -> Vec<app.rubro.Series> {
+    [
+        app.rubro.Series { name: "Samba", values: [2.5, 1.0, 3.0, 2.0, 4.5, 6.0, 5.0] }
+        app.rubro.Series { name: "Soul", values: [1.0, 2.0, 1.5, 2.5, 3.0, 3.5, 2.0] }
+        app.rubro.Series { name: "Rock", values: [0.5, 1.5, 1.0, 0.5, 2.0, 2.5, 1.0] }
+    ]
+}
+
+priv fn wanted() -> Vec<app.rubro.Series> {
+    [app.rubro.Series { name: "Orders", values: [1240.0, 968.0, 731.0, 402.0, 87.0] }]
+}
+
+priv fn in_out() -> Vec<app.rubro.Series> {
+    [
+        app.rubro.Series { name: "In", values: [320.0, 410.0, 380.0, 540.0] }
+        app.rubro.Series { name: "Out", values: [-180.0, -260.0, -410.0, -300.0] }
+    ]
+}

@@ -7,8 +7,8 @@ rubro-sortable { display: block; position: relative; }
   gap: 4px;
   margin-bottom: 8px;
   padding: 4px 8px 4px 4px;
-  border: 1px solid var(--rubro-line);
-  border-radius: 14px;
+  border: var(--rubro-edge-width) solid var(--rubro-edge);
+  border-radius: calc(14px * var(--rubro-round));
   background: var(--rubro-card);
   color: var(--rubro-ink);
 }
@@ -21,7 +21,7 @@ rubro-sortable { display: block; position: relative; }
 .rubro-sortable[data-moving] .rubro-sortable-row[data-lifted] {
   position: relative;
   z-index: 1;
-  border-color: var(--rubro-accent);
+  border: max(1px, var(--rubro-edge-width)) solid var(--rubro-accent);
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
 }
 .rubro-sortable[data-moving="pointer"] .rubro-sortable-row[data-lifted] { transition: none; }
@@ -38,7 +38,7 @@ rubro-sortable { display: block; position: relative; }
   height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 10px;
+  border-radius: calc(10px * var(--rubro-round));
   background: transparent;
   color: var(--rubro-soft);
   cursor: grab;

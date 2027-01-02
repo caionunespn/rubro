@@ -1,0 +1,57 @@
+namespace stories.charts.scatter_chart
+
+pub struct State {
+    pub bubbles: bool = true
+    pub height: f32 = 220.0
+    pub x_name: str = "Year"
+    pub y_name: str = "Price"
+    pub empty: bool = false
+    state: app.rubro.ChartState = app.rubro.ChartState {}
+}
+
+@derive(Eq)
+pub enum Msg { Read(app.rubro.ChartState) }
+
+/// Year, price and play count of classic records, where bubble area shows plays.
+pub fn bubbles() -> State { State {} }
+
+/// Plain dots comparing two numbers without a third size value.
+pub fn dots() -> State { State { bubbles: false, height: 160.0, x_name: "", y_name: "" } }
+
+/// When there is no data yet.
+pub fn empty() -> State { State { empty: true } }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Read(to) => {
+            let _ = cmds
+            s.state = to
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    let width = v.env.width - v.env.left - v.env.right - 74.0
+    stories.look.page(mut v) { v =>
+        app.rubro.card(mut v, "card") { v =>
+            let title = if s.bubbles { "Year, price and plays" } else { "Year and price" }
+            let data: Vec<app.rubro.Cloud> = if s.empty { [] } else { clouds(s.bubbles) }
+            app.rubro.card_title(mut v, "title", title)
+            app.rubro.scatter_chart(mut v, "chart", title, data, s.state, app.rubro.ScatterLook { width, height: s.height, x_name: s.x_name.clone(), y_name: s.y_name.clone() }, { x => "${x.to_u64()}" }, { y => "$$${app.rubro.chart_number(y)}" }, { to => .Read(to) })
+        }
+    }
+}
+
+priv fn clouds(sized: bool) -> Vec<app.rubro.Cloud> {
+    let out: Vec<app.rubro.Cloud> = [
+        app.rubro.Cloud { name: "Samba", dots: [app.rubro.Dot { x: 1971.0, y: 240.0, size: 48.0, name: "Construção" }, app.rubro.Dot { x: 1974.0, y: 310.0, size: 22.0, name: "Cartola" }, app.rubro.Dot { x: 1972.0, y: 185.0, size: 61.0, name: "Acabou Chorare" }, app.rubro.Dot { x: 1978.0, y: 95.0, size: 30.0, name: "De Pé no Chão" }, app.rubro.Dot { x: 1981.0, y: 70.0, size: 12.0 }] }
+        app.rubro.Cloud { name: "Soul", dots: [app.rubro.Dot { x: 1975.0, y: 260.0, size: 55.0, name: "Racional" }, app.rubro.Dot { x: 1970.0, y: 205.0, size: 34.0, name: "Tim Maia" }, app.rubro.Dot { x: 1977.0, y: 130.0, size: 26.0 }, app.rubro.Dot { x: 1983.0, y: 55.0, size: 18.0 }] }
+        app.rubro.Cloud { name: "Rock", dots: [app.rubro.Dot { x: 1973.0, y: 155.0, size: 40.0, name: "Secos & Molhados" }, app.rubro.Dot { x: 1968.0, y: 280.0, size: 15.0, name: "Os Mutantes" }, app.rubro.Dot { x: 1986.0, y: 60.0, size: 44.0, name: "Cabeça Dinossauro" }, app.rubro.Dot { x: 1984.0, y: 110.0, size: 9.0 }] }
+    ]
+    if !sized {
+        for c in 0..out.len() {
+            for i in 0..out[c].dots.len() { out[c].dots[i].size = app.rubro.GAP }
+        }
+    }
+    out
+}

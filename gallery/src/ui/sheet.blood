@@ -7,6 +7,8 @@ const CLOSE_LABEL: str = "Close"
 
 const CLOSE: native.Style = native.Style { font_size: 15.0, line_height: 20.0, weight: .Medium }
 
+const HEADER: native.Style = native.Style { align: .Center, gap: 12.0, padding_x: 20.0, padding_top: 28.0, padding_bottom: 14.0 }
+
 /// The phone's own sheet, from the bottom over the dimmed page. Draw it in a
 /// `v.stack`, after the screen it covers, for as long as it is open. In an app
 /// with a tab bar, use the stack around the bar, so that the sheet covers it too.
@@ -20,6 +22,10 @@ pub fn sheet<Msg: std.Clone + std.Storable>(mut v: native.View<Msg>, key: str, t
         // Off Android a sheet starts from the phone's mode, not from one the app chose.
         v.env.dark = dark
         v.on_back(close.clone())
+        // With the corners of Rubro, the sheet keeps the ones of the phone. A thick
+        // outline follows the corners, so it has to know them.
+        let thick = t.edge_width > 1.0
+        if t.round != 1.0 || thick { v.set_num(screen, native.K_SHEET_CORNER_RADIUS, 28.0 * t.round) }
         // A browser does not dim the page. The shadow of the sheet does.
         if v.env.platform is .Web {
             let dim = native.BLACK.fade(if dark { 0.6 } else { 0.4 })
@@ -27,9 +33,12 @@ pub fn sheet<Msg: std.Clone + std.Storable>(mut v: native.View<Msg>, key: str, t
         }
         // iOS moves the content above the keyboard by itself.
         let covered = if v.env.platform is .Android && v.env.keyboard > v.env.bottom { v.env.keyboard } else { v.env.bottom }
+        // In a browser the sheet always has the same corners.
+        let corner = if v.env.platform is .Web { 28.0 } else { 28.0 * t.round }
+        let header = if thick { native.Style { border_top: t.edge_width, border_color: t.edge, radius_top_left: corner, radius_top_right: corner, ..HEADER } } else { HEADER }
         // The header does not scroll: on Android the sheet is pulled down by it.
-        v.row("header", native.Style { align: .Center, gap: 12.0, padding_x: 20.0, padding_top: 28.0, padding_bottom: 14.0 }) { v =>
-            v.rich("title", native.Style { color: t.ink, ..HEADING }) { v =>
+        v.row("header", header) { v =>
+            v.rich("title", native.Style { font: title_font(mut v), color: t.ink, ..HEADING }) { v =>
                 v.role(.Header)
                 v.raw("text", title)
             }
@@ -38,8 +47,8 @@ pub fn sheet<Msg: std.Clone + std.Storable>(mut v: native.View<Msg>, key: str, t
                 v.on_press(close.clone())
                 v.role(.Button)
                 v.label(CLOSE_LABEL)
-                v.col("pill", native.Style { padding_x: 14.0, padding_y: 8.0, radius: 18.0, background: t.fill }) { v =>
-                    v.text("label", CLOSE_LABEL, native.Style { color: t.ink, ..CLOSE })
+                v.col("pill", native.Style { padding_x: 14.0, padding_y: 8.0, radius: 18.0 * t.round, background: t.fill }) { v =>
+                    v.text("label", CLOSE_LABEL, native.Style { font: text_font(mut v), color: t.ink, ..CLOSE })
                 }
             }
         }

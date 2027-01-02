@@ -1,0 +1,25 @@
+namespace app
+
+@derive(Default, web.Wire)
+pub struct State { players: rubro.ChartState = rubro.ChartState {} }
+
+@derive(Eq)
+pub enum Msg { Players(rubro.ChartState) }
+
+pub fn on(mut s: State, move msg: Msg, mut _cmds: web.Cmds<Msg>) {
+    match move msg { .Players(to) => { s.players = to } }
+}
+
+pub fn draw(s: State, mut v: web.View<Msg>) {
+    v.main { v =>
+        let sides: Vec<str> = ["Sound", "Build", "Looks", "Price", "Repair"]
+        let players: Vec<rubro.Series> = [
+            rubro.Series { name: "Direct drive", values: [9.0, 8.0, 6.0, 4.0, 7.0] }
+            rubro.Series { name: "Belt drive", values: [7.0, 6.0, 9.0, 8.0, 5.0] }
+        ]
+        rubro.radar_chart(mut v, "players", "Record players", sides, players, s.players, rubro.RadarLook {}, { n => rubro.chart_number(n) }, { to => .Players(to) })
+    }
+}
+
+@export("bw_call")
+pub fn bw_call(op: u32, h: u64, arg: u32, input: [u8], mut out: [u8]) -> u64 { web.host.dispatch(web.App.new("app", draw, on), op, h, arg, input, mut out) }

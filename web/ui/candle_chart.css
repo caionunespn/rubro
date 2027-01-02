@@ -1,0 +1,5 @@
+.rubro-candles { position: absolute; inset: 0; }
+.rubro-candle { position: absolute; width: clamp(1px, var(--rubro-candle-room), 16px); min-height: 1px; translate: -50%; }
+.rubro-candle::before { content: ""; position: absolute; inset-block: 0; left: 50%; width: 1.5px; translate: -50%; background: var(--rubro-tone-ink); }
+.rubro-candle > i { position: absolute; inset-inline: 0; min-height: 1.5px; background: var(--rubro-tone-ink); }
+.rubro-candle-up > i { box-sizing: border-box; border: 1.5px solid var(--rubro-tone-ink); background: color-mix(in srgb, var(--rubro-card), var(--rubro-tone-ink) 16%); }
