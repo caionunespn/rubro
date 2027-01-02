@@ -2,6 +2,8 @@
 
 ## 0.2.0 (January 2027)
 
+- New components: `bar_chart`, `candle_chart`, `combo_chart`, `gauge`, `heat_calendar`, `heatmap`, `line_chart`, `pie_chart`, `radar_chart`, `scatter_chart`, `sparkline` and `stat`, and `chart`, which they share
+- `rubro list`, the documentation and the catalog group the charts in a section of their own
 - `rubro theme` changes the look of all components. Six themes are ready, `rubro`, `breu`, `caju`, `mata`, `anil` and `acai`, and options change the main color, the grays, the corners, the letters and the outlines
 - The page of themes in the documentation shows a theme on real components while you choose it, and gives you the command
 - The components use more than colors from `theme` now, so an app from before needs the new file. Run `npx rubro theme` in it: it keeps your colors, adds the rest and says which components to update
