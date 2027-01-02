@@ -1,0 +1,127 @@
+namespace app.rubro
+
+@derive(Eq)
+priv enum HeatCalSent { To(ChartState) }
+
+priv fn heat_cal_day(year: i64, month: i64, day: i64) -> Day { Day { year, month, day } }
+
+priv fn heat_cal_last() -> Day { heat_cal_day(2027, 1, 9) }
+
+priv fn heat_cal_values() -> Vec<f64> { [2.0, GAP, 0.0, 4.0, 8.0, 12.0, 6.0, 10.0, 3.0, 1.0, 5.0, 7.0, 9.0, 2.0, 4.0, 6.0] }
+
+priv fn draw_heat_cal(s: ChartState, mut v: native.View<HeatCalSent>) {
+    v.col("page", native.Style {}) { v =>
+        heat_calendar(mut v, "days", "Days with music", heat_cal_values(), heat_cal_last(), s, HeatCalendarLook { width: 346.0 }, { n => chart_number(n) }, { to => .To(to) })
+        heat_calendar(mut v, "narrow", "Recent", heat_cal_values(), heat_cal_last(), s, HeatCalendarLook { width: 45.0 }, { n => chart_number(n) }, { to => .To(to) })
+        heat_calendar(mut v, "none", "Nothing", [GAP, GAP], heat_cal_last(), s, HeatCalendarLook { width: 346.0 }, { n => chart_number(n) }, { to => .To(to) })
+        heat_calendar(mut v, "empty", "Empty", [], heat_cal_last(), s, HeatCalendarLook { width: 346.0 }, { n => chart_number(n) }, { to => .To(to) })
+    }
+}
+
+priv fn on_heat_cal(mut s: ChartState, move msg: HeatCalSent, mut cmds: native.Cmds<HeatCalSent>) {
+    let _ = cmds
+    match move msg { .To(to) => { s = to } }
+}
+
+priv fn heat_cal_app(s: ChartState) -> native.Test<ChartState, HeatCalSent> { native.Test.open<ChartState, HeatCalSent>(s, draw_heat_cal, on_heat_cal) }
+
+test "heat_days crosses month, year, leap and non-leap boundaries" {
+    assert heat_days(heat_cal_day(2026, 6, 15), 1) == [heat_cal_day(2026, 6, 15)]
+    assert heat_days(heat_cal_day(2027, 1, 2), 4) == [heat_cal_day(2026, 12, 30), heat_cal_day(2026, 12, 31), heat_cal_day(2027, 1, 1), heat_cal_day(2027, 1, 2)]
+    assert heat_days(heat_cal_day(2024, 3, 1), 3) == [heat_cal_day(2024, 2, 28), heat_cal_day(2024, 2, 29), heat_cal_day(2024, 3, 1)]
+    assert heat_days(heat_cal_day(2025, 3, 1), 3) == [heat_cal_day(2025, 2, 27), heat_cal_day(2025, 2, 28), heat_cal_day(2025, 3, 1)]
+    assert heat_days(heat_cal_day(2026, 5, 1), 3) == [heat_cal_day(2026, 4, 29), heat_cal_day(2026, 4, 30), heat_cal_day(2026, 5, 1)]
+}
+
+test "heat_row places each day on its weekday row" {
+    assert heat_row(heat_cal_day(2026, 3, 1)) == 0
+    assert heat_row(heat_cal_day(2026, 12, 29)) == 2
+    assert heat_row(heat_cal_day(2027, 1, 1)) == 5
+    assert heat_row(heat_cal_day(2027, 1, 9)) == 6
+}
+
+test "heat_months skips a cramped first month and the last partial column" {
+    assert heat_months([]).is_empty()
+    let one = heat_months(heat_days(heat_cal_day(2026, 3, 5), 5))
+    assert one.len() == 1 && one[0].0 == 0 && one[0].1 == "Mar"
+    let cramped = heat_months(heat_days(heat_cal_day(2026, 4, 25), 35))
+    assert cramped.len() == 1 && cramped[0].0 == 2 && cramped[0].1 == "Apr"
+    let room = heat_months(heat_days(heat_cal_day(2026, 4, 25), 42))
+    assert room.len() == 2 && room[0].0 == 0 && room[0].1 == "Mar" && room[1].0 == 3 && room[1].1 == "Apr"
+    let tail = heat_months(heat_days(heat_cal_day(2026, 5, 4), 65))
+    assert tail.len() == 2 && tail[0].0 == 0 && tail[0].1 == "Mar" && tail[1].0 == 5 && tail[1].1 == "Apr"
+    let full = heat_months(heat_days(heat_cal_day(2026, 5, 11), 72))
+    assert full.len() == 3 && full[2].0 == 9 && full[2].1 == "May"
+}
+
+test "heat_short takes up to three UTF-8 characters safely" {
+    assert heat_short("January") == "Jan"
+    assert heat_short("May") == "May"
+    assert heat_short("Go") == "Go"
+    assert heat_short("") == ""
+    assert heat_short("März") == "Mär"
+    assert heat_short("février") == "fév"
+    assert heat_short("一二三四") == "一二三"
+    assert heat_short("áé") == "áé"
+}
+
+test "a press reads a calendar day, and a second one closes it" {
+    let t = heat_cal_app(ChartState {})
+    assert !t.has("page/days/plot/drawing/over/tip")
+    assert t.has("page/days/plot/week0/none0") && t.has("page/days/plot/week0/none4")
+    assert !t.has("page/days/plot/week0/at4") && t.has("page/days/plot/week0/at5")
+    assert t.prop("page/days/plot/week0/at6", "borderWidth") == "1.0"
+    assert t.prop("page/days/plot/week0/at5", "borderWidth") != "1.0"
+
+    t.tap("page/days/plot/week1/at3")
+    assert t.app.state.at == .Some(5)
+    assert t.text("page/days/plot/drawing/over/tip/box/title") == "Wednesday, December 30, 2026"
+    assert t.text("page/days/plot/drawing/over/tip/box/r0/value") == "12"
+    assert t.prop("page/days/plot/week1/at3", "borderWidth") == "2.0"
+
+    t.tap("page/days/plot/week1/at3")
+    assert t.app.state.at == .None
+    assert !t.has("page/days/plot/drawing/over/tip")
+
+    t.tap("page/days/plot/week0/at6")
+    assert t.app.state.at == .Some(1)
+    assert t.text("page/days/plot/drawing/over/tip/box/title") == "Saturday, December 26, 2026"
+    assert t.text("page/days/plot/drawing/over/tip/box/r0/value") == "–"
+}
+
+test "a drag moves week by week across the calendar, and cancel restores the previous day" {
+    let t = heat_cal_app(ChartState { at: .Some(0) })
+    t.drag("page/days/plot/week0/at5", 26.0, 0.0, 200.0)
+    assert t.app.state.at == .Some(7)
+    t.drag("page/days/plot/week0/at5", 43.0, 0.0, 200.0)
+    assert t.app.state.at == .Some(14)
+    t.drag("page/days/plot/week0/at5", 200.0, 0.0, 200.0)
+    assert t.app.state.at == .Some(15)
+    t.press("page/days/plot/week0/at5")
+    t.move_by("page/days/plot/week0/at5", 26.0, 0.0, 100.0)
+    assert t.app.state.at == .Some(7)
+    t.cancel("page/days/plot/week0/at5")
+    assert t.app.state.at == .Some(15)
+}
+
+test "a heat calendar without values says so, and ignores out-of-range days" {
+    let t = heat_cal_app(ChartState { at: .Some(99) })
+    assert t.prop("page/none/plot/summary", "accessibilityLabel") == "Nothing. No data"
+    assert t.prop("page/empty/plot/summary", "accessibilityLabel") == "Empty. No data"
+    assert !t.has("page/none/scale") && !t.has("page/empty/scale")
+    assert t.has("page/days/scale") && t.text("page/days/scale/low") == "0" && t.text("page/days/scale/high") == "12"
+    assert !t.has("page/days/plot/drawing/over/tip")
+    t.tap("page/none/plot/week0/at5")
+    assert t.app.state.at == .Some(99)
+
+    let clipped = heat_cal_app(ChartState { at: .Some(2) })
+    assert !clipped.has("page/narrow/plot/drawing/over/tip")
+    assert clipped.has("page/days/plot/drawing/over/tip")
+}
+
+test "a screen reader hears the heat calendar summary and each week" {
+    let t = heat_cal_app(ChartState {})
+    assert t.prop("page/days/plot/summary", "accessibilityLabel") == "Days with music: lowest 0 (Sunday, December 27, 2026), highest 12 (Wednesday, December 30, 2026), last 6 (Saturday, January 9, 2027)"
+    assert t.prop("page/days/plot/week0", "accessibilityLabel") == "December 25: 2, December 26: no value"
+    assert t.prop("page/days/plot/week1", "accessibilityLabel") == "December 27: 0, December 28: 4, December 29: 8, December 30: 12, December 31: 6, January 1: 10, January 2: 3"
+}

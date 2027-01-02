@@ -1,0 +1,71 @@
+namespace app.rubro
+
+priv fn spark_html(label: str, values: Vec<f64>, look: SparkLook) -> str {
+    html_of({ v => sparkline(mut v, "week", label, values, look, { n => chart_number(n) }) })
+}
+
+test "a sparkline draws a line, area and end dot by default" {
+    let html = spark_html("Plays", [3.0, 5.0, 4.0, 9.0], SparkLook {})
+    assert html.contains("class=\"rubro-spark\"") && html.contains("rubro-spark-svg") && html.contains("aria-hidden=\"true\"")
+    assert html.contains("rubro-spark-area") && html.contains("rubro-spark-line") && html.contains("<circle")
+    assert !html.contains("rubro-spark-before")
+}
+
+test "a sparkline in bar mode draws earlier bars and highlights the last one" {
+    let html = spark_html("Daily", [3.0, 5.0, 4.0, 9.0], SparkLook { bars: true })
+    assert html.contains("rubro-spark-before") && times(html, "<path") == 2
+    assert !html.contains("rubro-spark-line") && !html.contains("rubro-spark-area") && !html.contains("<circle")
+
+    let one = spark_html("One bar", [5.0], SparkLook { bars: true })
+    assert !one.contains("rubro-spark-before") && times(one, "<path") == 1
+}
+
+test "a sparkline handles a single value and equal values without division by zero" {
+    let one = spark_points([5.0], SparkLook {})
+    assert one.len() == 1 && one[0].x == 48.0 && one[0].y == 16.0
+
+    let flat = spark_points([7.0, 7.0, 7.0], SparkLook {})
+    assert flat.len() == 3
+    for pt in flat { assert pt.x.is_finite() && pt.y == 16.0 }
+
+    for html in [
+        spark_html("One", [5.0], SparkLook {})
+        spark_html("Flat", [7.0, 7.0, 7.0], SparkLook {})
+        spark_html("Zeros", [0.0, 0.0], SparkLook { bars: true })
+    ] {
+        assert html.contains("<path") && !html.contains("NaN") && !html.contains("Infinity")
+    }
+}
+
+test "a gap breaks a sparkline line and skips a bar" {
+    let (line, area) = spark_line(spark_points([2.0, 5.0, GAP, 4.0, 8.0], SparkLook {}), 32.0)
+    assert times(line, "M") == 2 && times(area, "Z") == 2
+
+    let tail = spark_html("Tail", [2.0, 5.0, GAP], SparkLook {})
+    assert tail.contains("rubro-spark-line") && !tail.contains("<circle")
+
+    let (before, now) = spark_bars([2.0, GAP, 8.0], SparkLook { bars: true })
+    assert times(before, "Z") == 1 && times(now, "Z") == 1
+
+    let (before_tail, now_tail) = spark_bars([2.0, 5.0, GAP], SparkLook { bars: true })
+    assert times(before_tail, "Z") == 1 && times(now_tail, "Z") == 1
+}
+
+test "an empty or all-gap sparkline renders safely with no shapes" {
+    for html in [
+        spark_html("Empty", [], SparkLook {})
+        spark_html("All gaps", [GAP, GAP], SparkLook {})
+        spark_html("Empty bars", [], SparkLook { bars: true })
+        spark_html("Gap bars", [GAP, GAP], SparkLook { bars: true })
+    ] {
+        assert html.contains("rubro-spark-svg") && !html.contains("<path") && !html.contains("<circle") && !html.contains("NaN")
+    }
+}
+
+test "a screen reader hears a sparkline summary or no data" {
+    let html = spark_html("Plays", [3.0, 5.0, 4.0, 9.0], SparkLook {})
+    assert html.contains("role=\"img\"") && html.contains("aria-label=\"Plays: lowest 3, highest 9, last 9\"")
+    assert spark_html("Broken", [2.0, GAP, 8.0], SparkLook {}).contains("aria-label=\"Broken: lowest 2, highest 8, last 8\"")
+    assert spark_html("Empty", [], SparkLook {}).contains("aria-label=\"Empty: No data\"")
+    assert spark_html("All gaps", [GAP, GAP], SparkLook { bars: true }).contains("aria-label=\"All gaps: No data\"")
+}

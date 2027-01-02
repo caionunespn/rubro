@@ -1,0 +1,105 @@
+namespace app.rubro
+
+/// How a `pie_chart` looks. Without the `hole`, it has no room for the total, which
+/// `total_name` names.
+pub struct PieLook {
+    pub size: f32 = 200.0
+    pub hole: bool = true
+    pub total_name: str = "Total"
+}
+
+/// The parts of a whole, such as the sales of each genre. `names` and `values` go together,
+/// `label` is what a screen reader calls the chart, and `shown` writes a value:
+/// `rubro.pie_chart(mut v, "genres", "Genres", ["Samba", "Soul"], [320.0, 180.0], s.genres, rubro.PieLook {}, { n => rubro.chart_number(n) }, { to => .Genres(to) })`.
+///
+/// The mouse, a finger or the arrow keys read a part. Two to six parts are easy to compare:
+/// join the small ones into one called "Other", or use a `bar_chart`. It needs `chart.js` on
+/// the page.
+pub fn pie_chart<Msg: std.Storable>(mut v: web.View<Msg>, key: str, label: str, names: Vec<str>, values: Vec<f64>, state: ChartState, look: PieLook, shown: |f64| -> str, send: |ChartState| -> Msg) {
+    let total = pie_total(values)
+    let all = if total > 0.0 { values.len() } else { 0 }
+    let read = state.read(all)
+    let texts: Vec<(str, str)> = []
+    for value in values { texts.push((if total > 0.0 { pie_percent(pie_share(value, total)) } else { "–" }, if value.is_finite() { shown(value) } else { "–" })) }
+    let whole = if total > 0.0 { shown(total) } else { CHART_EMPTY.clone() }
+    let at = if read is .Some(i) { i } else { 0 }
+    let words = if at < texts.len() { "${chart_title(names, at)}, ${texts[at].0}, ${texts[at].1}" } else { "" }
+    v.div(key: key) { v =>
+        chart_reader(mut v, "turn", all, "$label. ${look.total_name}: $whole", words, state, send) { v =>
+            v.div(class: "rubro-chart-plot rubro-pie", decorative: true) { v =>
+                v.div(class: "rubro-pie-ring") { v =>
+                    v.attr("style", "width: ${look.size}px")
+                    pie_ring(mut v, values, total, read, look.hole)
+                    let hole = if look.hole { look.size * 0.56 } else { look.size * 0.8 }
+                    if all == 0 { chart_middle(mut v, hole, whole, "", "") }
+                    else if look.hole { if read is .Some(i) { chart_middle(mut v, hole, texts[i].1, chart_title(names, i), "") } else { chart_middle(mut v, hole, whole, look.total_name, "") } }
+                }
+                v.div(class: "rubro-pie-rows") { v =>
+                    for i in 0..values.len() {
+                        let class = "${if read == .Some(i) { "rubro-pie-row rubro-pie-row-read" } else { "rubro-pie-row" }} ${chart_color(i)}"
+                        v.div(class: class) { v =>
+                            v.attr("data-i", "$i")
+                            v.span(class: "rubro-pie-name") { v => v.text(chart_title(names, i)) }
+                            v.span { v => v.text(texts[i].0) }
+                            v.el("strong") { v => v.text(texts[i].1) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// The parts, which unroll from the top when they come. One that is read leaves the others pale.
+// Each is the outline of a whole circle, of which a dash shows a share.
+priv fn pie_ring<Msg: std.Storable>(mut v: web.View<Msg>, values: Vec<f64>, total: f64, read: Option<u64>, hole: bool) {
+    let ends = ""
+    let end = 0.0f32
+    for value in values {
+        end += if total > 0.0 { pie_share(value, total) } else { 0.0 }
+        ends.push("$end ")
+    }
+    v.attr("data-ends", ends.trim())
+    v.el("svg", class: "rubro-pie-parts") { v =>
+        v.attr("viewBox", "0 0 1000 1000")
+        let thick: f32 = if hole { 170.0 } else { 500.0 }
+        v.attr("stroke-width", "$thick")
+        if total <= 0.0 { pie_circle(mut v, thick, "none", "rubro-pie-none", 0.0, 1.0) }
+        let start = 0.0f32
+        for i in 0..values.len() {
+            let share = if total > 0.0 { pie_share(values[i], total) } else { 0.0 }
+            if share > 0.0 {
+                let name = "part$i"
+                let class = "${if read.is_none() || read == .Some(i) { "rubro-pie-part" } else { "rubro-pie-part rubro-pie-pale" }} ${chart_color(i)}"
+                // Two points between the parts, at two thirds of the way out.
+                if share >= 1.0 { pie_circle(mut v, thick, name, class, start, share) } else { pie_circle(mut v, thick, name, class, start + 0.00225, std.num.max(share - 0.0045, 0.001)) }
+            }
+            start += share
+        }
+    }
+}
+
+priv fn pie_circle<Msg: std.Storable>(mut v: web.View<Msg>, thick: f32, name: str, class: str, from: f32, share: f32) {
+    v.el("circle", key: name, class: class) { v =>
+        v.attr("cx", "500")
+        v.attr("cy", "500")
+        v.attr("r", "${500.0 - thick / 2.0}")
+        v.attr("pathLength", "1")
+        v.attr("style", "stroke-dasharray: $share 1; stroke-dashoffset: ${-from}")
+    }
+}
+
+// The sum of the values. What is not above zero is no part of a whole.
+fn pie_total(values: Vec<f64>) -> f64 {
+    let total = 0.0
+    for value in values { if value.is_finite() && value > 0.0 { total += value } }
+    total
+}
+
+fn pie_share(value: f64, total: f64) -> f32 { if value.is_finite() && value > 0.0 { (value / total).to_f32() } else { 0.0 } }
+
+// A share as people write it. A part that is there never has 0%.
+fn pie_percent(share: f32) -> str {
+    let percent = (share * 100.0).round().to_u64()
+    if percent == 0 && share > 0.0 { "<1%" } else { "$percent%" }
+}

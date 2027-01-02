@@ -28,11 +28,11 @@ priv fn line_app(s: ChartState) -> native.Test<ChartState, LineSent> { native.Te
 
 test "a press reads a point, and a second one closes it" {
     let t = line_app(ChartState {})
-    assert !t.has("page/sales/plot/drawing/tip")
+    assert !t.has("page/sales/plot/drawing/area/tip")
     t.tap("page/sales/plot/at1")
     assert t.app.state.at == .Some(1)
-    assert t.text("page/sales/plot/drawing/tip/box/name") == "Feb"
-    assert t.text("page/sales/plot/drawing/tip/box/s0/value") == "18"
+    assert t.text("page/sales/plot/drawing/area/tip/box/title") == "Feb"
+    assert t.text("page/sales/plot/drawing/area/tip/box/r0/value") == "18"
     t.tap("page/sales/plot/at1")
     assert t.app.state.at == .None
 }
@@ -54,7 +54,7 @@ test "the legend hides a line, and never the last one" {
     let t = line_app(ChartState {})
     t.tap("page/sales/legend/s0")
     assert !t.app.state.shows(0)
-    assert !t.has("page/sales/plot/drawing/reveal/lines/line0")
+    assert !t.has("page/sales/plot/drawing/area/lines/svg/line0")
     assert t.prop("page/sales/legend/s0", "accessibilityState").contains("false")
     t.tap("page/sales/legend/s1")
     assert t.app.state.shows(1)
@@ -68,9 +68,9 @@ test "a screen reader hears the chart and each of its points" {
 
 test "a chart without values says so" {
     let t = line_app(ChartState { at: .Some(9) })
-    assert t.text("page/none/plot/drawing/empty") == "No data"
+    assert t.text("page/none/plot/drawing/area/empty") == "No data"
     assert !t.has("page/none/plot/at0")
-    assert !t.has("page/sales/plot/drawing/tip")
+    assert !t.has("page/sales/plot/drawing/area/tip")
 }
 
 test "a chart without names keeps no room for them" {

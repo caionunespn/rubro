@@ -1,0 +1,38 @@
+namespace app
+
+@derive(Eq, std.Json)
+pub struct State { prices: rubro.ChartState = rubro.ChartState {} }
+
+@derive(Eq)
+pub enum Msg { Prices(rubro.ChartState) }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    let _ = cmds
+    match move msg { .Prices(to) => { s.prices = to } }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.col("page", native.Style {
+        flex: 1.0
+        padding_x: 20.0
+        padding_top: v.env.top + 24.0
+        gap: 16.0
+        background: rubro.theme(v.env.dark).page
+    }) { v =>
+        let samba: Vec<rubro.Dot> = [
+            rubro.Dot { x: 1971.0, y: 240.0, size: 48.0, name: "Construção" }
+            rubro.Dot { x: 1974.0, y: 310.0, size: 22.0, name: "Cartola" }
+            rubro.Dot { x: 1972.0, y: 185.0, size: 61.0, name: "Acabou Chorare" }
+        ]
+        let soul: Vec<rubro.Dot> = [
+            rubro.Dot { x: 1975.0, y: 260.0, size: 55.0, name: "Racional" }
+            rubro.Dot { x: 1970.0, y: 205.0, size: 34.0, name: "Tim Maia" }
+            rubro.Dot { x: 1983.0, y: 55.0, size: 18.0 }
+        ]
+        let clouds: Vec<rubro.Cloud> = [
+            rubro.Cloud { name: "Samba", dots: move samba }
+            rubro.Cloud { name: "Soul", dots: move soul }
+        ]
+        rubro.scatter_chart(mut v, "prices", "Year, price and plays", clouds, s.prices, rubro.ScatterLook { width: v.env.width - 40.0, x_name: "Year", y_name: "Price" }, { x => "${x.to_u64()}" }, { y => "$$${rubro.chart_number(y)}" }, { to => .Prices(to) })
+    }
+}

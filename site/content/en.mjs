@@ -161,6 +161,7 @@ ${h.table([
     ['<code>rubro add &lt;name...&gt;</code>', 'Copies components and the files they need, and updates the ones you have not edited.'],
     ['<code>rubro add &lt;name...&gt; --force</code>', 'Also replaces the components you name if you edited them.'],
     ['<code>rubro diff [name...]</code>', 'Shows the differences between your files and this version of Rubro.'],
+    ['<code>rubro theme [name]</code>', 'Changes the look of all components. Without a name, it starts from the theme of your app.'],
     ['<code>rubro list</code>', 'Lists all components.'],
   ], ['Command', 'Description'])}
 <p>Every command accepts <code>--project &lt;folder&gt;</code>, for example in a repository with several apps:</p>

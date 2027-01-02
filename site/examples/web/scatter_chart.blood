@@ -1,0 +1,34 @@
+namespace app
+
+@derive(Default, web.Wire)
+pub struct State { prices: rubro.ChartState = rubro.ChartState {} }
+
+@derive(Eq)
+pub enum Msg { Prices(rubro.ChartState) }
+
+pub fn on(mut s: State, move msg: Msg, mut _cmds: web.Cmds<Msg>) {
+    match move msg { .Prices(to) => { s.prices = to } }
+}
+
+pub fn draw(s: State, mut v: web.View<Msg>) {
+    v.main { v =>
+        let samba: Vec<rubro.Dot> = [
+            rubro.Dot { x: 1971.0, y: 240.0, size: 48.0, name: "Construção" }
+            rubro.Dot { x: 1974.0, y: 310.0, size: 22.0, name: "Cartola" }
+            rubro.Dot { x: 1972.0, y: 185.0, size: 61.0, name: "Acabou Chorare" }
+        ]
+        let soul: Vec<rubro.Dot> = [
+            rubro.Dot { x: 1975.0, y: 260.0, size: 55.0, name: "Racional" }
+            rubro.Dot { x: 1970.0, y: 205.0, size: 34.0, name: "Tim Maia" }
+            rubro.Dot { x: 1983.0, y: 55.0, size: 18.0 }
+        ]
+        let clouds: Vec<rubro.Cloud> = [
+            rubro.Cloud { name: "Samba", dots: move samba }
+            rubro.Cloud { name: "Soul", dots: move soul }
+        ]
+        rubro.scatter_chart(mut v, "prices", "Year, price and plays", clouds, s.prices, rubro.ScatterLook { x_name: "Year", y_name: "Price" }, { x => "${x.to_u64()}" }, { y => "$$${rubro.chart_number(y)}" }, { to => .Prices(to) })
+    }
+}
+
+@export("bw_call")
+pub fn bw_call(op: u32, h: u64, arg: u32, input: [u8], mut out: [u8]) -> u64 { web.host.dispatch(web.App.new("app", draw, on), op, h, arg, input, mut out) }

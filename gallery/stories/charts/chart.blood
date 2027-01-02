@@ -1,0 +1,76 @@
+namespace stories.charts.chart
+
+const MONTHS: [str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+const SOLD: [f64; 12] = [186.0, 205.0, 237.0, 273.0, 259.0, 314.0, 342.0, 330.0, 385.0, 402.0, 448.0, 512.0]
+const SOLD_BEFORE: [f64; 12] = [142.0, 158.0, 171.0, 165.0, 198.0, 214.0, 232.0, 251.0, 240.0, 276.0, 301.0, 365.0]
+const DAYS: [str; 6] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+
+pub struct State {
+    pub fill: app.rubro.LineFill = .Area
+    pub hole: bool = true
+    charts: Vec<app.rubro.ChartState> = []
+}
+
+@derive(Eq)
+pub enum Msg { Read(u64, app.rubro.ChartState) }
+
+/// A page with many charts, as an app would have them.
+pub fn dashboard() -> State { State {} }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Read(i, to) => {
+            let _ = cmds
+            while s.charts.len() <= i { s.charts.push(app.rubro.ChartState {}) }
+            s.charts[i] = to
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    let width = v.env.width - v.env.left - v.env.right - 74.0
+    stories.look.page(mut v) { v =>
+        app.rubro.card(mut v, "sold") { v =>
+            app.rubro.stat(mut v, "stat", "Records sold", "3,893", app.rubro.StatLook { change: 27.4, note: "since 2025", values: SOLD.to_vec() })
+        }
+        chart_card(mut v, "months", "Month by month") { v =>
+            app.rubro.line_chart(mut v, "chart", "Month by month", MONTHS.to_vec(), years(), chart(s, 0), app.rubro.LineLook { width, fill: s.fill }, { n => app.rubro.chart_number(n) }, { to => .Read(0, to) })
+        }
+        chart_card(mut v, "genres", "By genre") { v =>
+            app.rubro.pie_chart(mut v, "chart", "By genre", ["Samba", "Soul", "Bossa nova", "Rock", "Other"], [1284.0, 862.0, 541.0, 308.0, 96.0], chart(s, 1), app.rubro.PieLook { hole: s.hole }, { n => app.rubro.chart_number(n) }, { to => .Read(1, to) })
+        }
+        chart_card(mut v, "busy", "Busy hours") { v =>
+            app.rubro.heatmap(mut v, "chart", "Busy hours", ["10", "11", "12", "13", "14", "15", "16", "17", "18"], visits(), chart(s, 2), app.rubro.HeatLook { width, cell: 24.0 }, { n => app.rubro.chart_number(n) }, { to => .Read(2, to) })
+        }
+    }
+}
+
+priv fn chart(s: State, i: u64) -> app.rubro.ChartState { if i < s.charts.len() { s.charts[i] } else { app.rubro.ChartState {} } }
+
+priv fn chart_card(mut v: native.View<Msg>, key: str, title: str, body: |mut native.View<Msg>| -> ()) {
+    app.rubro.card(mut v, key) { v =>
+        app.rubro.card_title(mut v, "title", title)
+        body(mut v)
+    }
+}
+
+priv fn years() -> Vec<app.rubro.Series> {
+    [
+        app.rubro.Series { name: "2026", values: SOLD.to_vec() }
+        app.rubro.Series { name: "2025", values: SOLD_BEFORE.to_vec() }
+    ]
+}
+
+priv fn visits() -> Vec<app.rubro.Series> {
+    let hours: [[f64; 9]; 6] = [
+        [2.0, 4.0, 6.0, 9.0, 5.0, 4.0, 7.0, 11.0, 6.0]
+        [1.0, 3.0, 7.0, 8.0, 6.0, 5.0, 9.0, 12.0, 8.0]
+        [3.0, 4.0, 5.0, 10.0, 7.0, 6.0, 8.0, 13.0, 9.0]
+        [2.0, 5.0, 8.0, 11.0, 8.0, 7.0, 12.0, 16.0, 12.0]
+        [4.0, 6.0, 9.0, 14.0, 12.0, 13.0, 18.0, 24.0, 21.0]
+        [8.0, 15.0, 21.0, 27.0, 29.0, 31.0, 26.0, 19.0, 14.0]
+    ]
+    let out: Vec<app.rubro.Series> = []
+    for i in 0..hours.len() { out.push(app.rubro.Series { name: DAYS[i], values: hours[i].to_vec() }) }
+    out
+}

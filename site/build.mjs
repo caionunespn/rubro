@@ -37,8 +37,12 @@ const has = (kit, name) => Object.hasOwn(kits[kit].components, name) && demos[ki
 const ready = [...new Set([...demos.native, ...demos.web])].sort()
 const colors = ['theme', 'tone']
 const count = (names) => names.filter((name) => !colors.includes(name)).length
-const shown = (name) => name[0].toUpperCase() + name.slice(1)
+const shown = (name) => (name[0].toUpperCase() + name.slice(1)).replaceAll('_', ' ')
 const aboutOf = (name) => (kits.native.components[name] ?? kits.web.components[name]).about
+const groupOf = (name) => (kits.native.components[name] ?? kits.web.components[name]).group ?? ''
+const uiReady = ready.filter((name) => !groupOf(name))
+const chartReady = ready.filter((name) => groupOf(name) === 'charts')
+const ordered = [...uiReady, ...chartReady]
 const sourceOf = (kit, file) => read(`../${kits[kit].ui}/${file}`).trimEnd()
 const exampleOf = (kit, name) => read(`examples/${kit === 'web' ? 'web/' : ''}${name}.blood`).trimEnd()
 
@@ -238,12 +242,13 @@ function facts(lang, path, title, description) {
 const card = (lang, path) => (path.startsWith('components/') ? `social/${lang}-${path.slice(11)}.png` : `social-${lang}.png`)
 
 const guides = ['introduction', 'installation', 'usage', 'theming']
-const paths = [...guides, 'components', ...ready.map((name) => `components/${name}`), 'contributing', 'changelog']
+const paths = [...guides, 'components', ...ordered.map((name) => `components/${name}`), 'contributing', 'changelog']
 function groups(t) {
   const item = (path, label = t[path]) => ({ path, label })
   return [
     { title: t.start, items: guides.map((path) => item(path)) },
-    { title: t.components, items: [item('components', t.all), ...ready.map((name) => item(`components/${name}`, shown(name)))] },
+    { title: t.components, items: [item('components', t.all), ...uiReady.map((name) => item(`components/${name}`, shown(name)))] },
+    { title: t.charts, items: chartReady.map((name) => item(`components/${name}`, shown(name))) },
     { title: t.project, items: [item('contributing'), item('changelog')] },
   ]
 }
@@ -290,10 +295,10 @@ ${kit === 'web' ? `<p>${t.loads} ${names(styles)}.${scripts.length ? ` ${t.loads
   }
   const usage = (kit) => {
     const text = exampleOf(kit, name)
-    const short = calls(text, name) || (kit === 'web' ? 'main { background: var(--rubro-page); color: var(--rubro-ink); }' : `let t = rubro.${name}(v.env.dark)`)
+    const short = calls(text, name) || (name === 'chart' ? 'rubro.Series { name: "2026", values: [12.0, rubro.GAP, 18.0] }' : kit === 'web' ? 'main { background: var(--rubro-page); color: var(--rubro-ink); }' : `let t = rubro.${name}(v.env.dark)`)
     return `<p>${(note(kit)?.use ?? '').replaceAll('{root}', h.home)}</p>
 ${h.code(short, calls(text, name) || kit === 'native' ? undefined : 'src/app.css', true)}
-${kit === 'native' ? `<p>${h.a(`${base}stories/?story=${name}`, t.states)} ${t.statesNote}</p>` : ''}
+${kit === 'native' ? `<p>${h.a(`${base}stories/?story=${groupOf(name) ? `${groupOf(name)}/${name}` : name}`, t.states)} ${t.statesNote}</p>` : ''}
 <h3 id="example-${kit}">${t.example}</h3><p>${t.exampleNote}</p>${h.code(text)}`
   }
   const api = (kit) => {
@@ -322,7 +327,7 @@ ${each(usage)}
 ${each(api)}
 ${name === 'theme' ? `<h3>${t.palette}</h3>${h.palette}` : ''}
 <h2>${t.access}</h2>
-${each((kit) => `<ul>${(note(kit)?.access ?? []).map((line) => `<li>${line}</li>`).join('')}</ul>`)}
+${each((kit) => `<ul>${(note(kit)?.access ?? []).map((line) => `<li>${line.replaceAll('{root}', h.home)}</li>`).join('')}</ul>`)}
 <h2>${t.source}</h2>
 ${each(sources)}`,
   })
@@ -359,7 +364,7 @@ function sheet(kit, file, until, marks, texts) {
 }
 
 // The home page shows a few components, one of each sort. The page of components has them all.
-const HOME = ['button', 'calendar', 'chip', 'field', 'menu', 'sheet', 'slider', 'tabs']
+const HOME = ['button', 'calendar', 'chip', 'field', 'line_chart', 'menu', 'sheet', 'slider']
 
 function homeOf(lang, page) {
   return {
@@ -415,14 +420,14 @@ const languages = [['en', en], ['pt', pt]].map(([lang, pages]) => {
       tagline: t.tagline, skip: t.skip, nav: t.nav, docs: t.docs, menu: t.menu, theme: t.theme, kit: t.kit,
       copy: t.copy, copied: t.copied, failed: t.failed, previous: t.prev, next: t.next, on_page: t.onPage,
       live: t.live, live_native: t.liveNative, live_web: t.liveWeb, no_script: t.noScript,
-      fresh: `${t.fresh} ${latest.split(' ')[0]}`, footer: t.footer, apart: t.apart,
+      fresh: `${t.fresh} ${latest.split(' ')[0]}`, charts: t.charts, footer: t.footer, apart: t.apart,
       repo: t.repo, repo_url: site.repo, x_url: site.x, native_url: site.bloodNative, web_url: site.bloodWeb, groups: groups(t),
     },
-    components: ready.map((name) => ({ name, title: shown(name), about: translate(lang, aboutOf(name)), fresh: fresh.has(name) })),
+    components: ordered.map((name) => ({ name, title: shown(name), about: translate(lang, aboutOf(name)), group: groupOf(name), fresh: fresh.has(name) })),
     pages: [
       ...guides.map(guide),
       pageOf(lang, 'components', { ...pages.components(h), html: `${MARK}Listing${MARK}` }),
-      ...ready.map((name) => componentPage(lang, name)),
+      ...ordered.map((name) => componentPage(lang, name)),
       guide('contributing'),
       pageOf(lang, 'changelog', { ...pages.changelog(), html: changelog(lang) }),
     ],

@@ -1,0 +1,120 @@
+namespace app.rubro
+
+@derive(Eq)
+priv enum SparkSent { Nothing }
+
+priv fn spark_count(text: str, piece: str) -> u64 { text.split(piece).len() - 1 }
+
+priv fn draw_spark(s: u64, mut v: native.View<SparkSent>) {
+    let _ = s
+    v.col("page", native.Style {}) { v =>
+        sparkline(mut v, "line", "Plays", [3.0, 5.0, 4.0, 9.0], SparkLook {}, { n => chart_number(n) })
+        sparkline(mut v, "bars", "Daily", [3.0, 5.0, 4.0, 9.0], SparkLook { width: 120.0, height: 40.0, bars: true }, { n => chart_number(n) })
+        sparkline(mut v, "one_line", "One", [5.0], SparkLook {}, { n => chart_number(n) })
+        sparkline(mut v, "one_bar", "One bar", [5.0], SparkLook { bars: true }, { n => chart_number(n) })
+        sparkline(mut v, "flat", "Flat", [7.0, 7.0, 7.0], SparkLook {}, { n => chart_number(n) })
+        sparkline(mut v, "zero_bars", "Zeros", [0.0, 0.0], SparkLook { bars: true }, { n => chart_number(n) })
+        sparkline(mut v, "gap_line", "Broken", [2.0, 5.0, GAP, 4.0, 8.0], SparkLook {}, { n => chart_number(n) })
+        sparkline(mut v, "tail_gap", "Tail", [2.0, 5.0, GAP], SparkLook {}, { n => chart_number(n) })
+        sparkline(mut v, "gap_bars", "Gap bars", [2.0, GAP, 8.0], SparkLook { bars: true }, { n => chart_number(n) })
+        sparkline(mut v, "empty_line", "Empty", [], SparkLook {}, { n => chart_number(n) })
+        sparkline(mut v, "gaps_line", "All gaps", [GAP, GAP], SparkLook {}, { n => chart_number(n) })
+        sparkline(mut v, "empty_bars", "Empty bars", [], SparkLook { bars: true }, { n => chart_number(n) })
+        sparkline(mut v, "gaps_bars", "Gap only bars", [GAP, GAP], SparkLook { bars: true }, { n => chart_number(n) })
+    }
+}
+
+priv fn on_spark(mut s: u64, move msg: SparkSent, mut cmds: native.Cmds<SparkSent>) {
+    let _ = cmds
+    match move msg { .Nothing => { s = 0 } }
+}
+
+priv fn spark_app() -> native.Test<u64, SparkSent> {
+    native.Test.open<u64, SparkSent>(0, draw_spark, on_spark)
+}
+
+test "a sparkline draws a line, area and end dot by default" {
+    let t = spark_app()
+    assert t.has("page/line/svg/area")
+    assert t.has("page/line/svg/line")
+    assert t.has("page/line/svg/dot")
+    assert !t.has("page/line/svg/before")
+    assert !t.has("page/line/svg/now")
+    assert t.prop("page/line", "width") == "96.0"
+    assert t.prop("page/line", "height") == "32.0"
+}
+
+test "a sparkline in bar mode draws earlier bars and highlights the last one" {
+    let t = spark_app()
+    assert t.has("page/bars/svg/before")
+    assert t.has("page/bars/svg/now")
+    assert !t.has("page/bars/svg/line")
+    assert !t.has("page/bars/svg/area")
+    assert !t.has("page/bars/svg/dot")
+    assert spark_count(t.prop("page/bars/svg/before", "d"), "Z") == 3
+    assert spark_count(t.prop("page/bars/svg/now", "d"), "Z") == 1
+    assert t.prop("page/bars", "width") == "120.0"
+    assert t.prop("page/bars", "height") == "40.0"
+}
+
+test "a sparkline handles a single value and equal values without division by zero" {
+    let one = spark_points([5.0], SparkLook {})
+    assert one.len() == 1 && one[0].x == 48.0 && one[0].y == 16.0
+
+    let flat = spark_points([7.0, 7.0, 7.0], SparkLook {})
+    assert flat.len() == 3
+    for pt in flat { assert pt.x.is_finite() && pt.y == 16.0 }
+
+    let t = spark_app()
+    assert t.prop("page/one_line/svg/line", "d").contains("h0.1")
+    assert !t.prop("page/one_line/svg/line", "d").contains("NaN")
+    assert t.has("page/one_line/svg/dot")
+    assert !t.prop("page/flat/svg/line", "d").contains("NaN")
+    assert t.has("page/flat/svg/dot")
+
+    assert !t.has("page/one_bar/svg/before")
+    assert spark_count(t.prop("page/one_bar/svg/now", "d"), "Z") == 1
+    assert !t.prop("page/zero_bars/svg/before", "d").contains("NaN")
+    assert !t.prop("page/zero_bars/svg/now", "d").contains("NaN")
+}
+
+test "a gap breaks a sparkline line and skips a bar" {
+    let t = spark_app()
+    assert spark_count(t.prop("page/gap_line/svg/line", "d"), "M") == 2
+    assert spark_count(t.prop("page/gap_line/svg/area", "d"), "Z") == 2
+    assert t.has("page/gap_line/svg/dot")
+
+    assert t.has("page/tail_gap/svg/line")
+    assert !t.has("page/tail_gap/svg/dot")
+
+    assert spark_count(t.prop("page/gap_bars/svg/before", "d"), "Z") == 1
+    assert spark_count(t.prop("page/gap_bars/svg/now", "d"), "Z") == 1
+
+    let (before, now) = spark_bars([2.0, 5.0, GAP], SparkLook { bars: true })
+    assert spark_count(before, "Z") == 1 && spark_count(now, "Z") == 1
+}
+
+test "an empty or all-gap sparkline draws safely with nothing inside" {
+    let t = spark_app()
+    for path in ["page/empty_line", "page/gaps_line"] {
+        assert t.has("$path/svg")
+        assert !t.has("$path/svg/line")
+        assert !t.has("$path/svg/area")
+        assert !t.has("$path/svg/dot")
+    }
+    for path in ["page/empty_bars", "page/gaps_bars"] {
+        assert t.has("$path/svg")
+        assert !t.has("$path/svg/before")
+        assert !t.has("$path/svg/now")
+    }
+}
+
+test "a screen reader hears a sparkline summary or no data" {
+    let t = spark_app()
+    assert t.prop("page/line", "accessibilityRole") == "image"
+    assert t.prop("page/line", "accessibilityLabel") == "Plays: lowest 3, highest 9, last 9"
+    assert t.prop("page/gap_line", "accessibilityLabel") == "Broken: lowest 2, highest 8, last 8"
+    assert t.prop("page/empty_line", "accessibilityLabel") == "Empty: No data"
+    assert t.prop("page/gaps_line", "accessibilityLabel") == "All gaps: No data"
+    assert t.prop("page/empty_bars", "accessibilityLabel") == "Empty bars: No data"
+}

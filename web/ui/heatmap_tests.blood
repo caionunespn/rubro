@@ -1,0 +1,90 @@
+namespace app.rubro
+
+const HEATMAP_NAMES: [str; 3] = ["9", "12", "15"]
+
+priv fn heatmap_data() -> Vec<Series> {
+    [Series { name: "Mon", values: [2.0, 14.0, GAP] }, Series { name: "Tue", values: [6.0, 10.0] }]
+}
+
+// The cell that is read, from 1, or 0 for none.
+priv fn heatmap_told(to: ChartState) -> Sent { .At(if to.at is .Some(at) { at + 1 } else { 0 }) }
+
+priv fn draw_heatmap(s: ChartState, mut v: web.View<Sent>) {
+    heatmap(mut v, "busy", "Busy hours", HEATMAP_NAMES.to_vec(), heatmap_data(), s, HeatLook {}, { n => chart_number(n) }, { to => heatmap_told(to) })
+}
+
+priv fn heatmap_html(s: ChartState) -> str { html_of({ v => draw_heatmap(s, mut v) }) }
+
+test "heat levels step from 0 to 4 and handle equal values" {
+    assert heat_level(0.0, 0.0, 16.0) == 0
+    assert heat_level(1.0, 0.0, 16.0) == 1
+    assert heat_level(4.0, 0.0, 16.0) == 1
+    assert heat_level(5.0, 0.0, 16.0) == 2
+    assert heat_level(8.0, 0.0, 16.0) == 2
+    assert heat_level(12.0, 0.0, 16.0) == 3
+    assert heat_level(16.0, 0.0, 16.0) == 4
+    assert heat_level(20.0, 0.0, 16.0) == 4
+    assert heat_level(-2.0, 0.0, 16.0) == 0
+    assert heat_level(5.0, 5.0, 5.0) == 4
+    assert heat_level(0.0, 0.0, 0.0) == 0
+    assert heat_level(-3.0, -3.0, -3.0) == 0
+}
+
+test "heat range, title and value read across rows and return gaps out of range" {
+    let (low, high) = heat_range(heatmap_data())
+    assert low == 2.0 && high == 14.0
+    let (e_low, e_high) = heat_range([Series { name: "Mon", values: [GAP] }])
+    assert e_low > e_high
+    let (z_low, z_high) = heat_range([])
+    assert z_low > z_high
+    assert heat_title(HEATMAP_NAMES.to_vec(), heatmap_data(), 0, 3) == "Mon, 9"
+    assert heat_title(HEATMAP_NAMES.to_vec(), heatmap_data(), 4, 3) == "Tue, 12"
+    assert heat_title([], heatmap_data(), 1, 3) == "Mon, 2"
+    assert heat_value(heatmap_data(), 1, 3) == 14.0
+    assert heat_value(heatmap_data(), 3, 3) == 6.0
+    assert !heat_value(heatmap_data(), 2, 3).is_finite()
+    assert !heat_value(heatmap_data(), 5, 3).is_finite()
+}
+
+test "a heatmap cell that is read shows its value" {
+    assert !heatmap_html(ChartState {}).contains("rubro-chart-tip")
+    let html = heatmap_html(ChartState { at: .Some(1) })
+    assert html.contains("data-at=\"1\"") && html.contains("rubro-heat-cell rubro-heat-4 rubro-heat-read")
+    assert html.contains("rubro-chart-tip-name\">Mon, 12<") && html.contains("<strong>14</strong>")
+    let gap = heatmap_html(ChartState { at: .Some(2) })
+    assert gap.contains("rubro-heat-cell rubro-heat-none rubro-heat-read")
+    assert gap.contains("rubro-chart-tip-name\">Mon, 15<") && gap.contains("<strong>$CHART_MISSING</strong>")
+}
+
+// In this order: a key, the focus, its end, and `chart.js`.
+test "the keys and the script read a heatmap cell and close it" {
+    assert sent_with("1", { _, v => draw_heatmap(ChartState {}, mut v) }) == [.At(2), .At(6), .At(0), .At(2)]
+    assert sent_with("9", { _, v => draw_heatmap(ChartState { at: .Some(2) }, mut v) }) == [.At(3), .At(0), .At(0)]
+}
+
+test "missing heatmap cells have no shade level, and filled cells get their levels" {
+    let html = heatmap_html(ChartState {})
+    assert times(html, "data-i=") == 6
+    assert times(html, "rubro-heat-none") == 2
+    assert times(html, "rubro-heat-0") == 2
+    assert times(html, "rubro-heat-1") == 1
+    assert times(html, "rubro-heat-2") == 2
+    assert times(html, "rubro-heat-3") == 2
+    assert times(html, "rubro-heat-4") == 2
+    assert html.contains("rubro-heat-scale") && html.contains("<span>2</span>") && html.contains("<span>14</span>")
+}
+
+test "a screen reader hears the heatmap summary and active cell" {
+    let html = heatmap_html(ChartState { at: .Some(1) })
+    assert html.contains("data-down=\"3\"")
+    assert html.contains("aria-label=\"Busy hours. Mon: lowest 2 (9), highest 14 (12), last 14 (12). Tue: lowest 6 (9), highest 10 (12), last 10 (12)\"")
+    assert html.contains("aria-valuetext=\"Mon, 12: 14\"")
+    assert heatmap_html(ChartState { at: .Some(2) }).contains("aria-valuetext=\"Mon, 15: no value\"")
+}
+
+test "a heatmap without values says so and hides its legend" {
+    let empty = html_of({ v => heatmap(mut v, "none", "Nothing", HEATMAP_NAMES.to_vec(), [Series { name: "Mon", values: [GAP, GAP] }], ChartState {}, HeatLook {}, { n => chart_number(n) }, { to => heatmap_told(to) }) })
+    assert empty.contains(">$CHART_EMPTY<") && !empty.contains("rubro-heat-scale") && !empty.contains("type=\"range\"")
+    assert empty.contains("rubro-unseen\">Nothing. Mon: $CHART_EMPTY<")
+    assert !heatmap_html(ChartState { at: .Some(9) }).contains("rubro-chart-tip")
+}

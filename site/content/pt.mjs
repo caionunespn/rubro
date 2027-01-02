@@ -161,6 +161,7 @@ ${h.table([
     ['<code>rubro add &lt;nome...&gt;</code>', 'Copia componentes e os arquivos de que eles precisam e atualiza os que você não editou.'],
     ['<code>rubro add &lt;nome...&gt; --force</code>', 'Substitui também os componentes indicados que você editou.'],
     ['<code>rubro diff [nome...]</code>', 'Mostra as diferenças entre os seus arquivos e esta versão do Rubro.'],
+    ['<code>rubro theme [nome]</code>', 'Muda a aparência de todos os componentes. Sem um nome, parte do tema do seu app.'],
     ['<code>rubro list</code>', 'Lista todos os componentes.'],
   ], ['Comando', 'Descrição'])}
 <p>Todos os comandos aceitam <code>--project &lt;pasta&gt;</code>, útil em um repositório com vários apps:</p>

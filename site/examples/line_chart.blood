@@ -1,0 +1,29 @@
+namespace app
+
+@derive(Eq, std.Json)
+pub struct State { sales: rubro.ChartState = rubro.ChartState {} }
+
+@derive(Eq)
+pub enum Msg { Sales(rubro.ChartState) }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    let _ = cmds
+    match move msg { .Sales(to) => { s.sales = to } }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.col("page", native.Style {
+        flex: 1.0
+        padding_x: 20.0
+        padding_top: v.env.top + 24.0
+        gap: 16.0
+        background: rubro.theme(v.env.dark).page
+    }) { v =>
+        let months: Vec<str> = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+        let series: Vec<rubro.Series> = [
+            rubro.Series { name: "2026", values: [342.0, 330.0, 385.0, 402.0, 448.0, 512.0] }
+            rubro.Series { name: "2025", values: [232.0, 251.0, 240.0, 276.0, 301.0, 365.0] }
+        ]
+        rubro.line_chart(mut v, "sales", "Records sold", months, series, s.sales, rubro.LineLook { width: v.env.width - 40.0, goal: 400.0 }, { n => rubro.chart_number(n) }, { to => .Sales(to) })
+    }
+}

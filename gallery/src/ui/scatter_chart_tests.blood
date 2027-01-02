@@ -1,0 +1,140 @@
+namespace app.rubro
+
+@derive(Eq)
+priv enum ScatterSent { To(ChartState) }
+
+priv fn scatter_clouds() -> Vec<Cloud> {
+    [
+        Cloud { name: "Samba", dots: [Dot { x: 10.0, y: 180.0, size: 4.0, name: "Cartola" }, Dot { x: 20.0, y: 240.0, size: 16.0 }] }
+        Cloud { name: "Jazz", dots: [Dot { x: GAP, y: 90.0 }, Dot { x: 30.0, y: 120.0, size: 1.0, name: "Miles" }] }
+    ]
+}
+
+priv fn draw_scatter(s: ChartState, mut v: native.View<ScatterSent>) {
+    v.col("page", native.Style {}) { v =>
+        scatter_chart(mut v, "prices", "Prices", scatter_clouds(), s, ScatterLook { width: 346.0, x_name: "Minutes", y_name: "Price" }, { x => chart_number(x) }, { y => chart_number(y) }, { to => .To(to) })
+        scatter_chart(mut v, "plain", "Plain", [Cloud { name: "Samba", dots: [Dot { x: 10.0, y: 180.0 }] }], s, ScatterLook { width: 346.0 }, { x => chart_number(x) }, { y => chart_number(y) }, { to => .To(to) })
+        scatter_chart(mut v, "none", "Nothing", [Cloud { name: "Samba", dots: [Dot { x: GAP, y: 10.0 }, Dot { x: 10.0, y: GAP }] }], s, ScatterLook { width: 346.0 }, { x => chart_number(x) }, { y => chart_number(y) }, { to => .To(to) })
+    }
+}
+
+priv fn on_scatter(mut s: ChartState, move msg: ScatterSent, mut cmds: native.Cmds<ScatterSent>) {
+    let _ = cmds
+    match move msg { .To(to) => { s = to } }
+}
+
+priv fn scatter_app(s: ChartState) -> native.Test<ChartState, ScatterSent> { native.Test.open<ChartState, ScatterSent>(s, draw_scatter, on_scatter) }
+
+test "scatter dots need two finite coordinates" {
+    assert (Dot { x: 10.0, y: 20.0 }).whole()
+    assert !(Dot { x: GAP, y: 20.0 }).whole()
+    assert !(Dot { x: 10.0, y: GAP }).whole()
+    assert !(Dot { x: std.f64.INFINITY, y: 20.0 }).whole()
+    assert !(Dot { x: 10.0, y: std.f64.NEG_INFINITY }).whole()
+}
+
+test "scatter dots keep a fixed radius, and bubbles scale by area" {
+    let plain = Dot { x: 1.0, y: 2.0 }
+    assert plain.round(0.0) == 5.0
+    assert plain.round(-4.0) == 5.0
+    assert plain.round(16.0) == 4.0
+    assert (Dot { x: 1.0, y: 2.0, size: 16.0 }).round(16.0) == 20.0
+    assert (Dot { x: 1.0, y: 2.0, size: 4.0 }).round(16.0) == 10.0
+    assert (Dot { x: 1.0, y: 2.0, size: 1.0 }).round(16.0) == 5.0
+    assert (Dot { x: 1.0, y: 2.0, size: 0.1 }).round(16.0) == 4.0
+    assert (Dot { x: 1.0, y: 2.0, size: 0.0 }).round(16.0) == 4.0
+    assert scatter_most(scatter_clouds()) == 16.0
+    assert scatter_most([Cloud { name: "Plain", dots: [Dot { x: 1.0, y: 2.0 }, Dot { x: 3.0, y: 4.0, size: std.f64.INFINITY }] }]) == 0.0
+}
+
+test "scatter ends, dot list, bubble order and titles follow the clouds" {
+    let clouds = scatter_clouds()
+    let ((x_low, x_high), (y_low, y_high)) = scatter_ends(clouds, ChartState {})
+    assert x_low == 10.0 && x_high == 30.0 && y_low == 120.0 && y_high == 240.0
+    let ((hx_low, hx_high), (hy_low, hy_high)) = scatter_ends(clouds, ChartState { hidden: 1 })
+    assert hx_low == 30.0 && hx_high == 30.0 && hy_low == 120.0 && hy_high == 120.0
+    let ((ex_low, ex_high), (ey_low, ey_high)) = scatter_ends([Cloud { name: "Empty", dots: [Dot { x: GAP, y: 1.0 }] }], ChartState {})
+    assert ex_low > ex_high && ey_low > ey_high
+
+    let dots = scatter_dots(clouds)
+    assert dots.len() == 4
+    assert dots[0].0 == 0 && dots[0].1 == 0
+    assert dots[1].0 == 0 && dots[1].1 == 1
+    assert dots[2].0 == 1 && dots[2].1 == 0
+    assert dots[3].0 == 1 && dots[3].1 == 1
+    assert scatter_order(clouds, dots) == [1, 0, 3, 2]
+    let plain: Vec<Cloud> = [Cloud { name: "A", dots: [Dot { x: 1.0, y: 2.0 }, Dot { x: 3.0, y: 4.0 }] }]
+    assert scatter_order(plain, scatter_dots(plain)) == [0, 1]
+    assert scatter_title(clouds, 0, 0) == "Cartola"
+    assert scatter_title(clouds, 0, 1) == "Samba"
+}
+
+test "a press reads a scatter dot, and a second one closes it" {
+    let t = scatter_app(ChartState {})
+    assert !t.has("page/prices/plot/read")
+    assert !t.has("page/prices/plot/dots/at2")
+    assert t.prop("page/prices/plot/dots/at1", "width") == "40.0"
+    assert t.prop("page/prices/plot/dots/at0", "width") == "20.0"
+    assert t.prop("page/prices/plot/dots/at3", "width") == "10.0"
+    assert t.prop("page/plain/plot/dots/at0", "width") == "10.0"
+
+    t.tap("page/prices/plot/dots/at0")
+    assert t.app.state.at == .Some(0)
+    assert t.text("page/prices/plot/read/tip/box/title") == "Cartola"
+    assert t.text("page/prices/plot/read/tip/box/r0/value") == "180"
+    assert t.text("page/prices/plot/read/tip/box/r0/name") == "Price"
+    assert t.text("page/prices/plot/read/tip/box/r1/value") == "10"
+    assert t.text("page/prices/plot/read/tip/box/r1/name") == "Minutes"
+
+    t.tap("page/prices/plot/dots/at1")
+    assert t.app.state.at == .Some(1)
+    assert t.text("page/prices/plot/read/tip/box/title") == "Samba"
+    assert t.text("page/prices/plot/read/tip/box/r0/value") == "240"
+    assert t.text("page/prices/plot/read/tip/box/r1/value") == "20"
+
+    t.tap("page/prices/plot/dots/at1")
+    assert t.app.state.at == .None
+    assert !t.has("page/prices/plot/read")
+}
+
+test "the scatter legend hides a cloud, and never the last one" {
+    let t = scatter_app(ChartState {})
+    assert !t.has("page/plain/legend")
+    t.tap("page/prices/legend/s0")
+    assert !t.app.state.shows(0)
+    assert !t.has("page/prices/plot/dots/at0")
+    assert !t.has("page/prices/plot/dots/at1")
+    assert t.has("page/prices/plot/dots/at3")
+    assert t.prop("page/prices/legend/s0", "accessibilityState").contains("false")
+    t.tap("page/prices/legend/s1")
+    assert t.app.state.shows(1)
+    assert !scatter_app(ChartState { at: .Some(0), hidden: 1 }).has("page/prices/plot/read")
+}
+
+test "a scatter chart without values says so, and ignores out-of-range or missing dots" {
+    let t = scatter_app(ChartState { at: .Some(9) })
+    assert t.text("page/none/plot/drawing/empty") == "No data"
+    assert t.prop("page/none/plot/summary", "accessibilityLabel") == "Nothing. No data"
+    assert !t.has("page/none/plot/dots")
+    assert !t.has("page/prices/plot/read")
+    assert !scatter_app(ChartState { at: .Some(2) }).has("page/prices/plot/read")
+}
+
+test "scatter axis names appear only when given" {
+    let t = scatter_app(ChartState {})
+    assert t.text("page/prices/plot/drawing/x_name") == "Minutes"
+    assert t.text("page/prices/plot/drawing/y_name") == "Price"
+    assert !t.has("page/plain/plot/drawing/x_name")
+    assert !t.has("page/plain/plot/drawing/y_name")
+    assert t.prop("page/prices/plot", "height") == "296.0"
+    assert t.prop("page/plain/plot", "height") == "256.0"
+}
+
+test "a screen reader hears the scatter chart and each of its dots" {
+    let t = scatter_app(ChartState {})
+    assert t.prop("page/prices/plot/summary", "accessibilityLabel") == "Prices. Samba: 2. Jazz: 2. Minutes: 10 – 30. Price: 120 – 240"
+    assert t.prop("page/prices/plot/dots/at0", "accessibilityLabel") == "Cartola. Minutes: 10, Price: 180"
+    assert t.prop("page/prices/plot/dots/at1", "accessibilityLabel") == "Samba. Minutes: 20, Price: 240"
+    assert t.prop("page/plain/plot/summary", "accessibilityLabel") == "Plain. Samba: 1. x: 10 – 10. y: 180 – 180"
+    assert t.prop("page/plain/plot/dots/at0", "accessibilityLabel") == "Samba. x: 10, y: 180"
+}

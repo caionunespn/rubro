@@ -1,0 +1,105 @@
+namespace app.rubro
+
+const CANDLE_NAMES: [str; 5] = ["Mon", "Tue", "Wed", "Thu", "Fri"]
+
+priv fn candle_data() -> Vec<Candle> {
+    [
+        Candle { open: 20.0, high: 26.0, low: 18.0, close: 24.0 }
+        Candle { open: 24.0, high: 25.0, low: 19.0, close: 21.0 }
+        Candle { open: GAP, high: GAP, low: GAP, close: GAP }
+        Candle { open: 21.0, high: 28.0, low: 20.0, close: 27.0 }
+        Candle { open: 27.0, high: 29.0, low: 22.0, close: 23.0 }
+    ]
+}
+
+priv fn candle_told(to: ChartState) -> Sent { .Moved(if to.at is .Some(at) { at + 1 } else { 0 }, to.hidden) }
+
+priv fn draw_candle(s: ChartState, mut v: web.View<Sent>) {
+    candle_chart(mut v, "price", "Price", CANDLE_NAMES.to_vec(), candle_data(), s, CandleLook {}, { n => chart_number(n) }, { to => candle_told(to) })
+}
+
+priv fn candle_html(s: ChartState) -> str { html_of({ v => draw_candle(s, mut v) }) }
+
+test "candle_series splits the four prices and Candle.whole rejects missing ones" {
+    let series = candle_series([
+        Candle { open: 20.0, high: 26.0, low: 18.0, close: 24.0 }
+        Candle { open: 24.0, high: 25.0, low: 19.0, close: 21.0 }
+    ])
+    assert series.len() == 4
+    assert series[0].name == CANDLE_OPEN && series[0].values == [20.0, 24.0]
+    assert series[1].name == CANDLE_HIGH && series[1].values == [26.0, 25.0]
+    assert series[2].name == CANDLE_LOW && series[2].values == [18.0, 19.0]
+    assert series[3].name == CANDLE_CLOSE && series[3].values == [24.0, 21.0]
+
+    let empty = candle_series([])
+    assert empty.len() == 4
+    for one in empty { assert one.values.is_empty() }
+
+    assert Candle { open: 20.0, high: 26.0, low: 18.0, close: 24.0 }.whole()
+    assert Candle { open: 10.0, high: 10.0, low: 10.0, close: 10.0 }.whole()
+    for bad in [
+        Candle { open: GAP, high: 26.0, low: 18.0, close: 24.0 }
+        Candle { open: 20.0, high: GAP, low: 18.0, close: 24.0 }
+        Candle { open: 20.0, high: 26.0, low: GAP, close: 24.0 }
+        Candle { open: 20.0, high: 26.0, low: 18.0, close: GAP }
+        Candle { open: std.f64.INFINITY, high: 26.0, low: 18.0, close: 24.0 }
+        Candle { open: 20.0, high: 26.0, low: std.f64.NEG_INFINITY, close: 24.0 }
+    ] {
+        assert !bad.whole()
+    }
+}
+
+test "a candle that is read shows open, high, low and close" {
+    let plain = candle_html(ChartState {})
+    assert !plain.contains("rubro-chart-tip") && !plain.contains("rubro-chart-legend")
+    assert plain.contains("data-how=\"bars\"") && plain.contains("data-all=\"5\"")
+
+    let html = candle_html(ChartState { at: .Some(1) })
+    assert html.contains("data-at=\"1\"") && html.contains("rubro-chart-band") && !html.contains("rubro-chart-tip-key")
+    assert html.contains("rubro-chart-tip-name\">Tue<")
+    assert html.contains("<strong>24</strong><span>Open</span>") && html.contains("<strong>25</strong><span>High</span>")
+    assert html.contains("<strong>19</strong><span>Low</span>") && html.contains("<strong>21</strong><span>Close</span>")
+
+    let gap = candle_html(ChartState { at: .Some(2) })
+    assert gap.contains("rubro-chart-tip-name\">Wed<") && gap.contains("<strong>–</strong><span>Open</span>") && gap.contains("<strong>–</strong><span>Close</span>")
+}
+
+// In this order: a key, the focus, its end, and `chart.js`. Candles have no legend.
+test "the keys and the script read a candle, and an out-of-range point closes it" {
+    assert sent_with("1", { _, v => draw_candle(ChartState {}, mut v) }) == [.Moved(2, 0), .Moved(5, 0), .Moved(0, 0), .Moved(2, 0)]
+    assert sent_with("9", { _, v => draw_candle(ChartState { at: .Some(2) }, mut v) }) == [.Moved(3, 0), .Moved(0, 0), .Moved(0, 0)]
+}
+
+test "up and down candles get their classes and incomplete candles are skipped" {
+    let html = candle_html(ChartState {})
+    assert times(html, "class=\"rubro-candle ") == 4
+    assert times(html, "rubro-candle-up rubro-tone-success") == 2
+    assert times(html, "class=\"rubro-candle rubro-tone-danger\"") == 2
+
+    let flat = html_of({ v => candle_chart(mut v, "flat", "Flat", ["Mon"], [Candle { open: 20.0, high: 20.0, low: 20.0, close: 20.0 }], ChartState {}, CandleLook {}, { n => chart_number(n) }, { to => candle_told(to) }) })
+    assert flat.contains("rubro-candle-up rubro-tone-success") && !flat.contains("NaN")
+
+    let broken = html_of({ v => candle_chart(mut v, "broken", "Broken", ["Mon"], [Candle { open: GAP, high: 25.0, low: 19.0, close: 21.0 }], ChartState {}, CandleLook {}, { n => chart_number(n) }, { to => candle_told(to) }) })
+    assert !broken.contains("class=\"rubro-candle ")
+}
+
+test "an empty or all-gap candle chart says so, and out-of-range state hides the tip" {
+    let empty = html_of({ v => candle_chart(mut v, "none", "Nothing", [], [], ChartState {}, CandleLook {}, { n => chart_number(n) }, { to => candle_told(to) }) })
+    assert empty.contains(">$CHART_EMPTY<") && !empty.contains("type=\"range\"") && !empty.contains("class=\"rubro-candle ")
+
+    let gaps = html_of({ v => candle_chart(mut v, "gaps", "Missing", ["Mon"], [Candle { open: GAP, high: GAP, low: GAP, close: GAP }], ChartState {}, CandleLook {}, { n => chart_number(n) }, { to => candle_told(to) }) })
+    assert gaps.contains(">$CHART_EMPTY<") && !gaps.contains("type=\"range\"")
+
+    let past = candle_html(ChartState { at: .Some(9) })
+    assert !past.contains("rubro-chart-tip") && !past.contains("rubro-chart-band")
+}
+
+test "a screen reader hears the candle chart summary and each candle" {
+    let html = candle_html(ChartState { at: .Some(1) })
+    assert html.contains("aria-label=\"Price. Close: lowest 21 (Tue), highest 27 (Thu), last 23 (Fri)\"")
+    assert html.contains("aria-valuetext=\"Tue. Open: 24, High: 25, Low: 19, Close: 21\"")
+    assert candle_html(ChartState { at: .Some(2) }).contains("aria-valuetext=\"Wed. Open: no value, High: no value, Low: no value, Close: no value\"")
+
+    let empty = html_of({ v => candle_chart(mut v, "none", "Nothing", [], [], ChartState {}, CandleLook {}, { n => chart_number(n) }, { to => candle_told(to) }) })
+    assert empty.contains("<span class=\"rubro-unseen\">Nothing. Close: No data</span>")
+}

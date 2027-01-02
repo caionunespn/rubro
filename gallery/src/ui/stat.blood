@@ -1,0 +1,58 @@
+namespace app.rubro
+
+// The texts of the change for a screen reader. Change them for an app in another language.
+const STAT_UP: str = "up"
+const STAT_DOWN: str = "down"
+
+/// What is around the number of a `stat`. `change` is by how many percent it went up, or down
+/// if it is below zero, and `note` says since when. Where less is better, such as the time
+/// that people wait, `less_is_good` turns the colors around. `values` draws how it got there.
+pub struct StatLook {
+    pub change: f64 = GAP
+    pub note: str = ""
+    pub less_is_good: bool = false
+    pub values: Vec<f64> = []
+}
+
+/// A number that matters, such as the sales of a month. `value` is a text, so you write it as
+/// you like:
+/// `rubro.stat(mut v, "sold", "Records sold", "512", rubro.StatLook { change: 14.3, note: "since November" })`.
+/// It has no box of its own: put it in a `card`, or a few side by side.
+pub fn stat<Msg>(mut v: native.View<Msg>, key: str, name: str, value: str, look: StatLook) {
+    let t = theme(v.env.dark)
+    let _ = v.begin(key, native.V_VIEW, native.Style { dir: .Row, wrap: true, align: .Center, justify: .Between, column_gap: 16.0, row_gap: 8.0 })
+    defer v.close()
+    let kind: Tone = if look.change.is_finite() { stat_tone(look.change, look.less_is_good) } else { .Neutral }
+    let change = if look.change.is_finite() { stat_percent(look.change) } else { "" }
+    let up = look.change > 0.0
+    // It is one thing for a screen reader, and the drawing says nothing new.
+    let said = "$name, $value"
+    if kind != .Neutral { said.push(", ${if up { STAT_UP } else { STAT_DOWN }} $change") } else if !change.is_empty() { said.push(", $change") }
+    if !look.note.is_empty() { said.push(", ${look.note}") }
+    v.label(said)
+    if v.skips() { return }
+
+    let _ = v.begin("texts", native.V_VIEW, native.Style { shrink: 1.0, gap: 2.0 })
+    v.text("name", name, native.Style { font: text_font(mut v), font_size: 14.0, line_height: 20.0, color: t.soft })
+    v.text("value", value, native.Style { font: title_font(mut v), font_size: 32.0, line_height: 40.0, weight: .Bold, tabular: true, color: t.ink })
+    if !change.is_empty() || !look.note.is_empty() {
+        let _ = v.begin("under", native.V_VIEW, native.Style { dir: .Row, wrap: true, column_gap: 6.0 })
+        if !change.is_empty() { v.text("change", if kind == .Neutral { change } else if up { "↑ $change" } else { "↓ $change" }, native.Style { font: text_font(mut v), font_size: 14.0, line_height: 20.0, weight: .Semibold, tabular: true, color: if kind == .Neutral { t.soft } else { tone(kind, v.env.dark).ink } }) }
+        if !look.note.is_empty() { v.text("note", look.note, native.Style { font: text_font(mut v), font_size: 14.0, line_height: 20.0, color: t.soft }) }
+        v.close()
+    }
+    v.close()
+    if !look.values.is_empty() {
+        let _ = v.begin("spark", native.V_VIEW, native.Style { shrink: 0.0 })
+        spark_shapes(mut v, look.values, SparkLook { height: 40.0 })
+        v.close()
+    }
+}
+
+// The change with one decimal, such as "14.3%".
+fn stat_percent(change: f64) -> str { "${chart_number((change.abs() * 10.0).round() / 10.0)}%" }
+
+// If a change is good, bad or nothing.
+fn stat_tone(change: f64, less_is_good: bool) -> Tone {
+    if (change * 10.0).round() == 0.0 { .Neutral } else if (change < 0.0) == less_is_good { .Success } else { .Danger }
+}

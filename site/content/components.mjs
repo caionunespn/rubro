@@ -41,6 +41,16 @@ export const notes = {
       access: ['Cada status tem o próprio ícone, para não depender só da cor.', 'O leitor de tela lê o título e o texto e ignora o ícone. Diga o status no título.', 'O TalkBack lê um banner novo. O VoiceOver não, porque o Blood Native 0.2.2 não tem uma função para isso.'],
     },
   },
+  bar_chart: {
+    en: {
+      use: 'Compare values across categories, side by side for several <code>Series</code>, <code>stacked: true</code> for parts of a whole, or <code>sideways: true</code> for rankings and long names. Keep a <code>ChartState</code> in your state and pass the width the chart is drawn with in <code>BarLook</code>, because Blood Native does not tell it. Zero is always on the axis, and <code>goal</code> draws a dashed target line when vertical.',
+      access: ['Screen readers read a summary with the lowest, highest and last value of each visible series, then each bar group (or row when <code>sideways</code> is on) with all its values.', 'A tap or horizontal drag reads a group, and dragging vertically scrolls the page and cancels the drag. When <code>sideways</code> is on, each row is at least 48 points tall and shows its values directly.', 'Series colors come from <a href="{root}components/theme/">theme</a> and stay distinct for people who do not see every color. Legend items are checkboxes with a 48-point touch area; hidden series have a hollow dot and a line through the name.', 'Empty and summary words are constants at the top of <code>chart.blood</code>. Change them for an app in another language, and pass <code>goal_name</code> in your language.'],
+    },
+    pt: {
+      use: 'Compare valores entre categorias, lado a lado para várias <code>Series</code>, com <code>stacked: true</code> para partes de um todo ou <code>sideways: true</code> para rankings e nomes longos. Guarde um <code>ChartState</code> no seu estado e passe em <code>BarLook</code> a largura com que o gráfico é desenhado, porque o Blood Native não a informa. O zero está sempre no eixo, e <code>goal</code> desenha uma linha tracejada de meta no modo vertical.',
+      access: ['O leitor de tela lê um resumo com o menor, o maior e o último valor de cada série visível e, depois, cada grupo de barras (ou cada linha com <code>sideways</code>) com todos os seus valores.', 'Um toque ou um arrasto na horizontal lê um grupo, e arrastar na vertical rola a página e cancela o arrasto. Com <code>sideways</code>, cada linha tem no mínimo 48 pontos de altura e mostra os valores direto na tela.', 'As cores das séries vêm do <a href="{root}components/theme/">theme</a> e continuam distintas para quem não enxerga todas as cores. Os itens da legenda são caixas de seleção com área de toque de 48 pontos; séries ocultas têm um ponto vazado e o nome riscado.', 'As palavras do estado vazio e do resumo são constantes no início de <code>chart.blood</code>. Mude-as para um app em português e passe <code>goal_name</code> no seu idioma.'],
+    },
+  },
   button: {
     en: {
       use: 'Use one <code>.Primary</code> button per screen for the main action, <code>.Soft</code> for other actions and <code>.Danger</code> for actions that cannot be undone. <code>.Outline</code> and <code>.Plain</code> are for less important actions, such as the ones in a card. Use <code>button_with</code> to show a button as busy or disabled.',
@@ -61,6 +71,16 @@ export const notes = {
       access: ['O leitor de tela lê a data completa e diz se é hoje, se está escolhida ou se não pode ser escolhida.', 'Um dia que não pode ser escolhido aparece riscado, e o dia de hoje tem um contorno, para nada depender só da cor.', 'Cada dia tem no mínimo 48 pontos de altura. A largura é um sétimo do calendário.', 'Os botões dizem qual mês abrem, por exemplo “Next month, January 2027”. O TalkBack lê o mês novo quando ele muda.', 'Os nomes dos dias e dos meses são constantes no início do arquivo, assim como o primeiro dia da semana.'],
     },
   },
+  candle_chart: {
+    en: {
+      use: 'Show open, high, low and close prices over time, such as daily share prices. Keep a <code>ChartState</code> in your state and pass the width in <code>CandleLook</code>. A candle with <code>GAP</code> in any of its four prices is skipped.',
+      access: ['Candles that went up are hollow and candles that went down are filled, so telling gains from losses does not depend on green and red alone.', 'Screen readers read a summary of closing prices (lowest, highest and last) and then the four prices of each period.', 'A tap or horizontal drag reads a period, and dragging vertically scrolls the page and cancels the drag.', 'Change <code>CANDLE_OPEN</code>, <code>CANDLE_HIGH</code>, <code>CANDLE_LOW</code> and <code>CANDLE_CLOSE</code> at the top of the file, and the summary constants in <code>chart.blood</code>, for an app in another language.'],
+    },
+    pt: {
+      use: 'Mostre preços de abertura, máxima, mínima e fechamento ao longo do tempo, como a cotação diária de uma ação. Guarde um <code>ChartState</code> no seu estado e passe a largura em <code>CandleLook</code>. Uma vela com <code>GAP</code> em qualquer dos quatro preços é pulada.',
+      access: ['As velas que subiram são vazadas e as que caíram são preenchidas, para diferenciar alta e queda sem depender só de verde e vermelho.', 'O leitor de tela lê um resumo dos preços de fechamento (menor, maior e último) e, depois, os quatro preços de cada período.', 'Um toque ou um arrasto na horizontal lê um período, e arrastar na vertical rola a página e cancela o arrasto.', 'Mude <code>CANDLE_OPEN</code>, <code>CANDLE_HIGH</code>, <code>CANDLE_LOW</code> e <code>CANDLE_CLOSE</code> no início do arquivo, além das constantes de resumo em <code>chart.blood</code>, para um app em português.'],
+    },
+  },
   card: {
     en: {
       use: 'Use <code>card</code> to group content. Use <code>card_button</code> when pressing the card performs one action. For a card with several actions, use <code>card</code> and put the buttons in a <code>card_footer</code>. <code>card_header</code> draws a title and a text.',
@@ -69,6 +89,16 @@ export const notes = {
     pt: {
       use: 'Use <code>card</code> para agrupar conteúdo. Use <code>card_button</code> quando o toque no card executa uma única ação. Para um card com várias ações, use <code>card</code> e coloque os botões em um <code>card_footer</code>. O <code>card_header</code> desenha um título e um texto.',
       access: ['O leitor de tela trata o <code>card_button</code> como um só botão e lê o <code>label</code> no lugar do conteúdo. Descreva a ação no label.', 'Não coloque outro botão dentro de um <code>card_button</code>.', 'Os textos de um <code>card</code> são lidos um a um. O card em si não é anunciado.', 'O título do <code>card_header</code> é um cabeçalho, e quem usa leitor de tela pode pular até ele. O <code>card_title</code> é texto comum.'],
+    },
+  },
+  chart: {
+    en: {
+      use: 'Every chart copies this file. Keep a <code>ChartState</code> in your state for interactive charts, pass <code>Series</code> for their data, use <code>GAP</code> for missing values, and format numbers with <code>chart_number</code> or your own <code>shown</code> function (such as currency or units).',
+      access: ['Every chart hides its visual drawing from screen readers and exposes a spoken summary plus interactive points and legend checkboxes instead.', 'Tapping a strip reads a point (tapping it again closes it) and dragging sideways scrubs across all points; dragging vertically lets the page scroll and cancels the drag.', 'The eight series colors come from <a href="{root}components/theme/">theme</a>, with at least 3:1 contrast and chosen to stay distinct for people who do not see every color. Legend items use a hollow dot and a line through the name when hidden.', 'Time runs from left to right in every language.', 'Change <code>CHART_EMPTY</code>, <code>CHART_MISSING</code>, <code>CHART_LOWEST</code>, <code>CHART_HIGHEST</code> and <code>CHART_LAST</code> at the top of the file for an app in another language.'],
+    },
+    pt: {
+      use: 'Todos os gráficos copiam este arquivo. Guarde um <code>ChartState</code> no seu estado para gráficos interativos, passe os dados em <code>Series</code>, use <code>GAP</code> para valores ausentes e formate números com <code>chart_number</code> ou uma função <code>shown</code> sua (como moeda ou unidades).',
+      access: ['Todos os gráficos escondem o desenho visual do leitor de tela e expõem um resumo falado, além dos pontos interativos e das caixas de seleção da legenda.', 'Um toque em uma faixa lê um ponto (tocar de novo fecha a leitura) e arrastar na horizontal percorre todos os pontos; arrastar na vertical deixa a página rolar e cancela o arrasto.', 'As oito cores de série vêm do <a href="{root}components/theme/">theme</a>, com contraste de no mínimo 3:1 e escolhidas para continuar distintas para quem não enxerga todas as cores. Na legenda, uma série oculta fica com o ponto vazado e o nome riscado.', 'O tempo corre da esquerda para a direita em todos os idiomas.', 'Mude <code>CHART_EMPTY</code>, <code>CHART_MISSING</code>, <code>CHART_LOWEST</code>, <code>CHART_HIGHEST</code> e <code>CHART_LAST</code> no início do arquivo para um app em português.'],
     },
   },
   checkbox: {
@@ -99,6 +129,16 @@ export const notes = {
     pt: {
       use: 'Confira o código quando ele tiver todos os dígitos. Passe <code>.Error</code> se estiver errado e <code>.Disabled</code> enquanto você confere. <code>send</code> recebe só os dígitos, então colar “123-456” funciona.',
       access: ['É um campo só embaixo das caixas, e o leitor de tela lê um campo em vez de um por dígito.', 'O celular pode sugerir o código recebido por SMS, porque o campo informa que espera um.', 'A caixa do próximo dígito tem a borda mais grossa.', 'Os dígitos vão da esquerda para a direita em todos os idiomas.', 'O label diz quantos dígitos são. Mude <code>CODE_DIGITS</code> no arquivo para um app em português.'],
+    },
+  },
+  combo_chart: {
+    en: {
+      use: 'Draw <code>bars</code> with <code>lines</code> over them on the same axis, such as actual sales against a plan. Zero is always on the axis so the bars stay honest. Pass the width in <code>ComboLook</code>, stack the bars with <code>stacked: true</code>, and shape the lines with <code>bend</code>. Bar series appear before line series in the legend.',
+      access: ['Screen readers read a summary of all visible bar and line series, then each point with all its values, and legend checkboxes to show or hide any series.', 'A tap or horizontal drag reads a point, and dragging vertically scrolls the page and cancels the drag.', 'Lines have a card-colored outline where they cross bars, colors come from the colorblind-safe palette in <a href="{root}components/theme/">theme</a>, and hidden legend items have a hollow dot and a line through the name.', 'Empty and summary words are constants at the top of <code>chart.blood</code>.'],
+    },
+    pt: {
+      use: 'Desenhe <code>bars</code> com <code>lines</code> por cima no mesmo eixo, como vendas reais e meta planejada. O zero está sempre no eixo para as barras não enganarem. Passe a largura em <code>ComboLook</code>, empilhe as barras com <code>stacked: true</code> e escolha o formato das linhas com <code>bend</code>. As séries de barras aparecem antes das linhas na legenda.',
+      access: ['O leitor de tela lê um resumo de todas as séries visíveis de barras e linhas, depois cada ponto com todos os valores e as caixas de seleção da legenda para ocultar ou mostrar qualquer série.', 'Um toque ou um arrasto na horizontal lê um ponto, e arrastar na vertical rola a página e cancela o arrasto.', 'As linhas têm um contorno na cor do card ao cruzar as barras, as cores vêm da paleta acessível do <a href="{root}components/theme/">theme</a> e séries ocultas ficam com o ponto vazado e o nome riscado.', 'As palavras do estado vazio e do resumo são constantes no início de <code>chart.blood</code>.'],
     },
   },
   combobox: {
@@ -153,6 +193,16 @@ export const notes = {
       access: ['O label é o nome acessível do campo, e a nota é lida junto com ele.', 'O TalkBack lê um erro novo quando ele aparece. No iOS, ele é lido quando o campo recebe o foco de novo.', 'Os erros têm um ponto de exclamação, para não depender só da cor.', 'O campo tem no mínimo 48 pontos de altura e acompanha o tamanho de texto do sistema.'],
     },
   },
+  gauge: {
+    en: {
+      use: 'Show a single value between <code>low</code> and <code>high</code>, such as disk usage or a score. It is open at the bottom with both end values shown, or a full ring with <code>whole: true</code>. Pass ordered <code>bands</code> to color the arc from <a href="{root}components/tone/">tone</a> and name the band in the center. For simple task progress, use <a href="{root}components/progress/">progress</a>.',
+      access: ['Screen readers read one label with the name, the formatted value and the band name, such as “Disk, 72%, Warning”.', 'The band name is written under the number and notches mark where each band ends, so status does not depend on color alone.', 'The arc always fills clockwise from left to right.', 'Missing values show <code>CHART_MISSING</code> from <code>chart.blood</code>. Change it there for an app in another language.'],
+    },
+    pt: {
+      use: 'Mostre um único valor entre <code>low</code> e <code>high</code>, como o uso de disco ou uma pontuação. Ele é aberto embaixo com os dois extremos escritos, ou um anel fechado com <code>whole: true</code>. Passe <code>bands</code> em ordem para colorir o arco com o <a href="{root}components/tone/">tone</a> e mostrar o nome da faixa no centro. Para o andamento de uma tarefa, use <a href="{root}components/progress/">progress</a>.',
+      access: ['O leitor de tela lê um só texto com o nome, o valor formatado e o nome da faixa, por exemplo “Disk, 72%, Warning”.', 'O nome da faixa aparece escrito embaixo do número e pequenas marcas mostram onde cada faixa termina, para o status não depender só da cor.', 'O arco sempre avança no sentido horário, da esquerda para a direita.', 'Valores ausentes mostram <code>CHART_MISSING</code> de <code>chart.blood</code>. Mude essa constante lá para um app em português.'],
+    },
+  },
   group: {
     en: {
       use: 'Put the lines of <a href="{root}components/item/">item</a>, <code>accordion</code>, <code>checkbox</code> or <code>stepper</code> in a group, with a <code>divider</code> between them. Give each divider its own key. For long lists, use <code>v.feed</code> from Blood Native.',
@@ -161,6 +211,26 @@ export const notes = {
     pt: {
       use: 'Coloque em um group as linhas de <a href="{root}components/item/">item</a>, <code>accordion</code>, <code>checkbox</code> ou <code>stepper</code>, com um <code>divider</code> entre elas. Dê uma chave própria a cada divider. Em listas longas, use o <code>v.feed</code> do Blood Native.',
       access: ['O título é um cabeçalho, e quem usa leitor de tela pode pular de um grupo para outro.', 'O leitor de tela ignora as divisórias.'],
+    },
+  },
+  heat_calendar: {
+    en: {
+      use: 'Show daily values as shades of <code>accent</code> in weekly columns, such as habits or listening history. Pass <code>values</code> day by day up to <code>last</code> (a <code>Day</code> from <a href="{root}components/calendar/">calendar</a>), with <code>GAP</code> for missing days. It shows as many whole weeks as fit in <code>width</code>, keeping the newest days on the right.',
+      access: ['Screen readers read a summary of the whole period and then each week as one item listing all its days, so users do not have to step through hundreds of squares.', 'A tap reads a day and a horizontal drag moves week by week; dragging vertically scrolls the page and cancels the drag.', 'Days without a value show only an outline and the selected day has an ink border, so neither depends on shade alone.', 'Weekday names, month names and the first day of the week come from <code>calendar.blood</code>, and chart texts from <code>chart.blood</code>.'],
+    },
+    pt: {
+      use: 'Mostre valores diários como tons de <code>accent</code> em colunas semanais, como hábitos ou histórico de músicas ouvidas. Passe <code>values</code> dia a dia até <code>last</code> (um <code>Day</code> de <a href="{root}components/calendar/">calendar</a>), usando <code>GAP</code> para dias sem dado. Ele mostra quantas semanas inteiras couberem em <code>width</code>, com os dias mais novos à direita.',
+      access: ['O leitor de tela lê um resumo de todo o período e, depois, cada semana como um só item com todos os dias dela, para ninguém precisar passar por centenas de quadrados.', 'Um toque lê um dia e um arrasto na horizontal anda de semana em semana; arrastar na vertical rola a página e cancela o arrasto.', 'Dias sem valor aparecem só com o contorno e o dia selecionado ganha uma borda na cor do texto, para nada depender só do tom.', 'Os nomes dos dias e dos meses e o início da semana vêm de <code>calendar.blood</code>, e os textos do gráfico vêm de <code>chart.blood</code>.'],
+    },
+  },
+  heatmap: {
+    en: {
+      use: 'Show a grid of values as shades of <code>accent</code>, such as busy hours of each weekday. <code>names</code> are the columns and each <code>Series</code> is a row with its name on the left; use <code>GAP</code> for empty cells. Pass the width in <code>HeatLook</code> and keep a <code>ChartState</code> in your state. For daily values over weeks, use <a href="{root}components/heat_calendar/">heat_calendar</a>.',
+      access: ['Screen readers read a summary of all rows and then each row as one item listing all its columns, so users do not have to visit every cell one by one.', 'A tap reads a cell and dragging sideways moves along that row; dragging vertically scrolls the page and cancels the drag.', 'Cells without a value show only an outline and the selected cell has an ink border, so neither depends on shade alone.', 'Empty and summary words are constants at the top of <code>chart.blood</code>.'],
+    },
+    pt: {
+      use: 'Mostre uma grade de valores como tons de <code>accent</code>, como os horários mais movimentados de cada dia da semana. <code>names</code> são as colunas e cada <code>Series</code> é uma linha com o nome à esquerda; use <code>GAP</code> para células vazias. Passe a largura em <code>HeatLook</code> e guarde um <code>ChartState</code> no seu estado. Para valores diários semana a semana, use <a href="{root}components/heat_calendar/">heat_calendar</a>.',
+      access: ['O leitor de tela lê um resumo de todas as linhas e, depois, cada linha como um só item com todas as colunas dela, para ninguém precisar percorrer célula por célula.', 'Um toque lê uma célula e arrastar na horizontal anda ao longo daquela linha; arrastar na vertical rola a página e cancela o arrasto.', 'Células sem valor mostram só o contorno e a célula selecionada ganha uma borda na cor do texto, para nada depender só do tom.', 'As palavras do estado vazio e do resumo são constantes no início de <code>chart.blood</code>.'],
     },
   },
   icon: {
@@ -181,6 +251,16 @@ export const notes = {
     pt: {
       use: 'Use <code>item</code> para uma linha que abre uma página, <code>item_value</code> para um ajuste com valor, <code>item_switch</code> para um que liga e desliga e <code>item_text</code> para uma linha que só mostra algo. Para agrupar linhas, coloque-as em um <code>group</code>. Em listas longas, use o <code>v.feed</code> do Blood Native.',
       access: ['A linha inteira aceita o toque e tem no mínimo 48 pontos de altura.', 'O leitor de tela lê o <code>item</code> e o <code>item_value</code> como um botão, com todo o texto, e o <code>item_switch</code> como uma chave, com o estado dela. O TalkBack também diz o novo estado depois do toque.', 'A seta é espelhada em idiomas escritos da direita para a esquerda.'],
+    },
+  },
+  line_chart: {
+    en: {
+      use: 'Show how values change over time with one or more <code>Series</code>. Choose <code>.Curve</code>, <code>.Straight</code> or <code>.Step</code> in <code>bend</code>, and <code>.None</code>, <code>.Area</code> or <code>.Stacked</code> in <code>fill</code> (filled charts always include zero on the axis). Use <code>GAP</code> to break a line where data is missing, and <code>goal</code> for a dashed target line. Pass the width in <code>LineLook</code> and keep a <code>ChartState</code> in your state.',
+      access: ['Screen readers read a summary (lowest, highest and last value of each visible series), then strips reading each point, and legend checkboxes to hide or show lines.', 'A tap or horizontal drag reads points across the chart, and dragging vertically scrolls the page and cancels the drag.', 'Series colors come from <a href="{root}components/theme/">theme</a> and stay distinct for people who do not see every color; hidden legend items have a hollow dot and a line through the name.', 'Empty and summary words are constants at the top of <code>chart.blood</code>. Pass <code>goal_name</code> in your language.'],
+    },
+    pt: {
+      use: 'Mostre como os valores mudam ao longo do tempo com uma ou mais <code>Series</code>. Escolha <code>.Curve</code>, <code>.Straight</code> ou <code>.Step</code> em <code>bend</code>, e <code>.None</code>, <code>.Area</code> ou <code>.Stacked</code> em <code>fill</code> (gráficos preenchidos incluem sempre o zero no eixo). Use <code>GAP</code> para interromper uma linha onde falta dado e <code>goal</code> para uma linha tracejada de meta. Passe a largura em <code>LineLook</code> e guarde um <code>ChartState</code> no seu estado.',
+      access: ['O leitor de tela lê um resumo (menor, maior e último valor de cada série visível), depois faixas que leem cada ponto e as caixas de seleção da legenda para ocultar ou mostrar linhas.', 'Um toque ou um arrasto na horizontal lê pontos ao longo do gráfico, e arrastar na vertical rola a página e cancela o arrasto.', 'As cores das séries vêm do <a href="{root}components/theme/">theme</a> e continuam distintas para quem não enxerga todas as cores; séries ocultas ficam com o ponto vazado e o nome riscado.', 'As palavras do estado vazio e do resumo são constantes no início de <code>chart.blood</code>. Passe <code>goal_name</code> no seu idioma.'],
     },
   },
   menu: {
@@ -223,6 +303,16 @@ export const notes = {
       access: ['O botão diz “Show password” ou “Hide password”. Mude <code>PASSWORD_SHOW</code> e <code>PASSWORD_HIDE</code> no arquivo para um app em português.', 'O botão fica ao lado do campo, e não por cima, para o TalkBack encontrá-lo. A área de toque é de 48 pontos.', 'O leitor de tela lê o label junto com o campo e, depois, a dica ou o erro.', 'Colar funciona, e os gerenciadores de senha precisam disso.'],
     },
   },
+  pie_chart: {
+    en: {
+      use: 'Show parts of a whole, such as sales by genre. It draws a ring with the total in the center (set <code>hole: false</code> for a filled pie) and lists every part with its share and value below. Stick to two to six parts — group small ones into “Other”, or use a <a href="{root}components/bar_chart/">bar_chart</a> for exact comparisons. Keep a <code>ChartState</code> in your state.',
+      access: ['Screen readers read the chart name and total as an image, followed by one button per part (at least 48 points tall) with its name, percentage and value.', 'Tapping a slice or its row highlights that part, dims the others and shows it in the center of the ring; tapping it again clears the selection.', 'Every part is always written out with its name, percentage and value, and colors come from <a href="{root}components/theme/">theme</a>, so nothing depends on color alone.', 'Pass <code>total_name</code> in your language, and change <code>CHART_EMPTY</code> in <code>chart.blood</code> if needed.'],
+    },
+    pt: {
+      use: 'Mostre as partes de um todo, como as vendas por gênero. Ele desenha um anel com o total no centro (passe <code>hole: false</code> para uma pizza fechada) e lista cada parte abaixo com a porcentagem e o valor. Fique entre duas e seis partes — junte as pequenas em “Outros” ou use um <a href="{root}components/bar_chart/">bar_chart</a> para comparações exatas. Guarde um <code>ChartState</code> no seu estado.',
+      access: ['O leitor de tela lê o nome do gráfico e o total como uma imagem e, em seguida, um botão por parte (com no mínimo 48 pontos de altura) com o nome, a porcentagem e o valor.', 'Tocar em uma fatia ou na linha dela destaca essa parte, suaviza as outras e a mostra no centro do anel; tocar de novo limpa a seleção.', 'Todas as partes ficam sempre escritas com nome, porcentagem e valor, e as cores vêm do <a href="{root}components/theme/">theme</a>, para nada depender só da cor.', 'Passe <code>total_name</code> no seu idioma e mude <code>CHART_EMPTY</code> em <code>chart.blood</code> se precisar.'],
+    },
+  },
   progress: {
     en: {
       use: 'Use a progress bar when you know how much of the task is complete, such as a download. The bar animates between values. If the progress is unknown, use a busy <a href="{root}components/button/">button</a> or a <a href="{root}components/skeleton/">skeleton</a>.',
@@ -231,6 +321,16 @@ export const notes = {
     pt: {
       use: 'Use a barra quando você sabe quanto da tarefa já foi concluído, como em um download. A barra é animada entre um valor e outro. Se o progresso for desconhecido, use um <a href="{root}components/button/">botão</a> ocupado ou um <a href="{root}components/skeleton/">skeleton</a>.',
       access: ['O leitor de tela lê o label com a porcentagem, por exemplo “Download, 40%”.', 'A porcentagem faz parte do nome acessível, porque o Blood Native 0.2.2 não tem um valor separado para ela.', 'A barra não mostra número. Se precisar de um, coloque um texto ao lado.'],
+    },
+  },
+  radar_chart: {
+    en: {
+      use: 'Compare one to three items across three to eight axes on the same scale (such as ratings from 0 to 10), starting from zero at the center. Pass the width in <code>RadarLook</code> and keep a <code>ChartState</code> in your state. With more than three series, shapes hide each other — use a <a href="{root}components/bar_chart/">bar_chart</a>.',
+      access: ['Screen readers read a summary of each visible shape, then a button for each side with all series values on that axis, and legend checkboxes to show or hide shapes.', 'Tapping a wedge or its side label reads that axis; tapping it again closes the readout.', 'Colors come from <a href="{root}components/theme/">theme</a> and stay distinct for people who do not see every color; hidden legend items have a hollow dot and a line through the name.', 'Empty and summary words are constants at the top of <code>chart.blood</code>.'],
+    },
+    pt: {
+      use: 'Compare de um a três itens em três a oito eixos na mesma escala (como notas de 0 a 10), partindo do zero no centro. Passe a largura em <code>RadarLook</code> e guarde um <code>ChartState</code> no seu estado. Com mais de três séries, as formas se cobrem demais — use um <a href="{root}components/bar_chart/">bar_chart</a>.',
+      access: ['O leitor de tela lê um resumo de cada forma visível, depois um botão para cada lado com os valores de todas as séries naquele eixo e as caixas de seleção da legenda para ocultar ou mostrar formas.', 'Tocar em um setor ou no nome do lado lê aquele eixo; tocar de novo fecha a leitura.', 'As cores vêm do <a href="{root}components/theme/">theme</a> e continuam distintas para quem não enxerga todas as cores; séries ocultas ficam com o ponto vazado e o nome riscado.', 'As palavras do estado vazio e do resumo são constantes no início de <code>chart.blood</code>.'],
     },
   },
   radio: {
@@ -251,6 +351,16 @@ export const notes = {
     pt: {
       use: 'Use um rating para pedir de uma a cinco estrelas. <code>stars</code> é 0 até haver uma resposta. Para só mostrar a média de muitas pessoas, escreva um texto, como “4,3 de 5”.',
       access: ['O leitor de tela lê um grupo de cinco botões de opção, como “3 of 5 stars”, e diz qual está escolhido. O TalkBack também avisa depois do toque.', 'Uma estrela escolhida é preenchida e as outras têm só o contorno, para não depender só da cor.', 'Cada estrela tem área de toque de 48 pontos, e elas quebram a linha quando falta espaço.', 'Mude <code>STARS_OF</code> e <code>STARS_UNIT</code> no arquivo para um app em português.'],
+    },
+  },
+  scatter_chart: {
+    en: {
+      use: 'Plot pairs of numbers grouped into colored <code>Cloud</code>s, such as release year and price. Give a dot a positive <code>size</code> to turn it into a bubble whose area reflects a third value (larger bubbles draw behind smaller ones). Neither axis is forced to zero. Pass the width in <code>ScatterLook</code> and keep a <code>ChartState</code> in your state. Best for up to a few hundred dots.',
+      access: ['Screen readers read a summary with each visible cloud’s dot count and both axis ranges, then each dot as a button with its title and coordinates, and legend checkboxes to hide or show clouds.', 'Tapping a dot highlights it with an ink border, dims the others and opens its values; touch areas expand halfway to the nearest dot so small dots are easier to press.', 'Colors come from <a href="{root}components/theme/">theme</a> and stay distinct for people who do not see every color; hidden legend items have a hollow dot and a line through the name.', 'Empty and summary words are constants at the top of <code>chart.blood</code>.'],
+    },
+    pt: {
+      use: 'Mostre pares de números agrupados em <code>Cloud</code>s coloridas, como ano de lançamento e preço. Dê um <code>size</code> positivo a um ponto para transformá-lo em uma bolha cuja área representa um terceiro valor (bolhas maiores ficam atrás das menores). Nenhum eixo é forçado a começar no zero. Passe a largura em <code>ScatterLook</code> e guarde um <code>ChartState</code> no seu estado. Funciona bem até algumas centenas de pontos.',
+      access: ['O leitor de tela lê um resumo com a quantidade de pontos de cada nuvem visível e a faixa dos dois eixos, depois cada ponto como um botão com título e coordenadas, além das caixas de seleção da legenda.', 'Tocar em um ponto destaca-o com uma borda na cor do texto, suaviza os demais e abre os valores dele; a área de toque se expande até a metade do caminho para o ponto mais próximo.', 'As cores vêm do <a href="{root}components/theme/">theme</a> e continuam distintas para quem não enxerga todas as cores; nuvens ocultas ficam com o ponto vazado e o nome riscado.', 'As palavras do estado vazio e do resumo são constantes no início de <code>chart.blood</code>.'],
     },
   },
   search: {
@@ -313,6 +423,26 @@ export const notes = {
     pt: {
       use: 'Guarde um <code>Sort</code> e a lista no seu estado, e dê a cada linha uma <code>key</code> que não mude quando ela se move. O <code>settle</code> faz o resto: move na sua lista a linha que foi solta e devolve o <code>Sort</code> a guardar. A página não rola enquanto se arrasta. Em uma lista maior que a tela, toque em uma alça, role e toque na outra.',
       access: ['Ninguém precisa arrastar: um toque em uma alça pega a linha, e um toque em outra alça a coloca ali. Com o leitor de tela é igual.', 'O TalkBack lê cada etapa, como “Water the plants, dropped. Position 2 of 4.” Para o VoiceOver, passe <code>said</code> para <code>cmds.announce</code>, se o seu Blood Native tiver. A versão 0.2.2 não tem.', 'As alças têm 48 pontos de largura e de altura.', 'Com a redução de movimento ligada, as linhas trocam de lugar sem animação.', 'Os textos são constantes no início do arquivo. Mude-os para um app em português.'],
+    },
+  },
+  sparkline: {
+    en: {
+      use: 'Show a quick trend without axes or interaction, such as inside a list row or beside a number. Set <code>bars: true</code> in <code>SparkLook</code> for tiny zero-based bars with the last value highlighted, and use <code>GAP</code> to break the line. For a big number with a change percentage and a sparkline together, use <a href="{root}components/stat/">stat</a>.',
+      access: ['Screen readers read one image with <code>label</code> and the lowest, highest and last value formatted by <code>shown</code>.', 'If the same figures are already written in the row, give the whole row one accessible label so they are not repeated.', 'Change <code>CHART_EMPTY</code>, <code>CHART_LOWEST</code>, <code>CHART_HIGHEST</code> and <code>CHART_LAST</code> in <code>chart.blood</code> for an app in another language.'],
+    },
+    pt: {
+      use: 'Mostre uma tendência rápida sem eixos nem interação, como em uma linha de lista ou ao lado de um número. Passe <code>bars: true</code> em <code>SparkLook</code> para barras pequenas a partir do zero com o último valor em destaque, e use <code>GAP</code> para interromper a linha. Para um número grande com variação em porcentagem e sparkline juntos, use <a href="{root}components/stat/">stat</a>.',
+      access: ['O leitor de tela lê uma imagem com <code>label</code> e os valores mínimo, máximo e último formatados por <code>shown</code>.', 'Se os mesmos números já estiverem escritos na linha, dê um único label à linha inteira para não repeti-los.', 'Mude <code>CHART_EMPTY</code>, <code>CHART_LOWEST</code>, <code>CHART_HIGHEST</code> e <code>CHART_LAST</code> em <code>chart.blood</code> para um app em português.'],
+    },
+  },
+  stat: {
+    en: {
+      use: 'Highlight a key number with its <code>name</code>, an optional percentage <code>change</code>, a <code>note</code> such as “since November”, and trend <code>values</code> drawn as a sparkline. Set <code>less_is_good: true</code> when a drop is good, such as waiting time or errors. It has no box of its own: put it in a <a href="{root}components/card/">card</a> or lay several side by side.',
+      access: ['Screen readers read one label with the name, value, direction (“up” or “down”), percentage and note, and skip the decorative sparkline.', 'An arrow (<code>↑</code> or <code>↓</code>) always accompanies the color of the change, so direction does not depend on green and red alone.', 'Change <code>STAT_UP</code> and <code>STAT_DOWN</code> at the top of the file for an app in another language.'],
+    },
+    pt: {
+      use: 'Destaque um número importante com o <code>name</code>, uma variação percentual opcional em <code>change</code>, uma <code>note</code> como “desde novembro” e <code>values</code> desenhados como sparkline. Passe <code>less_is_good: true</code> quando cair for bom, como tempo de espera ou erros. Ele não tem caixa própria: coloque em um <a href="{root}components/card/">card</a> ou vários lado a lado.',
+      access: ['O leitor de tela lê um só texto com o nome, o valor, a direção (“up” ou “down”), a porcentagem e a nota, e ignora a sparkline decorativa.', 'Uma seta (<code>↑</code> ou <code>↓</code>) acompanha sempre a cor da variação, para a direção não depender só de verde e vermelho.', 'Mude <code>STAT_UP</code> e <code>STAT_DOWN</code> no início do arquivo para um app em português.'],
     },
   },
   stepper: {
@@ -683,4 +813,164 @@ export const meanings = {
   'Day.months.d': ['The day to count from.', 'O dia de onde contar.'],
   'Day.months.by': ['How many months later. Negative goes back.', 'Quantos meses depois. Negativo volta.'],
   'day_text.d': ['The day.', 'O dia.'],
+
+  // charts
+  GAP: ['A missing value, equal to <code>NaN</code>. Lines break at it, bars and cells are left empty, and it turns off optional values such as <code>goal</code>, <code>size</code> and <code>change</code>.', 'Um valor ausente, igual a <code>NaN</code>. As linhas se interrompem nele, barras e células ficam vazias, e ele desativa valores opcionais como <code>goal</code>, <code>size</code> e <code>change</code>.'],
+  'Series.name': ['The name of the series, shown in the legend and when reading a point.', 'O nome da série, mostrado na legenda e ao ler um ponto.'],
+  'Series.values': ['The values, in the order of the chart. Use <code>GAP</code> for a missing value.', 'Os valores, na ordem do gráfico. Use <code>GAP</code> para um valor ausente.'],
+  'ChartState.at': ['The position of the point being read, from 0, or <code>.None</code>.', 'A posição do ponto que está sendo lido, a partir de 0, ou <code>.None</code>.'],
+  'ChartState.from': ['The point that was read before a drag began. The chart sets it so that scrolling can cancel the drag.', 'O ponto que estava sendo lido antes de um arrasto começar. O gráfico o preenche para que a rolagem possa cancelar o arrasto.'],
+  'ChartState.hidden': ['A bit mask of hidden series: bit 0 is the first series.', 'Uma máscara de bits das séries ocultas: o bit 0 é a primeira série.'],
+  'ChartBend.Curve': ['A smooth curve that never goes above or below the values it connects.', 'Uma curva suave que nunca sobe acima nem desce abaixo dos valores que liga.'],
+  'ChartBend.Straight': ['Straight segments from point to point.', 'Segmentos retos de um ponto ao seguinte.'],
+  'ChartBend.Step': ['Horizontal and vertical steps, changing halfway between points.', 'Degraus horizontais e verticais, mudando na metade do caminho entre os pontos.'],
+  'chart_number.value': ['The number to format.', 'O número a formatar.'],
+  'ChartState.shows.s': ['The chart state.', 'O estado do gráfico.'],
+  'ChartState.shows.series': ['The position of the series, from 0.', 'A posição da série, a partir de 0.'],
+
+  'BarLook.width': ['The width the chart is drawn with, in points.', 'A largura com que o gráfico é desenhado, em pontos.'],
+  'BarLook.height': ['The height of the drawing in points, without the names and the legend. Ignored when <code>sideways</code> is <code>true</code>.', 'A altura do desenho em pontos, sem os nomes e a legenda. Ignorada quando <code>sideways</code> é <code>true</code>.'],
+  'BarLook.stacked': ['Whether the series stand on top of each other instead of side by side.', 'Se as séries ficam empilhadas umas sobre as outras em vez de lado a lado.'],
+  'BarLook.sideways': ['Whether each name gets its own row with horizontal bars and its value beside them.', 'Se cada nome ganha uma linha própria com barras horizontais e o valor ao lado.'],
+  'BarLook.goal': ['The value of the dashed goal line, or <code>GAP</code> for none. Ignored when <code>sideways</code> is <code>true</code>.', 'O valor da linha tracejada de meta, ou <code>GAP</code> para não desenhá-la. Ignorado quando <code>sideways</code> é <code>true</code>.'],
+  'BarLook.goal_name': ['The label written before the goal value.', 'O texto escrito antes do valor da meta.'],
+  'bar_chart.label': ['The accessible name of the chart, which is not visible.', 'O nome acessível do gráfico, que não aparece na tela.'],
+  'bar_chart.names': ['The name of each bar or group, from left to right (or top to bottom when <code>sideways</code>).', 'O nome de cada barra ou grupo, da esquerda para a direita (ou de cima para baixo com <code>sideways</code>).'],
+  'bar_chart.series': ['The series to draw, in order.', 'As séries a desenhar, em ordem.'],
+  'bar_chart.state': ['The point being read and the hidden series, kept in your state.', 'O ponto que está sendo lido e as séries ocultas, guardados no seu estado.'],
+  'bar_chart.look': ['The width, height, layout and optional goal line.', 'A largura, a altura, o formato e a linha de meta opcional.'],
+  'bar_chart.shown': ['Receives a value and returns how to write it, such as <code>rubro.chart_number</code>.', 'Recebe um valor e devolve como escrevê-lo, como <code>rubro.chart_number</code>.'],
+  'bar_chart.send': ['Receives the new <code>ChartState</code> and returns the message to send.', 'Recebe o <code>ChartState</code> novo e devolve a mensagem a enviar.'],
+
+  'Candle.open': ['The first price of the period.', 'O primeiro preço do período.'],
+  'Candle.high': ['The highest price of the period.', 'O maior preço do período.'],
+  'Candle.low': ['The lowest price of the period.', 'O menor preço do período.'],
+  'Candle.close': ['The last price of the period.', 'O último preço do período.'],
+  'CandleLook.width': ['The width the chart is drawn with, in points.', 'A largura com que o gráfico é desenhado, em pontos.'],
+  'CandleLook.height': ['The height of the drawing in points, without the names.', 'A altura do desenho em pontos, sem os nomes.'],
+  'candle_chart.label': ['The accessible name of the chart, which is not visible.', 'O nome acessível do gráfico, que não aparece na tela.'],
+  'candle_chart.names': ['The name of each period, from left to right.', 'O nome de cada período, da esquerda para a direita.'],
+  'candle_chart.candles': ['The prices of each period, in order. Leave any price as <code>GAP</code> to skip a candle.', 'Os preços de cada período, em ordem. Deixe qualquer preço como <code>GAP</code> para pular uma vela.'],
+  'candle_chart.state': ['The period being read, kept in your state.', 'O período que está sendo lido, guardado no seu estado.'],
+  'candle_chart.look': ['The width and height of the drawing.', 'A largura e a altura do desenho.'],
+  'candle_chart.shown': ['Receives a price and returns how to write it, such as <code>rubro.chart_number</code>.', 'Recebe um preço e devolve como escrevê-lo, como <code>rubro.chart_number</code>.'],
+  'candle_chart.send': ['Receives the new <code>ChartState</code> and returns the message to send.', 'Recebe o <code>ChartState</code> novo e devolve a mensagem a enviar.'],
+
+  'ComboLook.width': ['The width the chart is drawn with, in points.', 'A largura com que o gráfico é desenhado, em pontos.'],
+  'ComboLook.height': ['The height of the drawing in points, without the names and the legend.', 'A altura do desenho em pontos, sem os nomes e a legenda.'],
+  'ComboLook.stacked': ['Whether the bar series stand on top of each other instead of side by side.', 'Se as séries de barras ficam empilhadas umas sobre as outras em vez de lado a lado.'],
+  'ComboLook.bend': ['How the lines go from point to point: curved, straight or stepped.', 'Como as linhas vão de um ponto ao seguinte: curvas, retas ou em degraus.'],
+  'combo_chart.label': ['The accessible name of the chart, which is not visible.', 'O nome acessível do gráfico, que não aparece na tela.'],
+  'combo_chart.names': ['The name of each point, from left to right.', 'O nome de cada ponto, da esquerda para a direita.'],
+  'combo_chart.bars': ['The series drawn as bars. They come first in the legend.', 'As séries desenhadas como barras. Elas aparecem primeiro na legenda.'],
+  'combo_chart.lines': ['The series drawn as lines over the bars.', 'As séries desenhadas como linhas por cima das barras.'],
+  'combo_chart.state': ['The point being read and the hidden series, kept in your state.', 'O ponto que está sendo lido e as séries ocultas, guardados no seu estado.'],
+  'combo_chart.look': ['The width, height, bar stacking and line style.', 'A largura, a altura, o empilhamento das barras e o estilo das linhas.'],
+  'combo_chart.shown': ['Receives a value and returns how to write it, such as <code>rubro.chart_number</code>.', 'Recebe um valor e devolve como escrevê-lo, como <code>rubro.chart_number</code>.'],
+  'combo_chart.send': ['Receives the new <code>ChartState</code> and returns the message to send.', 'Recebe o <code>ChartState</code> novo e devolve a mensagem a enviar.'],
+
+  'GaugeBand.to': ['The upper limit of this band. The first band that reaches the value is used.', 'O limite superior desta faixa. A primeira faixa que alcança o valor é usada.'],
+  'GaugeBand.name': ['The name shown under the value when the value falls in this band.', 'O nome mostrado abaixo do valor quando ele cai nesta faixa.'],
+  'GaugeBand.tone': ['The status tone for the arc and band name, from <code>tone</code>.', 'O tom de status para o arco e o nome da faixa, que vem do <code>tone</code>.'],
+  'GaugeLook.size': ['The width and height in points.', 'A largura e a altura em pontos.'],
+  'GaugeLook.low': ['The start of the scale.', 'O início da escala.'],
+  'GaugeLook.high': ['The end of the scale.', 'O fim da escala.'],
+  'GaugeLook.whole': ['Whether to draw a full circle instead of an arc open at the bottom.', 'Se desenha um círculo inteiro em vez de um arco aberto embaixo.'],
+  'GaugeLook.bands': ['The ordered bands that set the color and name for the current value, with marks where each band ends.', 'As faixas em ordem que definem a cor e o nome do valor atual, com marcas onde cada faixa termina.'],
+  'gauge.label': ['The accessible name of the gauge, read before the value and band name.', 'O nome acessível do medidor, lido antes do valor e do nome da faixa.'],
+  'gauge.value': ['The current value, clamped between <code>low</code> and <code>high</code> on the arc.', 'O valor atual, ajustado entre <code>low</code> e <code>high</code> no arco.'],
+  'gauge.look': ['The size, scale limits, shape and optional bands.', 'O tamanho, os limites da escala, o formato e as faixas opcionais.'],
+  'gauge.shown': ['Receives a value and returns how to write it, for the center and the two ends.', 'Recebe um valor e devolve como escrevê-lo, para o centro e para as duas pontas.'],
+
+  'HeatCalendarLook.width': ['The width the chart is drawn with, in points.', 'A largura com que o gráfico é desenhado, em pontos.'],
+  'HeatCalendarLook.cell': ['The width and height of one day square, in points.', 'A largura e a altura do quadrado de um dia, em pontos.'],
+  'heat_calendar.label': ['The accessible name of the chart, which is not visible.', 'O nome acessível do gráfico, que não aparece na tela.'],
+  'heat_calendar.values': ['One value per day, ending on <code>last</code>. Use <code>GAP</code> for days with no value.', 'Um valor por dia, terminando em <code>last</code>. Use <code>GAP</code> para dias sem valor.'],
+  'heat_calendar.last': ['The date of the last value in <code>values</code>.', 'A data do último valor em <code>values</code>.'],
+  'heat_calendar.state': ['The day being read, kept in your state.', 'O dia que está sendo lido, guardado no seu estado.'],
+  'heat_calendar.look': ['The width of the chart and the size of each day square.', 'A largura do gráfico e o tamanho do quadrado de cada dia.'],
+  'heat_calendar.shown': ['Receives a value and returns how to write it, such as <code>rubro.chart_number</code>.', 'Recebe um valor e devolve como escrevê-lo, como <code>rubro.chart_number</code>.'],
+  'heat_calendar.send': ['Receives the new <code>ChartState</code> and returns the message to send.', 'Recebe o <code>ChartState</code> novo e devolve a mensagem a enviar.'],
+
+  'HeatLook.width': ['The width the chart is drawn with, in points.', 'A largura com que o gráfico é desenhado, em pontos.'],
+  'HeatLook.cell': ['The height of each row, in points.', 'A altura de cada linha, em pontos.'],
+  'heatmap.label': ['The accessible name of the chart, which is not visible.', 'O nome acessível do gráfico, que não aparece na tela.'],
+  'heatmap.names': ['The column names, from left to right.', 'Os nomes das colunas, da esquerda para a direita.'],
+  'heatmap.series': ['The rows, from top to bottom. Each series name is shown on the left.', 'As linhas, de cima para baixo. O nome de cada série aparece à esquerda.'],
+  'heatmap.state': ['The cell being read, kept in your state.', 'A célula que está sendo lida, guardada no seu estado.'],
+  'heatmap.look': ['The width of the chart and the height of each row.', 'A largura do gráfico e a altura de cada linha.'],
+  'heatmap.shown': ['Receives a value and returns how to write it, such as <code>rubro.chart_number</code>.', 'Recebe um valor e devolve como escrevê-lo, como <code>rubro.chart_number</code>.'],
+  'heatmap.send': ['Receives the new <code>ChartState</code> and returns the message to send.', 'Recebe o <code>ChartState</code> novo e devolve a mensagem a enviar.'],
+
+  'LineFill.None': ['Only the lines, with no fill underneath.', 'Só as linhas, sem preenchimento abaixo delas.'],
+  'LineFill.Area': ['A light tint under each line down to zero.', 'Um tom leve embaixo de cada linha até o zero.'],
+  'LineFill.Stacked': ['Series stacked on top of each other as filled bands, for parts of a whole.', 'Séries empilhadas umas sobre as outras em faixas preenchidas, para partes de um todo.'],
+  'LineLook.width': ['The width the chart is drawn with, in points.', 'A largura com que o gráfico é desenhado, em pontos.'],
+  'LineLook.height': ['The height of the drawing in points, without the names and the legend.', 'A altura do desenho em pontos, sem os nomes e a legenda.'],
+  'LineLook.bend': ['How each line goes from point to point: curved, straight or stepped.', 'Como cada linha vai de um ponto ao seguinte: curva, reta ou em degraus.'],
+  'LineLook.fill': ['Whether to leave the space under the lines empty, fill to zero or stack the series.', 'Se o espaço abaixo das linhas fica vazio, preenchido até o zero ou empilhado.'],
+  'LineLook.goal': ['The value of the dashed goal line, or <code>GAP</code> for none.', 'O valor da linha tracejada de meta, ou <code>GAP</code> para não desenhá-la.'],
+  'LineLook.goal_name': ['The label written before the goal value.', 'O texto escrito antes do valor da meta.'],
+  'line_chart.label': ['The accessible name of the chart, which is not visible.', 'O nome acessível do gráfico, que não aparece na tela.'],
+  'line_chart.names': ['The name of each point, from left to right.', 'O nome de cada ponto, da esquerda para a direita.'],
+  'line_chart.series': ['The series to draw, in order.', 'As séries a desenhar, em ordem.'],
+  'line_chart.state': ['The point being read and the hidden series, kept in your state.', 'O ponto que está sendo lido e as séries ocultas, guardados no seu estado.'],
+  'line_chart.look': ['The width, height, curve style, fill and optional goal line.', 'A largura, a altura, o estilo da curva, o preenchimento e a linha de meta opcional.'],
+  'line_chart.shown': ['Receives a value and returns how to write it, such as <code>rubro.chart_number</code>.', 'Recebe um valor e devolve como escrevê-lo, como <code>rubro.chart_number</code>.'],
+  'line_chart.send': ['Receives the new <code>ChartState</code> and returns the message to send.', 'Recebe o <code>ChartState</code> novo e devolve a mensagem a enviar.'],
+
+  'PieLook.size': ['The diameter of the ring or pie, in points.', 'O diâmetro do anel ou da pizza, em pontos.'],
+  'PieLook.hole': ['Whether to leave the center open for the total or the selected part.', 'Se o centro fica aberto para o total ou para a fatia selecionada.'],
+  'PieLook.total_name': ['The label under the total in the center, and in the accessible summary.', 'O texto abaixo do total no centro e no resumo para leitores de tela.'],
+  'pie_chart.label': ['The accessible name of the chart, which is not visible.', 'O nome acessível do gráfico, que não aparece na tela.'],
+  'pie_chart.names': ['The name of each part, in the same order as <code>values</code>.', 'O nome de cada parte, na mesma ordem de <code>values</code>.'],
+  'pie_chart.values': ['The positive value of each part. Values at or below zero are ignored.', 'O valor positivo de cada parte. Valores iguais ou menores que zero são ignorados.'],
+  'pie_chart.state': ['The part being read, kept in your state.', 'A parte que está sendo lida, guardada no seu estado.'],
+  'pie_chart.look': ['The diameter, whether it has a hole, and the label for the total.', 'O diâmetro, se tem abertura no centro e o texto do total.'],
+  'pie_chart.shown': ['Receives a value and returns how to write it, such as <code>rubro.chart_number</code>.', 'Recebe um valor e devolve como escrevê-lo, como <code>rubro.chart_number</code>.'],
+  'pie_chart.send': ['Receives the new <code>ChartState</code> and returns the message to send.', 'Recebe o <code>ChartState</code> novo e devolve a mensagem a enviar.'],
+
+  'RadarLook.width': ['The width the chart is drawn with, in points.', 'A largura com que o gráfico é desenhado, em pontos.'],
+  'RadarLook.height': ['The height of the chart in points, including the names around it.', 'A altura do gráfico em pontos, incluindo os nomes em volta dele.'],
+  'radar_chart.label': ['The accessible name of the chart, which is not visible.', 'O nome acessível do gráfico, que não aparece na tela.'],
+  'radar_chart.names': ['The names of the sides around the chart, starting at the top and going clockwise.', 'Os nomes dos lados em volta do gráfico, começando no topo e seguindo no sentido horário.'],
+  'radar_chart.series': ['The shapes to compare, in order.', 'As formas a comparar, em ordem.'],
+  'radar_chart.state': ['The side being read and the hidden shapes, kept in your state.', 'O lado que está sendo lido e as formas ocultas, guardados no seu estado.'],
+  'radar_chart.look': ['The width and height of the chart.', 'A largura e a altura do gráfico.'],
+  'radar_chart.shown': ['Receives a value and returns how to write it, such as <code>rubro.chart_number</code>.', 'Recebe um valor e devolve como escrevê-lo, como <code>rubro.chart_number</code>.'],
+  'radar_chart.send': ['Receives the new <code>ChartState</code> and returns the message to send.', 'Recebe o <code>ChartState</code> novo e devolve a mensagem a enviar.'],
+
+  'Dot.x': ['The position on the horizontal axis.', 'A posição no eixo horizontal.'],
+  'Dot.y': ['The position on the vertical axis.', 'A posição no eixo vertical.'],
+  'Dot.size': ['An optional third value shown by the area of the bubble, or <code>GAP</code> for equal dots.', 'Um terceiro valor opcional mostrado pela área da bolha, ou <code>GAP</code> para pontos iguais.'],
+  'Dot.name': ['The title shown when reading this dot. Empty uses the name of its cloud.', 'O título mostrado ao ler este ponto. Vazio, usa o nome da nuvem dele.'],
+  'Cloud.name': ['The name of the group, shown in the legend and as a fallback title for its dots.', 'O nome do grupo, mostrado na legenda e como título padrão dos pontos dele.'],
+  'Cloud.dots': ['The dots of this group.', 'Os pontos deste grupo.'],
+  'ScatterLook.width': ['The width the chart is drawn with, in points.', 'A largura com que o gráfico é desenhado, em pontos.'],
+  'ScatterLook.height': ['The height of the drawing in points, without the axis numbers and the legend.', 'A altura do desenho em pontos, sem os números dos eixos e a legenda.'],
+  'ScatterLook.x_name': ['The title of the horizontal axis. Empty hides it.', 'O título do eixo horizontal. Vazio, não aparece.'],
+  'ScatterLook.y_name': ['The title of the vertical axis. Empty hides it.', 'O título do eixo vertical. Vazio, não aparece.'],
+  'scatter_chart.label': ['The accessible name of the chart, which is not visible.', 'O nome acessível do gráfico, que não aparece na tela.'],
+  'scatter_chart.clouds': ['The groups of dots, each in its own color.', 'Os grupos de pontos, cada um com a própria cor.'],
+  'scatter_chart.state': ['The dot being read and the hidden clouds, kept in your state.', 'O ponto que está sendo lido e as nuvens ocultas, guardados no seu estado.'],
+  'scatter_chart.look': ['The width, height and optional axis titles.', 'A largura, a altura e os títulos opcionais dos eixos.'],
+  'scatter_chart.across': ['Receives an <code>x</code> value and returns how to write it.', 'Recebe um valor de <code>x</code> e devolve como escrevê-lo.'],
+  'scatter_chart.up': ['Receives a <code>y</code> value and returns how to write it.', 'Recebe um valor de <code>y</code> e devolve como escrevê-lo.'],
+  'scatter_chart.send': ['Receives the new <code>ChartState</code> and returns the message to send.', 'Recebe o <code>ChartState</code> novo e devolve a mensagem a enviar.'],
+
+  'SparkLook.width': ['The width in points.', 'A largura em pontos.'],
+  'SparkLook.height': ['The height in points.', 'A altura em pontos.'],
+  'SparkLook.bars': ['Whether to draw thin bars starting at zero instead of a curved line.', 'Se desenha barras finas a partir do zero em vez de uma linha curva.'],
+  'sparkline.label': ['The accessible name of the chart, read with its lowest, highest and last values.', 'O nome acessível do gráfico, lido com os valores mínimo, máximo e último.'],
+  'sparkline.values': ['The values, from left to right. Use <code>GAP</code> for a missing value.', 'Os valores, da esquerda para a direita. Use <code>GAP</code> para um valor ausente.'],
+  'sparkline.look': ['The width, height and whether to draw bars.', 'A largura, a altura e se desenha barras.'],
+  'sparkline.shown': ['Receives a value and returns how to write it in the accessible summary.', 'Recebe um valor e devolve como escrevê-lo no resumo para leitores de tela.'],
+
+  'StatLook.change': ['The percentage change, negative when it went down, or <code>GAP</code> to hide it.', 'A variação em porcentagem, negativa quando caiu, ou <code>GAP</code> para escondê-la.'],
+  'StatLook.note': ['The context next to the change, such as “since November”. Empty hides it.', 'O contexto ao lado da variação, como “desde novembro”. Vazio, não aparece.'],
+  'StatLook.less_is_good': ['Whether a decrease is positive, such as waiting time or errors, swapping green and red.', 'Se uma queda é positiva, como tempo de espera ou erros, trocando verde e vermelho.'],
+  'StatLook.values': ['Optional values drawn as a sparkline beside the number.', 'Valores opcionais desenhados como uma sparkline ao lado do número.'],
+  'stat.name': ['The label above the number.', 'O nome acima do número.'],
+  'stat.value': ['The formatted value, shown large.', 'O valor já formatado, exibido em destaque.'],
+  'stat.look': ['The optional change, note, direction meaning and sparkline.', 'A variação opcional, a nota, o sentido da cor e a sparkline.'],
 }

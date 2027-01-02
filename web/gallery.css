@@ -41,3 +41,5 @@ ol { margin: 0; padding-inline-start: 1.4em; font-weight: 600; line-height: 2.2;
 .chart { display: flex; gap: 8px; }
 .chart > span { flex: 1; height: 52px; border-radius: calc(8px * var(--rubro-round)); }
 .swatch { flex: none; box-sizing: border-box; width: 52px; height: 52px; border: 1px solid var(--rubro-line); border-radius: calc(12px * var(--rubro-round)); }
+.spark-line { display: grid; grid-template-columns: 1fr auto 28px; align-items: center; gap: 12px; min-height: 48px; }
+.spark-line > strong { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }

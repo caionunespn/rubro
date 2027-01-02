@@ -1,0 +1,26 @@
+namespace app
+
+@derive(Default, web.Wire)
+pub struct State { busy: rubro.ChartState = rubro.ChartState {} }
+
+@derive(Eq)
+pub enum Msg { Busy(rubro.ChartState) }
+
+pub fn on(mut s: State, move msg: Msg, mut _cmds: web.Cmds<Msg>) {
+    match move msg { .Busy(to) => { s.busy = to } }
+}
+
+pub fn draw(s: State, mut v: web.View<Msg>) {
+    v.main { v =>
+        let hours: Vec<str> = ["10", "12", "14", "16", "18"]
+        let visits: Vec<rubro.Series> = [
+            rubro.Series { name: "Thu", values: [2.0, 8.0, 8.0, 12.0, 12.0] }
+            rubro.Series { name: "Fri", values: [4.0, 9.0, 12.0, 18.0, 21.0] }
+            rubro.Series { name: "Sat", values: [8.0, 21.0, 29.0, 26.0, 14.0] }
+        ]
+        rubro.heatmap(mut v, "busy", "Busy hours", hours, visits, s.busy, rubro.HeatLook {}, { n => rubro.chart_number(n) }, { to => .Busy(to) })
+    }
+}
+
+@export("bw_call")
+pub fn bw_call(op: u32, h: u64, arg: u32, input: [u8], mut out: [u8]) -> u64 { web.host.dispatch(web.App.new("app", draw, on), op, h, arg, input, mut out) }

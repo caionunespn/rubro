@@ -1,0 +1,46 @@
+namespace stories.charts.sparkline
+
+const ALBUMS: [str; 3] = ["Acabou Chorare", "Clube da Esquina", "A Tábua de Esmeralda"]
+const WEEKS: [[f64; 8]; 3] = [
+    [12.0, 18.0, 15.0, 22.0, 20.0, 28.0, 31.0, 36.0]
+    [40.0, 36.0, 38.0, 31.0, 27.0, 29.0, 22.0, 18.0]
+    [8.0, 21.0, 12.0, 25.0, 9.0, 24.0, 13.0, 20.0]
+]
+const TEXT: native.Style = native.Style { font_size: 15.0, line_height: 21.0 }
+
+pub struct State {
+    pub bars: bool = false
+    pub width: f32 = 96.0
+    pub height: f32 = 32.0
+    pub empty: bool = false
+}
+
+/// A tiny line chart inside a list row, showing direction at a glance.
+pub fn line() -> State { State {} }
+
+/// Mini bars starting at zero, with the latest bar highlighted.
+pub fn bars() -> State { State { bars: true } }
+
+/// When a row has no values yet.
+pub fn empty() -> State { State { empty: true } }
+
+pub fn draw(s: State, mut v: native.View<kit.Event>) {
+    let look = app.rubro.SparkLook { width: s.width, height: s.height, bars: s.bars }
+    stories.look.page(mut v) { v =>
+        app.rubro.card(mut v, "card") { v =>
+            let title = if s.bars { "Sold in eight weeks" } else { "Plays in eight weeks" }
+            app.rubro.card_title(mut v, "title", title)
+            for i in 0..ALBUMS.len() { spark_row(mut v, ALBUMS[i], if s.empty { [] } else { WEEKS[i].to_vec() }, look) }
+        }
+    }
+}
+
+priv fn spark_row(mut v: native.View<kit.Event>, title: str, values: Vec<f64>, look: app.rubro.SparkLook) {
+    let t = app.rubro.theme(v.env.dark)
+    let last = if values.is_empty() { "–" } else { app.rubro.chart_number(values[values.len() - 1]) }
+    v.row(title, native.Style { gap: 12.0, align: .Center, min_height: 48.0 }) { v =>
+        v.lines("title", title, 1, native.Style { font: app.rubro.text_font(mut v), flex: 1.0, color: t.ink, ..TEXT })
+        app.rubro.sparkline(mut v, "chart", title, values, look, { n => app.rubro.chart_number(n) })
+        v.text("last", last, native.Style { font: app.rubro.text_font(mut v), width: 28.0, text_align: .Right, weight: .Semibold, tabular: true, color: t.ink, ..TEXT })
+    }
+}

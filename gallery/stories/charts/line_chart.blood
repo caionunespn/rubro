@@ -1,0 +1,75 @@
+namespace stories.charts.line_chart
+
+const MONTHS: [str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+const SOLD: [f64; 12] = [186.0, 205.0, 237.0, 273.0, 259.0, 314.0, 342.0, 330.0, 385.0, 402.0, 448.0, 512.0]
+const SOLD_BEFORE: [f64; 12] = [142.0, 158.0, 171.0, 165.0, 198.0, 214.0, 232.0, 251.0, 240.0, 276.0, 301.0, 365.0]
+const WEEK: [str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+
+pub struct State {
+    pub bend: app.rubro.ChartBend = .Curve
+    pub fill: app.rubro.LineFill = .None
+    pub has_goal: bool = false
+    pub goal: f64 = 400.0
+    pub empty: bool = false
+    state: app.rubro.ChartState = app.rubro.ChartState {}
+}
+
+@derive(Eq)
+pub enum Msg { Read(app.rubro.ChartState) }
+
+/// How values change over a year. Press or drag to read a point, or tap the legend to hide a line.
+pub fn lines() -> State { State {} }
+
+/// With color under each line down to zero.
+pub fn area() -> State { State { fill: .Area } }
+
+/// Parts of a whole stacked on top of each other.
+pub fn stacked() -> State { State { fill: .Stacked } }
+
+/// Values that hold steady and jump to the next level.
+pub fn step() -> State { State { bend: .Step } }
+
+/// With a dashed goal line to reach.
+pub fn goal() -> State { State { has_goal: true } }
+
+/// When there is no data yet.
+pub fn empty() -> State { State { empty: true } }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Read(to) => {
+            let _ = cmds
+            s.state = to
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    let width = v.env.width - v.env.left - v.env.right - 74.0
+    let is_stacked = s.fill is .Stacked
+    let goal = if s.has_goal { s.goal } else { app.rubro.GAP }
+    stories.look.page(mut v) { v =>
+        app.rubro.card(mut v, "card") { v =>
+            let title = if is_stacked { "Hours played" } else { "Records sold" }
+            let names: Vec<str> = if s.empty { [] } else if is_stacked { WEEK.to_vec() } else { MONTHS.to_vec() }
+            let series: Vec<app.rubro.Series> = if s.empty { [] } else if is_stacked { plays() } else { years() }
+            app.rubro.card_title(mut v, "title", title)
+            app.rubro.line_chart(mut v, "chart", title, names, series, s.state, app.rubro.LineLook { width, bend: s.bend, fill: s.fill, goal }, { n => if is_stacked { "${app.rubro.chart_number(n)} h" } else { app.rubro.chart_number(n) } }, { to => .Read(to) })
+        }
+    }
+}
+
+priv fn years() -> Vec<app.rubro.Series> {
+    [
+        app.rubro.Series { name: "2026", values: SOLD.to_vec() }
+        app.rubro.Series { name: "2025", values: SOLD_BEFORE.to_vec() }
+    ]
+}
+
+priv fn plays() -> Vec<app.rubro.Series> {
+    [
+        app.rubro.Series { name: "Samba", values: [2.5, 1.0, 3.0, 2.0, 4.5, 6.0, 5.0] }
+        app.rubro.Series { name: "Soul", values: [1.0, 2.0, 1.5, 2.5, 3.0, 3.5, 2.0] }
+        app.rubro.Series { name: "Rock", values: [0.5, 1.5, 1.0, 0.5, 2.0, 2.5, 1.0] }
+    ]
+}

@@ -1,0 +1,188 @@
+namespace app.rubro
+
+/// How a `bar_chart` looks. `height` is that of the drawing, without the names and the
+/// legend. `stacked` puts the series on top of each other, for parts of a whole. `goal` draws
+/// a dashed line at a value. `sideways` is for long names and rankings: each name has its
+/// bars under it, with their values, and the chart is as tall as that needs.
+pub struct BarLook {
+    pub height: f32 = 200.0
+    pub stacked: bool = false
+    pub sideways: bool = false
+    pub goal: f64 = GAP
+    pub goal_name: str = "Goal"
+}
+
+/// Sizes to compare, such as what each month sold. `names` are the bars from left to right,
+/// and with more than one series each name has a group of them. `label` is what a screen
+/// reader calls the chart, and `shown` writes a value:
+/// `rubro.bar_chart(mut v, "sales", "Sales", ["Jan", "Feb"], [rubro.Series { name: "2026", values: [12.0, 18.0] }], s.sales, rubro.BarLook {}, { n => rubro.chart_number(n) }, { to => .Sales(to) })`.
+///
+/// The mouse, a finger or the arrow keys read the bars of a name, and a press on a name of
+/// the legend hides its bars. Zero is always on the axis, or the sizes would lie. It needs
+/// `chart.js` on the page.
+pub fn bar_chart<Msg: std.Storable>(mut v: web.View<Msg>, key: str, label: str, names: Vec<str>, series: Vec<Series>, state: ChartState, look: BarLook, shown: |f64| -> str, send: |ChartState| -> Msg) {
+    let ends = bar_ends(series, state, chart_count(series), look.stacked)
+    let (low, high) = chart_span(bar_tops(ends), if look.sideways { GAP } else { look.goal }, true)
+    if look.sideways && low <= high {
+        v.div(key: key) { v =>
+            bar_rows(mut v, label, names, series, state, ends, look.stacked, low, high, shown, send)
+            chart_legend(mut v, chart_titles(series), state, send)
+        }
+        return
+    }
+    let goal = "${look.goal_name} ${shown(look.goal)}"
+    let summary = chart_summary(label, names, series, state, shown)
+    chart_page(mut v, key, summary, if look.sideways { [] } else { names.clone() }, series, state, ChartSize { height: look.height, low, high, bars: true }, shown, send) { v, p =>
+        bar_shapes(mut v, ends, p, look.stacked)
+        chart_goal(mut v, p, look.goal, goal, chart_goal_first(bar_tops(ends), look.goal))
+    }
+}
+
+// The bars, which grow from zero when they come. In a group they stand side by side.
+fn bar_shapes<Msg: std.Storable>(mut v: web.View<Msg>, ends: Vec<Vec<BarEnds>>, p: ChartPlot, stacked: bool) {
+    v.div(class: "rubro-bars") { v =>
+        v.attr("style", "--rubro-bar-zero: ${chart_percent(p.zero())}")
+        for i in 0..p.all {
+            v.div(class: "rubro-bar-room") { v =>
+                let room = 1.0 / p.all.to_f32()
+                v.attr("style", "left: ${chart_percent((i.to_f32() + 0.125) * room)}; width: ${chart_percent(0.75 * room)}")
+                if stacked { v.div(class: "rubro-bar-slot") { v => for s in 0..ends.len() { bar_up(mut v, ends, s, i, p) } } }
+                else { for s in 0..ends.len() { if !ends[s].is_empty() { v.div(class: "rubro-bar-slot") { v => bar_up(mut v, ends, s, i, p) } } } }
+            }
+        }
+    }
+}
+
+priv fn bar_up<Msg: std.Storable>(mut v: web.View<Msg>, ends: Vec<Vec<BarEnds>>, s: u64, i: u64, p: ChartPlot) {
+    if i >= ends[s].len() { return }
+    let bar = ends[s][i]
+    let (from, to) = (p.y(bar.from), p.y(bar.to))
+    bar_box(mut v, ends, s, i, if to < from { "rubro-bar-up" } else { "rubro-bar-down" }, if to < from { 1.0 - from } else { from }, (to - from).abs())
+}
+
+// A bar that begins at `from` and is that `long`, from 0 to 1.
+priv fn bar_box<Msg: std.Storable>(mut v: web.View<Msg>, ends: Vec<Vec<BarEnds>>, s: u64, i: u64, way: str, from: f32, long: f32) {
+    let bar = ends[s][i]
+    if !bar.to.is_finite() || bar.from == bar.to { return }
+    let class = "rubro-bar $way ${if bar.from == 0.0 { "" } else { "rubro-bar-part " }}${if bar_ends_stack(ends, s, i) { "rubro-bar-end " } else { "" }}${chart_color(s)}"
+    let name = "bar$s"
+    v.div(key: name, class: class) { v => v.attr("style", "--rubro-bar-from: ${chart_percent(from)}; --rubro-bar-long: ${chart_percent(long)}") }
+}
+
+// A name on each line, with its bars and their values under it.
+priv fn bar_rows<Msg: std.Storable>(mut v: web.View<Msg>, label: str, names: Vec<str>, series: Vec<Series>, state: ChartState, ends: Vec<Vec<BarEnds>>, stacked: bool, low: f64, high: f64, shown: |f64| -> str, send: |ChartState| -> Msg) {
+    let all = chart_count(series)
+    let read = state.read(all)
+    let sums = bar_sums(ends, stacked)
+    let texts: Vec<Vec<str>> = []
+    let most = 1u64
+    for sum in sums {
+        let line: Vec<str> = []
+        for value in sum {
+            line.push(if value.is_finite() { shown(value) } else { "–" })
+            most = std.num.max(most, chart_length(line[line.len() - 1]))
+        }
+        texts.push(move line)
+    }
+    // The longest bar goes from side to side, as there is no axis that needs round numbers.
+    let scale = ChartScale { low, high: if high > low { high } else { low + 1.0 }, step: 1.0 }
+    let words = chart_words(names, series, state, if read is .Some(at) { at } else { all - 1 }, shown)
+    let parts = if read is .Some(at) && stacked && series.len() > 1 { chart_rows(series, state, at, true, shown) } else { [] }
+    let summary = chart_summary(label, names, series, state, shown)
+    chart_reader(mut v, "near", all, summary, words, state, send) { v =>
+        v.div(class: "rubro-chart-plot rubro-bar-rows", decorative: true) { v =>
+            v.attr("style", "--rubro-bar-side: ${most}ch; --rubro-bar-zero: ${chart_percent(scale.share(0.0))}")
+            for i in 0..all {
+                let on = read == .Some(i)
+                v.div(class: if on { "rubro-bar-row rubro-bar-row-read" } else { "rubro-bar-row" }) { v =>
+                    v.attr("data-i", "$i")
+                    v.div(class: "rubro-bar-title") { v => v.text(chart_title(names, i)) }
+                    for line in 0..texts.len() {
+                        if texts[line].is_empty() { continue }
+                        v.div(class: "rubro-bar-line") { v =>
+                            v.div(class: "rubro-bar-track") { v =>
+                                if low < 0.0 { v.div(class: "rubro-bar-zero") { _ => () } }
+                                for s in 0..ends.len() {
+                                    if !stacked && s != line || i >= ends[s].len() { continue }
+                                    let (from, to) = (scale.share(ends[s][i].from), scale.share(ends[s][i].to))
+                                    bar_box(mut v, ends, s, i, if to > from { "rubro-bar-right" } else { "rubro-bar-left" }, if to > from { from } else { 1.0 - from }, (to - from).abs())
+                                }
+                            }
+                            v.span(class: "rubro-bar-value") { v => v.text(if i < texts[line].len() { texts[line][i].clone() } else { "–" }) }
+                        }
+                    }
+                    // The value of a stack is the sum of its parts, and these are the parts.
+                    if on && !parts.is_empty() { chart_tip(mut v, chart_title(names, i), parts, 0.0, "0px") }
+                }
+            }
+        }
+    }
+}
+
+// Where a bar begins and ends, as values.
+@derive(Copy)
+struct BarEnds {
+    from: f64
+    to: f64
+}
+
+// The ends of each bar. It begins at zero, or where the one that it stands on ends: what is
+// below zero goes down on its own.
+fn bar_ends(series: Vec<Series>, state: ChartState, all: u64, stacked: bool) -> Vec<Vec<BarEnds>> {
+    let out: Vec<Vec<BarEnds>> = []
+    let (ups, downs) = (Vec.filled<f64>(all, 0.0), Vec.filled<f64>(all, 0.0))
+    for s in 0..series.len() {
+        let ends: Vec<BarEnds> = []
+        if state.shows(s) {
+            for i in 0..series[s].values.len() {
+                let value = series[s].values[i]
+                let from = if !stacked || !value.is_finite() { 0.0 } else if value < 0.0 { downs[i] } else { ups[i] }
+                ends.push(BarEnds { from, to: from + value })
+                if !stacked || !value.is_finite() { continue }
+                if value < 0.0 { downs[i] = from + value } else { ups[i] = from + value }
+            }
+        }
+        out.push(move ends)
+    }
+    out
+}
+
+// Where the bars of each series end.
+fn bar_tops(ends: Vec<Vec<BarEnds>>) -> Vec<Vec<f64>> {
+    let tops: Vec<Vec<f64>> = []
+    for bars in ends {
+        let top: Vec<f64> = []
+        for bar in bars { top.push(bar.to) }
+        tops.push(move top)
+    }
+    tops
+}
+
+// The values that are written beside the bars: one for each bar, or one for each stack.
+fn bar_sums(ends: Vec<Vec<BarEnds>>, stacked: bool) -> Vec<Vec<f64>> {
+    if !stacked { return bar_tops(ends) }
+    let sums: Vec<f64> = []
+    for bars in ends {
+        for i in 0..bars.len() {
+            if i >= sums.len() { sums.push(GAP) }
+            let part = bars[i].to - bars[i].from
+            if part.is_finite() { sums[i] = part + (if sums[i].is_finite() { sums[i] } else { 0.0 }) }
+        }
+    }
+    [move sums]
+}
+
+// How many series are shown, or 1 if there is none.
+fn bar_count(ends: Vec<Vec<BarEnds>>) -> u64 {
+    let count = 0u64
+    for bars in ends { if !bars.is_empty() { count += 1 } }
+    std.num.max(count, 1)
+}
+
+// If no other bar stands on this one.
+fn bar_ends_stack(ends: Vec<Vec<BarEnds>>, s: u64, i: u64) -> bool {
+    for o in s + 1..ends.len() {
+        if i < ends[o].len() && ends[o][i].from == ends[s][i].to && ends[o][i].to != ends[o][i].from { return false }
+    }
+    true
+}

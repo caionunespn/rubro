@@ -1,0 +1,17 @@
+.rubro-days { display: flex; margin-top: 8px; }
+.rubro-days-names { display: grid; flex: none; grid-template-rows: repeat(7, var(--rubro-days-cell)); align-items: center; gap: 3px; width: 24px; padding-top: 20px; }
+.rubro-days-room { position: relative; flex: 1; min-width: 0; }
+.rubro-days-clip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  width: 100%;
+  /* Only whole weeks. */
+  width: calc(round(down, 100% + 3px, var(--rubro-days-cell) + 3px) - 3px);
+  max-width: var(--rubro-days-wide);
+  overflow: hidden;
+}
+.rubro-days-months { position: relative; flex: none; width: var(--rubro-days-wide); height: 20px; }
+.rubro-days-months > span { position: absolute; white-space: nowrap; }
+.rubro-days-cells { display: grid; flex: none; grid-template-rows: repeat(7, var(--rubro-days-cell)); grid-auto-flow: column; grid-auto-columns: var(--rubro-days-cell); gap: 3px; width: var(--rubro-days-wide); }
+.rubro-days-cells > i { border-radius: calc(3px * var(--rubro-round)); }

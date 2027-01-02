@@ -218,7 +218,18 @@ priv fn block(d: Data, l: Language, kind: Kind, mut v: web.View<()>) {
         }
         .Note(note) => rubro.banner(mut v, "note", .Neutral, note.title, "") { v => v.div(class: "note") { v => raw(mut v, note.html) } }
         .Table(table) => table_of(table, mut v)
-        .Listing => listing(d, l, l.components, mut v)
+        .Listing => listing_all(d, l, mut v)
+    }
+}
+
+priv fn listing_all(d: Data, l: Language, mut v: web.View<()>) {
+    let plain: Vec<Component> = []
+    let charts: Vec<Component> = []
+    for c in l.components { if c.group == "charts" { charts.push(c.clone()) } else { plain.push(c.clone()) } }
+    listing(d, l, plain, mut v)
+    if !charts.is_empty() {
+        v.h2(id: "charts") { v => v.text(l.words.charts) }
+        listing(d, l, charts, mut v)
     }
 }
 

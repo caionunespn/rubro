@@ -7,23 +7,30 @@ pub struct Page {
     pub about: str
 }
 
-pub const PAGES: [Page; 39] = [
+pub const PAGES: [Page; 51] = [
     Page { name: "accordion", about: "Answers that open under their questions" }
     Page { name: "avatar", about: "A picture with initials as a fallback" }
     Page { name: "badge", about: "A label for a status or a count" }
     Page { name: "banner", about: "A message that stays on the page" }
+    Page { name: "bar_chart", about: "Sizes to compare" }
     Page { name: "button", about: "Primary, secondary and destructive actions" }
     Page { name: "calendar", about: "One day of a month" }
+    Page { name: "candle_chart", about: "The price of each day" }
     Page { name: "card", about: "A box for related content" }
+    Page { name: "chart", about: "A page with many charts" }
     Page { name: "checkbox", about: "A box to check with a text" }
     Page { name: "chip", about: "A compact button for an option" }
     Page { name: "code", about: "The code of a text message" }
+    Page { name: "combo_chart", about: "Bars with lines over them" }
     Page { name: "combobox", about: "A long list with a search" }
     Page { name: "dialog", about: "A question to answer before going on" }
     Page { name: "editable", about: "A text that is edited where it stands" }
     Page { name: "empty", about: "A page without content" }
     Page { name: "field", about: "A text input with a hint or error" }
+    Page { name: "gauge", about: "One value between two ends" }
     Page { name: "group", about: "Lines in a box with a title" }
+    Page { name: "heat_calendar", about: "A shade for each day" }
+    Page { name: "heatmap", about: "Values as shades of a color" }
     Page { name: "icon", about: "Icons, and buttons with only an icon" }
     Page { name: "item", about: "A list row with an arrow, a value or a switch" }
     Page { name: "line_chart", about: "How values change" }
@@ -31,15 +38,20 @@ pub const PAGES: [Page; 39] = [
     Page { name: "modal", about: "A window of your own over the page" }
     Page { name: "note", about: "Help and errors under an input" }
     Page { name: "password", about: "A password that can be shown" }
+    Page { name: "pie_chart", about: "The parts of a whole" }
     Page { name: "progress", about: "How much of a task is complete" }
+    Page { name: "radar_chart", about: "Things compared from many sides" }
     Page { name: "radio", about: "One choice from a few options" }
     Page { name: "rating", about: "One to five stars" }
+    Page { name: "scatter_chart", about: "How two numbers go together" }
     Page { name: "search", about: "Filter a list while you type" }
     Page { name: "select", about: "One choice from a longer list" }
     Page { name: "sheet", about: "A panel over the page" }
     Page { name: "skeleton", about: "A placeholder while content loads" }
     Page { name: "slider", about: "A value found by hand" }
     Page { name: "sortable", about: "A list to put in order" }
+    Page { name: "sparkline", about: "A tiny chart in a line" }
+    Page { name: "stat", about: "A big number that changed" }
     Page { name: "stepper", about: "A small number, one by one" }
     Page { name: "steps", about: "How far somebody is" }
     Page { name: "tabs", about: "Two to four views of the same content" }
@@ -117,8 +129,7 @@ pub struct State {
     shown: bool = false
     stars: u64 = 0
     volume: i64 = 40
-    sold: rubro.ChartState = rubro.ChartState {}
-    hours: rubro.ChartState = rubro.ChartState {}
+    charts: Vec<rubro.ChartState> = []
     bass: i64 = 0
     mute: bool = false
     step: u64 = 0
@@ -175,8 +186,7 @@ pub enum Msg {
     SignUp
     Stars(u64)
     Volume(i64)
-    Sold(rubro.ChartState)
-    Hours(rubro.ChartState)
+    Read(u64, rubro.ChartState)
     Bass(i64)
     Mute(bool)
     Step(u64)
@@ -315,8 +325,10 @@ pub fn on(mut s: State, move msg: Msg, mut _cmds: web.Cmds<Msg>) {
         }
         .Stars(n) => { s.stars = n }
         .Volume(n) => { s.volume = n }
-        .Sold(to) => { s.sold = to }
-        .Hours(to) => { s.hours = to }
+        .Read(i, to) => {
+            while s.charts.len() <= i { s.charts.push(rubro.ChartState {}) }
+            s.charts[i] = to
+        }
         .Bass(n) => { s.bass = n }
         .Mute(on) => { s.mute = on }
         .Step(n) => { s.step = n }
@@ -412,7 +424,19 @@ priv fn page(s: State, mut v: web.View<Msg>) {
     else if s.page == "sheet" { sheet_page(s, mut v) }
     else if s.page == "skeleton" { skeleton_page(s, mut v) }
     else if s.page == "slider" { slider_page(s, mut v) }
+    else if s.page == "bar_chart" { bar_chart_page(s, mut v) }
+    else if s.page == "candle_chart" { candle_chart_page(s, mut v) }
+    else if s.page == "chart" { chart_page(s, mut v) }
+    else if s.page == "combo_chart" { combo_chart_page(s, mut v) }
+    else if s.page == "gauge" { gauge_page(s, mut v) }
+    else if s.page == "heat_calendar" { heat_calendar_page(s, mut v) }
+    else if s.page == "heatmap" { heatmap_page(s, mut v) }
     else if s.page == "line_chart" { line_chart_page(s, mut v) }
+    else if s.page == "pie_chart" { pie_chart_page(s, mut v) }
+    else if s.page == "radar_chart" { radar_chart_page(s, mut v) }
+    else if s.page == "scatter_chart" { scatter_chart_page(s, mut v) }
+    else if s.page == "sparkline" { sparkline_page(mut v) }
+    else if s.page == "stat" { stat_page(mut v) }
     else if s.page == "sortable" { sortable_page(s, mut v) }
     else if s.page == "stepper" { stepper_page(s, mut v) }
     else if s.page == "steps" { steps_page(s, mut v) }
@@ -441,6 +465,7 @@ priv fn shop_page(s: State, mut v: web.View<Msg>) {
         }
     }
     rubro.card(mut v, "sound") { v => rubro.slider(mut v, "volume", "Volume", "${s.volume}%", s.volume, rubro.SliderScale {}, { n => .Volume(n) }) }
+    chart_card(mut v, "plays", "Hours played") { v => rubro.bar_chart(mut v, "chart", "Hours played", WEEK.to_vec(), plays(), chart(s, 0), rubro.BarLook { height: 140.0, stacked: true }, { n => "${rubro.chart_number(n)} h" }, { to => .Read(0, to) }) }
     rubro.group(mut v, "settings", "Settings") { v =>
         rubro.item_value(mut v, "quality", "Sound quality", if s.high { "High" } else { "Normal" }, .Quality)
         rubro.divider(mut v, "line")
@@ -540,7 +565,7 @@ priv fn item_page(s: State, mut v: web.View<Msg>) {
         rubro.divider(mut v, "line2")
         rubro.item_with(mut v, "lyrics", "Lyrics", "Not in your country yet", true, .Quality)
         rubro.divider(mut v, "line3")
-        rubro.item_text(mut v, "version", "Version", "0.1.6")
+        rubro.item_text(mut v, "version", "Version", "0.2.0")
     }
 }
 
@@ -825,7 +850,7 @@ priv fn group_page(s: State, mut v: web.View<Msg>) {
         rubro.item_switch(mut v, "wifi", "Download on Wi-Fi only", "", s.wifi, { on => .Wifi(on) })
     }
     rubro.group(mut v, "about", "About") { v =>
-        rubro.item_text(mut v, "version", "Version", "0.1.6")
+        rubro.item_text(mut v, "version", "Version", "0.2.0")
         rubro.divider(mut v, "line")
         rubro.item(mut v, "license", "License", "", .Say(.License))
     }
@@ -975,26 +1000,6 @@ priv fn slider_page(s: State, mut v: web.View<Msg>) {
         rubro.slider(mut v, "volume", "Volume", "${s.volume}%", s.volume, rubro.SliderScale { disabled: s.mute }, { n => .Volume(n) })
         rubro.slider(mut v, "bass", "Bass", "${s.bass}", s.bass, rubro.SliderScale { low: -6, high: 6, step: 1, disabled: s.mute }, { n => .Bass(n) })
         rubro.item_switch(mut v, "mute", "Mute", "", s.mute, { on => .Mute(on) })
-    }
-}
-
-const SHORT_MONTHS: [str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-
-priv fn line_chart_page(s: State, mut v: web.View<Msg>) {
-    rubro.card(mut v, "sold") { v =>
-        rubro.card_title(mut v, "title", "Records sold")
-        rubro.line_chart(mut v, "chart", "Records sold", SHORT_MONTHS.to_vec(), [
-            rubro.Series { name: "2026", values: [186.0, 205.0, 237.0, 273.0, 259.0, 314.0, 342.0, 330.0, 385.0, 402.0, 448.0, 512.0] }
-            rubro.Series { name: "2025", values: [142.0, 158.0, 171.0, 165.0, 198.0, 214.0, 232.0, 251.0, 240.0, 276.0, 301.0, 365.0] }
-        ], s.sold, rubro.LineLook { goal: 400.0 }, { n => rubro.chart_number(n) }, { to => .Sold(to) })
-    }
-    rubro.card(mut v, "plays") { v =>
-        rubro.card_title(mut v, "title", "Hours played")
-        rubro.line_chart(mut v, "chart", "Hours played", ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], [
-            rubro.Series { name: "Samba", values: [2.5, 1.0, 3.0, 2.0, 4.5, 6.0, 5.0] }
-            rubro.Series { name: "Soul", values: [1.0, 2.0, 1.5, 2.5, 3.0, 3.5, 2.0] }
-            rubro.Series { name: "Rock", values: [0.5, 1.5, 1.0, 0.5, 2.0, 2.5, 1.0] }
-        ], s.hours, rubro.LineLook { fill: .Stacked }, { n => "${rubro.chart_number(n)} h" }, { to => .Hours(to) })
     }
 }
 

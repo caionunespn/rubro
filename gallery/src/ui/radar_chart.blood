@@ -1,0 +1,173 @@
+namespace app.rubro
+
+/// How a `radar_chart` looks. `height` is that of the drawing with the names around it.
+@derive(Copy)
+pub struct RadarLook {
+    pub width: f32
+    pub height: f32 = 260.0
+}
+
+/// A few things compared from many sides, such as two record players. `names` are the sides,
+/// three to eight of them, and each series is a shape. All sides use the same axis, from zero
+/// in the middle, so give them values of the same kind, such as marks from 0 to 10:
+/// `rubro.radar_chart(mut v, "players", "Record players", ["Sound", "Price", "Looks"], [rubro.Series { name: "Deck", values: [9.0, 4.0, 7.0] }], s.players, rubro.RadarLook { width: v.env.width - 40.0 }, { n => rubro.chart_number(n) }, { to => .Players(to) })`.
+///
+/// A press on a side, or on its name, reads it, and a press on a name of the legend hides a
+/// shape. More than three shapes hide each other: use a `bar_chart`.
+pub fn radar_chart<Msg: std.Storable>(mut v: native.View<Msg>, key: str, label: str, names: Vec<str>, series: Vec<Series>, state: ChartState, look: RadarLook, shown: |f64| -> str, send: |ChartState| -> Msg) {
+    chart_begin(mut v, key, native.Style { width: look.width })
+    defer v.close()
+    if v.skips() { return }
+    let t = theme(v.env.dark)
+    let sides = names.len()
+    let rows = radar_rows(series, state)
+    let (low, high) = chart_span(rows, GAP, true)
+    let scale = ChartScale.of(low, high)
+    let empty = low > high
+    let read: Option<u64> = if empty { .None } else { state.read(sides) }
+    // The names have a line over and under it, and what is left at its sides.
+    let round = std.num.max(std.num.min(look.height / 2.0 - 28.0, look.width / 2.0 - 66.0), 1.0)
+    let place = native.Style { position: .Absolute, left: look.width / 2.0 - round, top: look.height / 2.0 - round, width: round * 2.0, height: round * 2.0 }
+
+    let _ = v.begin("plot", native.V_VIEW, native.Style { height: look.height, margin_top: 8.0 })
+    let _ = v.begin("summary", native.V_VIEW, native.Style { position: .Absolute, left: 0.0, top: 0.0, right: 0.0, bottom: 0.0 })
+    v.role(.Image)
+    v.label(chart_summary(label, names, series, state, shown))
+    v.close()
+    let ticks: Vec<str> = []
+    if !empty { for i in 1..scale.steps() + 1 { ticks.push(shown(scale.tick(i))) } }
+    radar_draw(mut v, place, rows, scale, ticks, sides, read, empty, round)
+    if !empty { radar_sides(mut v, place, round, state, sides, send) }
+    for i in 0..sides { radar_name(mut v, names[i], if !v.skips() { chart_words(names, series, state, i, shown) } else { "" }, i, sides, look, round, read == .Some(i), if !empty { .Some(send(state.press(i))) } else { .None }) }
+    if read is .Some(at) { radar_read(mut v, chart_title(names, at), chart_rows(series, state, at, true, v.env.dark, shown), at * 2 > sides || at == 0, look.width) }
+    v.close()
+    chart_legend(mut v, chart_titles(series), state, send)
+}
+
+priv fn radar_draw<Msg: std.Storable>(mut v: native.View<Msg>, place: native.Style, rows: Vec<Vec<f64>>, scale: ChartScale, ticks: Vec<str>, sides: u64, read: Option<u64>, empty: bool, round: f32) {
+    chart_drawing(mut v, "drawing", place) { v =>
+        radar_back(mut v, scale, sides, read, round)
+        if !empty { radar_numbers(mut v, scale, ticks, round) }
+        radar_shapes(mut v, rows, scale, sides, read, round)
+        if empty { v.text("empty", CHART_EMPTY, native.Style { font: text_font(mut v), position: .Absolute, left: 0.0, right: 0.0, top: round - 10.0, text_align: .Center, font_size: 15.0, line_height: 20.0, color: theme(v.env.dark).soft }) }
+    }
+}
+
+priv fn radar_read<Msg: std.Storable>(mut v: native.View<Msg>, title: str, rows: Vec<ChartRow>, right: bool, width: f32) {
+    // In a corner that is away from the side.
+    chart_drawing(mut v, "read", native.Style { position: .Absolute, left: 0.0, top: 0.0, width, height: 0.0 }) { v => chart_tip(mut v, title, rows, if right { width } else { 0.0 }, 0.0, 0.0, width) }
+}
+
+// The net, with the side that is read.
+priv fn radar_back<Msg>(mut v: native.View<Msg>, scale: ChartScale, sides: u64, read: Option<u64>, round: f32) {
+    let t = theme(v.env.dark)
+    let _ = v.svg_begin("net", native.Svg { width: round * 2.0 + 2.0, height: round * 2.0 + 2.0, min_x: -1.0, min_y: -1.0 }, native.Style { position: .Absolute, left: -1.0, top: -1.0 })
+    v.path("lines", radar_net(scale, sides, round, round), native.Shape { fill: .None, stroke: .Solid(t.line), stroke_width: 1.0 })
+    if read is .Some(at) {
+        let end = chart_turn(round, round, at.to_f32() / sides.to_f32())
+        v.line("side", round, round, end.x, end.y, native.Shape { stroke: .Solid(t.soft), stroke_width: 1.0 })
+    }
+    v.close()
+}
+
+// The shapes, which glide when their values change.
+priv fn radar_shapes<Msg>(mut v: native.View<Msg>, rows: Vec<Vec<f64>>, scale: ChartScale, sides: u64, read: Option<u64>, round: f32) {
+    let _ = v.svg_begin("shapes", native.Svg { width: round * 2.0 + 16.0, height: round * 2.0 + 16.0, min_x: -8.0, min_y: -8.0 }, native.Style { position: .Absolute, left: -8.0, top: -8.0 })
+    for s in 0..rows.len() {
+        if rows[s].is_empty() { continue }
+        let values: Vec<f64> = []
+        for i in 0..rows[s].len() { values.push(if rows[s][i].is_finite() { v.spring("v$s-$i", rows[s][i].to_f32(), CHART_MOTION).to_f64() } else { GAP }) }
+        let color = chart_color(v.env.dark, s)
+        let d = radar_line(values, scale, sides, round, round)
+        if d.is_empty() { continue }
+        v.path("shape$s", d, native.Shape { fill: if d.ends_with("Z") { .Solid(color) } else { .None }, fill_opacity: 0.14, stroke: .Solid(color), stroke_width: 2.5, stroke_cap: .Round, stroke_join: .Round })
+    }
+    if read is .Some(at) {
+        for s in 0..rows.len() {
+            if at >= rows[s].len() || !rows[s][at].is_finite() { continue }
+            let dot = chart_turn(round, scale.share(rows[s][at]) * round, at.to_f32() / sides.to_f32())
+            v.circle("dot$s", dot.x, dot.y, 5.0, native.Shape { fill: .Solid(chart_color(v.env.dark, s)), stroke: .Solid(theme(v.env.dark).card), stroke_width: 2.0 })
+        }
+    }
+    v.close()
+}
+
+// The numbers of the axis, beside the line that goes up.
+priv fn radar_numbers<Msg>(mut v: native.View<Msg>, scale: ChartScale, ticks: Vec<str>, round: f32) {
+    for i in 0..ticks.len() {
+        let value = scale.tick(i + 1)
+        v.lines("tick${i + 1}", ticks[i], 1, native.Style { font: text_font(mut v), position: .Absolute, left: 0.0, top: (1.0 - scale.share(value)) * round + 2.0, width: round - 6.0, text_align: .Right, font_size: 11.0, line_height: 14.0, tabular: true, color: theme(v.env.dark).soft })
+    }
+}
+
+// What a finger finds: the part of the circle around each side.
+priv fn radar_sides<Msg: std.Storable>(mut v: native.View<Msg>, place: native.Style, round: f32, state: ChartState, sides: u64, send: |ChartState| -> Msg) {
+    let _ = v.svg_begin("sides", native.Svg { width: round * 2.0, height: round * 2.0 }, place)
+    for i in 0..sides {
+        let side = v.svg_group_begin("side$i", native.Shape { fill: .Solid(native.CLEAR) })
+        // So that the finger is on the side, and not on the whole drawing.
+        v.set_bool(side, v.name("responsible"), true)
+        v.on_press(send(state.press(i)))
+        let d = ""
+        chart_arc(mut d, round, round, (i.to_f32() - 0.5) / sides.to_f32(), (i.to_f32() + 0.5) / sides.to_f32(), "M")
+        chart_step(mut d, "L", round, round)
+        d.push("Z")
+        v.path("slice", d, native.Shape {})
+        v.close()
+    }
+    v.close()
+}
+
+priv fn radar_name<Msg: std.Storable>(mut v: native.View<Msg>, name: str, words: str, i: u64, sides: u64, look: RadarLook, round: f32, on: bool, move press: Option<Msg>) {
+    let t = theme(v.env.dark)
+    let end = chart_turn(0.0, round + 14.0, i.to_f32() / sides.to_f32())
+    let high = 18.0 * v.env.font_scale
+    let x = look.width / 2.0 + end.x
+    // A name at a side begins there, and one at the top or at the bottom is over its middle.
+    let way: i64 = if end.x > 1.0 { 1 } else if end.x < -1.0 { -1 } else { 0 }
+    let left = if way > 0 { x } else if way < 0 { 0.0 } else { x - 70.0 }
+    let _ = v.begin("at$i", native.V_VIEW, native.Style { position: .Absolute, left, top: look.height / 2.0 + end.y - high / 2.0, width: if way > 0 { look.width - x } else if way < 0 { x } else { 140.0 }, press_area: 15.0, press_opacity: 0.6 })
+    if move press is .Some(msg) { v.on_press(move msg) }
+    v.role(.Button)
+    if !v.skips() { v.label(words) }
+    v.selected(on)
+    v.lines("name", name, 1, native.Style { font: text_font(mut v), text_align: if way > 0 { .Left } else if way < 0 { .Right } else { .Center }, font_size: 13.0, line_height: 18.0, weight: if on { .Semibold } else { .Regular }, color: if on { t.ink } else { t.soft } })
+    v.close()
+}
+
+// The values of the series that are shown.
+fn radar_rows(series: Vec<Series>, state: ChartState) -> Vec<Vec<f64>> {
+    let rows: Vec<Vec<f64>> = []
+    for s in 0..series.len() { rows.push(if state.shows(s) { series[s].values.clone() } else { [] }) }
+    rows
+}
+
+// The `d` of a line that goes around, with a value on each side. Without one of them, the
+// line is open there.
+fn radar_line(values: Vec<f64>, scale: ChartScale, sides: u64, middle: f32, round: f32) -> str {
+    let points: Vec<ChartPoint> = []
+    let gap: Option<u64> = .None
+    for i in 0..sides {
+        let share = if i < values.len() && values[i].is_finite() { scale.share(values[i]) } else { std.f32.NAN }
+        if !share.is_finite() { gap = .Some(i) }
+        points.push(if share.is_finite() { chart_turn(middle, share * round, i.to_f32() / sides.to_f32()) } else { ChartPoint { x: 0.0, y: share } })
+    }
+    // It begins after the gap, as the top is not the end of a part.
+    let turned: Vec<ChartPoint> = []
+    for i in 0..sides { turned.push(points[(i + (if gap is .Some(at) { at } else { 0 })) % sides]) }
+    let d = ""
+    for run in chart_runs(turned) { chart_trace(mut d, run, .Straight, "M") }
+    if gap.is_none() && sides > 0 { d.push("Z") }
+    d
+}
+
+// The `d` of the net: a ring for each step of the axis, and a line to each side.
+fn radar_net(scale: ChartScale, sides: u64, middle: f32, round: f32) -> str {
+    let d = ""
+    for i in 1..scale.steps() + 1 { d.push(radar_line(Vec.filled<f64>(sides, scale.tick(i)), scale, sides, middle, round)) }
+    for i in 0..sides {
+        let end = chart_turn(middle, round, i.to_f32() / sides.to_f32())
+        chart_trace(mut d, [ChartPoint { x: middle, y: middle }, end], .Straight, "M")
+    }
+    d
+}

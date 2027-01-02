@@ -1,0 +1,118 @@
+namespace app.rubro
+
+const HEATMAP_NAMES: [str; 3] = ["9", "12", "15"]
+
+@derive(Eq)
+priv enum HeatmapSent { To(ChartState) }
+
+priv fn heatmap_names() -> Vec<str> { HEATMAP_NAMES.to_vec() }
+
+priv fn heatmap_data() -> Vec<Series> {
+    [Series { name: "Mon", values: [2.0, 14.0, GAP] }, Series { name: "Tue", values: [6.0, 10.0] }]
+}
+
+priv fn draw_heatmap(s: ChartState, mut v: native.View<HeatmapSent>) {
+    v.col("page", native.Style {}) { v =>
+        heatmap(mut v, "busy", "Busy hours", heatmap_names(), heatmap_data(), s, HeatLook { width: 346.0 }, { n => chart_number(n) }, { to => .To(to) })
+        heatmap(mut v, "none", "Nothing", heatmap_names(), [Series { name: "Mon", values: [GAP, GAP] }], s, HeatLook { width: 346.0 }, { n => chart_number(n) }, { to => .To(to) })
+    }
+}
+
+priv fn on_heatmap(mut s: ChartState, move msg: HeatmapSent, mut cmds: native.Cmds<HeatmapSent>) {
+    let _ = cmds
+    match move msg { .To(to) => { s = to } }
+}
+
+priv fn heatmap_app(s: ChartState) -> native.Test<ChartState, HeatmapSent> { native.Test.open<ChartState, HeatmapSent>(s, draw_heatmap, on_heatmap) }
+
+test "heat levels step from 0 to 4 and handle equal values" {
+    assert heat_level(0.0, 0.0, 16.0) == 0
+    assert heat_level(1.0, 0.0, 16.0) == 1
+    assert heat_level(4.0, 0.0, 16.0) == 1
+    assert heat_level(5.0, 0.0, 16.0) == 2
+    assert heat_level(8.0, 0.0, 16.0) == 2
+    assert heat_level(12.0, 0.0, 16.0) == 3
+    assert heat_level(16.0, 0.0, 16.0) == 4
+    assert heat_level(20.0, 0.0, 16.0) == 4
+    assert heat_level(-2.0, 0.0, 16.0) == 0
+    assert heat_level(5.0, 5.0, 5.0) == 4
+    assert heat_level(0.0, 0.0, 0.0) == 0
+    assert heat_level(-3.0, -3.0, -3.0) == 0
+}
+
+test "heat range, title and value read across rows and return gaps out of range" {
+    let (low, high) = heat_range(heatmap_data())
+    assert low == 2.0 && high == 14.0
+    let (e_low, e_high) = heat_range([Series { name: "Mon", values: [GAP] }])
+    assert e_low > e_high
+    let (z_low, z_high) = heat_range([])
+    assert z_low > z_high
+    assert heat_title(heatmap_names(), heatmap_data(), 0, 3) == "Mon, 9"
+    assert heat_title(heatmap_names(), heatmap_data(), 4, 3) == "Tue, 12"
+    assert heat_title([], heatmap_data(), 1, 3) == "Mon, 2"
+    assert heat_value(heatmap_data(), 1, 3) == 14.0
+    assert heat_value(heatmap_data(), 3, 3) == 6.0
+    assert !heat_value(heatmap_data(), 2, 3).is_finite()
+    assert !heat_value(heatmap_data(), 5, 3).is_finite()
+}
+
+test "a press reads a heatmap cell, and a second one closes it" {
+    let t = heatmap_app(ChartState {})
+    assert !t.has("page/busy/plot/drawing/over/tip")
+    t.tap("page/busy/plot/row0/at1")
+    assert t.app.state.at == .Some(1)
+    assert t.text("page/busy/plot/drawing/over/tip/box/title") == "Mon, 12"
+    assert t.text("page/busy/plot/drawing/over/tip/box/r0/value") == "14"
+    assert t.prop("page/busy/plot/row0/at1", "borderWidth") == "2.0"
+    t.tap("page/busy/plot/row0/at1")
+    assert t.app.state.at == .None
+    assert !t.has("page/busy/plot/drawing/over/tip")
+    t.tap("page/busy/plot/row0/at2")
+    assert t.app.state.at == .Some(2)
+    assert t.text("page/busy/plot/drawing/over/tip/box/title") == "Mon, 15"
+    assert t.text("page/busy/plot/drawing/over/tip/box/r0/value") == "–"
+}
+
+test "a drag along a heatmap row clamps to the row, and cancel restores the previous cell" {
+    let t = heatmap_app(ChartState { at: .Some(0) })
+    t.drag("page/busy/plot/row0/at0", 102.0, 0.0, 200.0)
+    assert t.app.state.at == .Some(1)
+    t.drag("page/busy/plot/row0/at0", 500.0, 0.0, 200.0)
+    assert t.app.state.at == .Some(2)
+    t.press("page/busy/plot/row0/at0")
+    t.move_by("page/busy/plot/row0/at0", 102.0, 0.0, 100.0)
+    assert t.app.state.at == .Some(1)
+    t.cancel("page/busy/plot/row0/at0")
+    assert t.app.state.at == .Some(2)
+    t.drag("page/busy/plot/row1/at2", -203.0, 0.0, 200.0)
+    assert t.app.state.at == .Some(3)
+    t.drag("page/busy/plot/row1/at0", -500.0, 0.0, 200.0)
+    assert t.app.state.at == .Some(3)
+}
+
+test "missing heatmap cells show only an outline without a shade" {
+    let t = heatmap_app(ChartState {})
+    assert t.prop("page/busy/plot/row0/at0", "borderWidth") != "1.0"
+    assert t.prop("page/busy/plot/row0/at2", "borderWidth") == "1.0"
+    assert t.prop("page/busy/plot/row1/at2", "borderWidth") == "1.0"
+    assert t.prop("page/busy/plot/row0/at0", "backgroundColor") != t.prop("page/busy/plot/row0/at2", "backgroundColor")
+}
+
+test "a heatmap without values says so and hides its legend" {
+    let t = heatmap_app(ChartState { at: .Some(9) })
+    assert t.text("page/none/plot/drawing/empty") == "No data"
+    assert !t.has("page/none/scale")
+    assert t.has("page/busy/scale")
+    assert t.text("page/busy/scale/low") == "2"
+    assert t.text("page/busy/scale/high") == "14"
+    assert !t.has("page/busy/plot/drawing/over/tip")
+    t.tap("page/none/plot/row0/at0")
+    assert t.app.state.at == .Some(9)
+}
+
+test "a screen reader hears the heatmap summary and each row" {
+    let t = heatmap_app(ChartState {})
+    assert t.prop("page/busy/plot/summary", "accessibilityLabel") == "Busy hours. Mon: lowest 2 (9), highest 14 (12), last 14 (12). Tue: lowest 6 (9), highest 10 (12), last 10 (12)"
+    assert t.prop("page/busy/plot/row0", "accessibilityLabel") == "Mon. 9: 2, 12: 14, 15: no value"
+    assert t.prop("page/busy/plot/row1", "accessibilityLabel") == "Tue. 9: 6, 12: 10, 15: no value"
+}

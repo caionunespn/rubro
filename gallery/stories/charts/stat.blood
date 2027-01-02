@@ -1,0 +1,37 @@
+namespace stories.charts.stat
+
+const SOLD: [f64; 12] = [186.0, 205.0, 237.0, 273.0, 259.0, 314.0, 342.0, 330.0, 385.0, 402.0, 448.0, 512.0]
+
+pub struct State {
+    pub name: str = "Records sold"
+    pub value: str = "512"
+    pub show_change: bool = true
+    pub change: f64 = 14.3
+    pub note: str = "since November"
+    pub less_is_good: bool = false
+    pub sparkline: bool = true
+}
+
+/// A rising number with a sparkline showing how it got there.
+pub fn up() -> State { State {} }
+
+/// A falling number where lower is better.
+pub fn down_good() -> State { State { name: "Days until it arrives", value: "3.2", change: -8.6, less_is_good: true, sparkline: false } }
+
+/// A rising number where lower is better.
+pub fn up_bad() -> State { State { name: "Sent back", value: "21", change: 5.0, less_is_good: true, sparkline: false } }
+
+/// Unchanged from the previous period.
+pub fn flat() -> State { State { name: "People who came by", value: "1,208", change: 0.0, sparkline: false } }
+
+/// Just a label and a big number, with no comparison.
+pub fn plain() -> State { State { name: "Records in stock", value: "4,620", show_change: false, note: "", sparkline: false } }
+
+pub fn draw(s: State, mut v: native.View<kit.Event>) {
+    let change = if s.show_change { s.change } else { app.rubro.GAP }
+    stories.look.page(mut v) { v =>
+        app.rubro.card(mut v, "card") { v =>
+            app.rubro.stat(mut v, "stat", s.name, s.value, app.rubro.StatLook { change, note: s.note.clone(), less_is_good: s.less_is_good, values: if s.sparkline { SOLD.to_vec() } else { [] } })
+        }
+    }
+}

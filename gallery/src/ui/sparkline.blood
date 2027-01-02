@@ -1,0 +1,94 @@
+namespace app.rubro
+
+/// How a `sparkline` looks. With `bars`, each value is a bar that begins at zero.
+@derive(Copy)
+pub struct SparkLook {
+    pub width: f32 = 96.0
+    pub height: f32 = 32.0
+    pub bars: bool = false
+}
+
+/// A tiny chart without axes, for a line of a list or next to a number. It shows which way
+/// things go, and a screen reader says `label` with the lowest, the highest and the last value:
+/// `rubro.sparkline(mut v, "week", "Plays this week", [3.0, 5.0, 4.0, 9.0], rubro.SparkLook {}, { n => rubro.chart_number(n) })`.
+pub fn sparkline<Msg>(mut v: native.View<Msg>, key: str, label: str, values: Vec<f64>, look: SparkLook, shown: |f64| -> str) {
+    let _ = v.begin(key, native.V_VIEW, native.Style { width: look.width, height: look.height, shrink: 0.0 })
+    defer v.close()
+    if v.skips() { return }
+    v.role(.Image)
+    v.label(chart_summary(label, [], [Series { name: "", values: values.clone() }], ChartState {}, shown))
+    spark_shapes(mut v, values, look)
+}
+
+// The drawing alone, for a place that says the values in another way.
+fn spark_shapes<Msg>(mut v: native.View<Msg>, values: Vec<f64>, look: SparkLook) {
+    let t = theme(v.env.dark)
+    let _ = v.svg_begin("svg", native.Svg { width: look.width, height: look.height }, native.Style {})
+    defer v.close()
+    if look.bars {
+        let (before, now) = spark_bars(values, look)
+        if !before.is_empty() { v.path("before", before, native.Shape { fill: .Solid(t.accent), fill_opacity: 0.4 }) }
+        if !now.is_empty() { v.path("now", now, native.Shape { fill: .Solid(t.accent) }) }
+        return
+    }
+    let points = spark_points(values, look)
+    let (line, area) = spark_line(points, look.height)
+    if line.is_empty() { return }
+    v.path("area", area, native.Shape { fill: .Solid(t.accent), fill_opacity: 0.12 })
+    v.path("line", line, native.Shape { fill: .None, stroke: .Solid(t.accent), stroke_width: 2.0, stroke_cap: .Round, stroke_join: .Round })
+    let end = points[points.len() - 1]
+    if end.y.is_finite() { v.circle("dot", end.x, end.y, 3.0, native.Shape { fill: .Solid(t.accent) }) }
+}
+
+// Where the points of the line are. There is room for its dot at the right.
+fn spark_points(values: Vec<f64>, look: SparkLook) -> Vec<ChartPoint> {
+    let (low, high) = chart_range(values)
+    let points: Vec<ChartPoint> = []
+    for i in chart_picks(values, std.num.max(look.width.to_u64(), 1)) {
+        let x = if values.len() > 1 { 1.5 + i.to_f32() / (values.len() - 1).to_f32() * (look.width - 6.0) } else { look.width / 2.0 }
+        // The same value all along goes through the middle.
+        let share = if !values[i].is_finite() { std.f32.NAN } else if high > low { ((values[i] - low) / (high - low)).to_f32() } else { 0.5 }
+        points.push(ChartPoint { x, y: look.height - 4.0 - share * (look.height - 8.0) })
+    }
+    points
+}
+
+// The `d` of the line, and of what is under it.
+fn spark_line(points: Vec<ChartPoint>, floor: f32) -> (str, str) {
+    let (line, area) = ("", "")
+    for run in chart_runs(points) {
+        chart_trace(mut line, run, .Curve, "M")
+        chart_trace(mut area, run, .Curve, "M")
+        chart_step(mut area, "L", run[run.len() - 1].x, floor)
+        chart_step(mut area, "L", run[0].x, floor)
+        area.push("Z")
+    }
+    (line, area)
+}
+
+// The `d` of the bars before the last one, and of the last.
+fn spark_bars(values: Vec<f64>, look: SparkLook) -> (str, str) {
+    let (before, now) = ("", "")
+    let (low, high) = chart_span([values.clone()], GAP, true)
+    let scale = ChartScale { low, high: if high > low { high } else { low + 1.0 }, step: 1.0 }
+    let room = look.width / std.num.max(values.len(), 1).to_f32()
+    let wide = room - std.num.min(2.0, room / 3.0)
+    let zero = (1.0 - scale.share(0.0)) * look.height
+    for i in 0..values.len() {
+        if !values[i].is_finite() { continue }
+        let x = i.to_f32() * room
+        let to = (1.0 - scale.share(values[i])) * look.height
+        // Zero is a thin line, so the day is still there.
+        let end = if (to - zero).abs() >= 1.0 { to } else if zero > 1.0 { zero - 1.0 } else { zero + 1.0 }
+        if i == chart_end(values) { spark_bar(mut now, x, wide, zero, end) } else { spark_bar(mut before, x, wide, zero, end) }
+    }
+    (before, now)
+}
+
+priv fn spark_bar(mut d: str, x: f32, wide: f32, from: f32, to: f32) {
+    chart_step(mut d, "M", x, from)
+    chart_step(mut d, "L", x, to)
+    chart_step(mut d, "L", x + wide, to)
+    chart_step(mut d, "L", x + wide, from)
+    d.push("Z")
+}

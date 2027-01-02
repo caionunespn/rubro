@@ -1,0 +1,157 @@
+namespace app.rubro
+
+const CANDLE_NAMES: [str; 5] = ["Mon", "Tue", "Wed", "Thu", "Fri"]
+
+@derive(Eq)
+priv enum CandleSent { To(ChartState) }
+
+priv fn candle_names() -> Vec<str> { CANDLE_NAMES.to_vec() }
+
+priv fn candle_data() -> Vec<Candle> {
+    [
+        Candle { open: 20.0, high: 26.0, low: 18.0, close: 24.0 }
+        Candle { open: 24.0, high: 25.0, low: 19.0, close: 21.0 }
+        Candle { open: GAP, high: GAP, low: GAP, close: GAP }
+        Candle { open: 21.0, high: 28.0, low: 20.0, close: 27.0 }
+        Candle { open: 27.0, high: 29.0, low: 22.0, close: 23.0 }
+    ]
+}
+
+priv fn candle_count(text: str, piece: str) -> u64 { text.split(piece).len() - 1 }
+
+priv fn draw_candle(s: ChartState, mut v: native.View<CandleSent>) {
+    v.col("page", native.Style {}) { v =>
+        candle_chart(mut v, "price", "Price", candle_names(), candle_data(), s, CandleLook { width: 346.0 }, { n => chart_number(n) }, { to => .To(to) })
+        candle_chart(mut v, "rising", "Rising", ["Mon", "Tue"], [Candle { open: 10.0, high: 15.0, low: 9.0, close: 14.0 }, Candle { open: 14.0, high: 16.0, low: 13.0, close: 14.0 }], s, CandleLook { width: 346.0 }, { n => chart_number(n) }, { to => .To(to) })
+        candle_chart(mut v, "falling", "Falling", ["Mon"], [Candle { open: 20.0, high: 22.0, low: 15.0, close: 16.0 }], s, CandleLook { width: 346.0 }, { n => chart_number(n) }, { to => .To(to) })
+        candle_chart(mut v, "none", "Nothing", [], [], s, CandleLook { width: 346.0 }, { n => chart_number(n) }, { to => .To(to) })
+        candle_chart(mut v, "gaps", "Missing", ["Mon", "Tue"], [Candle { open: GAP, high: GAP, low: GAP, close: GAP }, Candle { open: 10.0, high: GAP, low: GAP, close: 12.0 }], s, CandleLook { width: 346.0 }, { n => chart_number(n) }, { to => .To(to) })
+        candle_chart(mut v, "broken", "Broken", ["Mon"], [Candle { open: GAP, high: 25.0, low: 19.0, close: 21.0 }], s, CandleLook { width: 346.0 }, { n => chart_number(n) }, { to => .To(to) })
+    }
+}
+
+priv fn on_candle(mut s: ChartState, move msg: CandleSent, mut cmds: native.Cmds<CandleSent>) {
+    let _ = cmds
+    match move msg { .To(to) => { s = to } }
+}
+
+priv fn candle_app(s: ChartState) -> native.Test<ChartState, CandleSent> {
+    native.Test.open<ChartState, CandleSent>(s, draw_candle, on_candle)
+}
+
+test "candle_series splits the four prices and Candle.whole rejects missing ones" {
+    let series = candle_series([
+        Candle { open: 20.0, high: 26.0, low: 18.0, close: 24.0 }
+        Candle { open: 24.0, high: 25.0, low: 19.0, close: 21.0 }
+    ])
+    assert series.len() == 4
+    assert series[0].name == CANDLE_OPEN && series[0].values == [20.0, 24.0]
+    assert series[1].name == CANDLE_HIGH && series[1].values == [26.0, 25.0]
+    assert series[2].name == CANDLE_LOW && series[2].values == [18.0, 19.0]
+    assert series[3].name == CANDLE_CLOSE && series[3].values == [24.0, 21.0]
+
+    let empty = candle_series([])
+    assert empty.len() == 4
+    for one in empty { assert one.values.is_empty() }
+
+    assert Candle { open: 20.0, high: 26.0, low: 18.0, close: 24.0 }.whole()
+    assert Candle { open: 10.0, high: 10.0, low: 10.0, close: 10.0 }.whole()
+    for bad in [
+        Candle { open: GAP, high: 26.0, low: 18.0, close: 24.0 }
+        Candle { open: 20.0, high: GAP, low: 18.0, close: 24.0 }
+        Candle { open: 20.0, high: 26.0, low: GAP, close: 24.0 }
+        Candle { open: 20.0, high: 26.0, low: 18.0, close: GAP }
+        Candle { open: std.f64.INFINITY, high: 26.0, low: 18.0, close: 24.0 }
+        Candle { open: 20.0, high: 26.0, low: std.f64.NEG_INFINITY, close: 24.0 }
+    ] {
+        assert !bad.whole()
+    }
+}
+
+test "a press on a candle chart reads open, high, low and close, and a second one closes it" {
+    let t = candle_app(ChartState {})
+    assert !t.has("page/price/plot/drawing/area/tip")
+    assert !t.has("page/price/legend")
+    t.tap("page/price/plot/at1")
+    assert t.app.state.at == .Some(1)
+    assert t.text("page/price/plot/drawing/area/tip/box/title") == "Tue"
+    assert t.text("page/price/plot/drawing/area/tip/box/r0/name") == "Open"
+    assert t.text("page/price/plot/drawing/area/tip/box/r0/value") == "24"
+    assert t.text("page/price/plot/drawing/area/tip/box/r1/name") == "High"
+    assert t.text("page/price/plot/drawing/area/tip/box/r1/value") == "25"
+    assert t.text("page/price/plot/drawing/area/tip/box/r2/name") == "Low"
+    assert t.text("page/price/plot/drawing/area/tip/box/r2/value") == "19"
+    assert t.text("page/price/plot/drawing/area/tip/box/r3/name") == "Close"
+    assert t.text("page/price/plot/drawing/area/tip/box/r3/value") == "21"
+    assert !t.has("page/price/plot/drawing/area/tip/box/r0/key")
+
+    t.tap("page/price/plot/at2")
+    assert t.app.state.at == .Some(2)
+    assert t.text("page/price/plot/drawing/area/tip/box/title") == "Wed"
+    assert t.text("page/price/plot/drawing/area/tip/box/r0/value") == "–"
+    assert t.text("page/price/plot/drawing/area/tip/box/r3/value") == "–"
+
+    t.tap("page/price/plot/at2")
+    assert t.app.state.at == .None
+    assert !t.has("page/price/plot/drawing/area/tip")
+}
+
+test "a drag on a candle chart reads candles along the way, and a cancel returns to from" {
+    let t = candle_app(ChartState { at: .Some(0) })
+    t.drag("page/price/plot/at1", 130.0, 0.0, 200.0)
+    assert t.app.state.at == .Some(3)
+    t.drag("page/price/plot/at1", 900.0, 0.0, 200.0)
+    assert t.app.state.at == .Some(4)
+    t.press("page/price/plot/at1")
+    t.move_by("page/price/plot/at1", 65.0, 0.0, 100.0)
+    assert t.app.state.at == .Some(2)
+    t.cancel("page/price/plot/at1")
+    assert t.app.state.at == .Some(4)
+
+    let fresh = candle_app(ChartState {})
+    fresh.press("page/price/plot/at1")
+    fresh.move_by("page/price/plot/at1", 65.0, 0.0, 100.0)
+    assert fresh.app.state.at == .Some(2)
+    fresh.cancel("page/price/plot/at1")
+    assert fresh.app.state.at == .None
+}
+
+test "up and down candles are drawn in separate paths and incomplete candles are skipped" {
+    let t = candle_app(ChartState {})
+    assert candle_count(t.prop("page/price/plot/drawing/area/candles/svg/up", "d"), "M") == 2
+    assert candle_count(t.prop("page/price/plot/drawing/area/candles/svg/up_box", "d"), "Z") == 2
+    assert candle_count(t.prop("page/price/plot/drawing/area/candles/svg/down", "d"), "M") == 2
+    assert candle_count(t.prop("page/price/plot/drawing/area/candles/svg/down_box", "d"), "Z") == 2
+
+    assert candle_count(t.prop("page/rising/plot/drawing/area/candles/svg/up", "d"), "M") == 2
+    assert t.has("page/rising/plot/drawing/area/candles/svg/up_box")
+    assert !t.has("page/rising/plot/drawing/area/candles/svg/down")
+    assert !t.has("page/rising/plot/drawing/area/candles/svg/down_box")
+
+    assert !t.has("page/falling/plot/drawing/area/candles/svg/up")
+    assert !t.has("page/falling/plot/drawing/area/candles/svg/up_box")
+    assert t.has("page/falling/plot/drawing/area/candles/svg/down")
+    assert t.has("page/falling/plot/drawing/area/candles/svg/down_box")
+
+    assert !t.has("page/broken/plot/drawing/area/candles/svg/up")
+    assert !t.has("page/broken/plot/drawing/area/candles/svg/down")
+}
+
+test "an empty or all-gap candle chart says so, and out-of-range state hides the tip" {
+    let t = candle_app(ChartState { at: .Some(9) })
+    assert t.text("page/none/plot/drawing/area/empty") == "No data"
+    assert !t.has("page/none/plot/at0")
+    assert t.text("page/gaps/plot/drawing/area/empty") == "No data"
+    assert !t.has("page/gaps/plot/at0")
+    assert !t.has("page/price/plot/drawing/area/tip")
+    assert !t.has("page/price/plot/drawing/area/cursor")
+}
+
+test "a screen reader hears the candle chart summary and each candle" {
+    let t = candle_app(ChartState {})
+    assert t.prop("page/price/plot/summary", "accessibilityLabel") == "Price. Close: lowest 21 (Tue), highest 27 (Thu), last 23 (Fri)"
+    assert t.prop("page/price/plot/at0", "accessibilityLabel") == "Mon. Open: 20, High: 26, Low: 18, Close: 24"
+    assert t.prop("page/price/plot/at1", "accessibilityLabel") == "Tue. Open: 24, High: 25, Low: 19, Close: 21"
+    assert t.prop("page/price/plot/at2", "accessibilityLabel") == "Wed. Open: no value, High: no value, Low: no value, Close: no value"
+    assert t.prop("page/none/plot/summary", "accessibilityLabel") == "Nothing. Close: No data"
+}

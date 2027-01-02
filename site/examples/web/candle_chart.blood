@@ -1,0 +1,29 @@
+namespace app
+
+@derive(Default, web.Wire)
+pub struct State { price: rubro.ChartState = rubro.ChartState {} }
+
+@derive(Eq)
+pub enum Msg { Price(rubro.ChartState) }
+
+pub fn on(mut s: State, move msg: Msg, mut _cmds: web.Cmds<Msg>) {
+    match move msg { .Price(to) => { s.price = to } }
+}
+
+pub fn draw(s: State, mut v: web.View<Msg>) {
+    v.main { v =>
+        let days: Vec<str> = ["Dec 8", "Dec 9", "Dec 10", "Dec 11", "Dec 12", "Dec 13"]
+        let candles: Vec<rubro.Candle> = [
+            rubro.Candle { open: 42.0, high: 45.5, low: 41.0, close: 44.8 }
+            rubro.Candle { open: 44.8, high: 46.2, low: 43.9, close: 45.1 }
+            rubro.Candle { open: 45.1, high: 45.6, low: 42.2, close: 42.9 }
+            rubro.Candle { open: 42.9, high: 44.0, low: 41.6, close: 43.7 }
+            rubro.Candle { open: 43.7, high: 47.3, low: 43.5, close: 46.9 }
+            rubro.Candle { open: 46.9, high: 48.8, low: 46.0, close: 48.2 }
+        ]
+        rubro.candle_chart(mut v, "price", "Price of a first pressing", days, candles, s.price, rubro.CandleLook {}, { n => "$$${rubro.chart_number(n)}" }, { to => .Price(to) })
+    }
+}
+
+@export("bw_call")
+pub fn bw_call(op: u32, h: u64, arg: u32, input: [u8], mut out: [u8]) -> u64 { web.host.dispatch(web.App.new("app", draw, on), op, h, arg, input, mut out) }

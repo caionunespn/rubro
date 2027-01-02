@@ -22,112 +22,81 @@ pub struct LineLook {
 /// The mouse, a finger or the arrow keys read a point, and a press on a name of the
 /// legend hides its line. It needs `chart.js` on the page.
 pub fn line_chart<Msg: std.Storable>(mut v: web.View<Msg>, key: str, label: str, names: Vec<str>, series: Vec<Series>, state: ChartState, look: LineLook, shown: |f64| -> str, send: |ChartState| -> Msg) {
-    let all = 0u64
-    for one in series { all = std.num.max(all, one.values.len()) }
-    let tops = line_tops(series, state, all, look.fill is .Stacked)
-    let (low, high) = chart_range([look.goal])
-    for top in tops {
-        let (least, most) = chart_range(top)
-        low = std.num.min(low, least)
-        high = std.num.max(high, most)
-    }
-    let empty = low > high
+    let tops = line_tops(series, state, chart_count(series), look.fill is .Stacked)
     // An area without its zero would lie about how much there is.
-    if !empty && !(look.fill is .None) {
-        low = std.num.min(low, 0.0)
-        high = std.num.max(high, 0.0)
-    }
-    let scale = ChartScale.of(low, high)
-    let frame = chart_frame(label, names, series, state, scale, if empty { 0 } else { all }, look.height, shown)
-    v.div(key: key) { v =>
-        chart_box(mut v, frame, names, series, state, send) { v =>
-            if empty { v.div(class: "rubro-chart-empty") { v => v.text(CHART_EMPTY) } }
-            else { line_drawing(mut v, names, series, tops, state, look, scale, all, shown) }
-        }
+    let (low, high) = chart_span(tops, look.goal, !(look.fill is .None))
+    let goal = "${look.goal_name} ${shown(look.goal)}"
+    let summary = chart_summary(label, names, series, state, shown)
+    chart_page(mut v, key, summary, names, series, state, ChartSize { height: look.height, low, high }, shown, send) { v, p =>
+        line_shapes(mut v, tops, p, look.bend, look.fill, 0)
+        chart_goal(mut v, p, look.goal, goal, chart_goal_first(tops, look.goal))
+        line_dots(mut v, tops, p, state, 0)
     }
 }
 
-priv fn line_drawing<Msg: std.Storable>(mut v: web.View<Msg>, names: Vec<str>, series: Vec<Series>, tops: Vec<Vec<f64>>, state: ChartState, look: LineLook, scale: ChartScale, all: u64, shown: |f64| -> str) {
+// Lines through these values, and what is under them. `first` is the color of the first line,
+// and how many bars are behind them: a thin edge in the color of the card keeps both apart.
+fn line_shapes<Msg: std.Storable>(mut v: web.View<Msg>, tops: Vec<Vec<f64>>, p: ChartPlot, bend: ChartBend, fill: LineFill, first: u64) {
     // To read a point leaves the lines as they are, and those of many values take long to write.
-    let lines = v.child_id("lines").raw()
-    v.memo(lines, line_mark(tops, look, scale, all)) { v => line_paths(mut v, tops, look, scale, all) }
-    if look.goal.is_finite() {
-        v.div(class: if line_goal_first(tops, look.goal) { "rubro-chart-goal rubro-chart-goal-first" } else { "rubro-chart-goal" }) { v =>
-            v.attr("style", "top: ${chart_percent(1.0 - scale.share(look.goal))}")
-            v.span() { v => v.text("${look.goal_name} ${shown(look.goal)}") }
-        }
-    }
-    let read = state.at
-    if read is .Some(i) { if i >= all { read = .None } }
-    if read is .Some(i) { chart_tip(mut v, names, series, state, i, chart_x(i, all), shown) }
-    // The dots: on the point that is read, or at the end of each line.
-    for s in 0..series.len() {
-        if !state.shows(s) { continue }
-        let at = if read is .Some(i) { i } else { line_end(tops[s]) }
-        if at >= tops[s].len() || !tops[s][at].is_finite() { continue }
-        let class = "rubro-chart-dot ${chart_color(s)}"
-        let name = "dot$s"
-        v.div(key: name, class: class) { v => v.attr("style", "left: ${chart_percent(chart_x(at, all))}; top: ${chart_percent(1.0 - scale.share(tops[s][at]))}") }
-    }
+    let svg = v.child_id("lines").raw()
+    v.memo(svg, line_mark(tops, p, bend, fill, first)) { v => line_paths(mut v, tops, p, bend, fill, first) }
 }
 
-// The lines and what is under them. What it draws from has to be in `line_mark` too.
-priv fn line_paths<Msg: std.Storable>(mut v: web.View<Msg>, tops: Vec<Vec<f64>>, look: LineLook, scale: ChartScale, all: u64) {
-    let tall = look.height
+// What it draws from has to be in `line_mark` too.
+priv fn line_paths<Msg: std.Storable>(mut v: web.View<Msg>, tops: Vec<Vec<f64>>, p: ChartPlot, bend: ChartBend, fill: LineFill, first: u64) {
     let lines: Vec<Vec<ChartPoint>> = []
     for s in 0..tops.len() {
         let points: Vec<ChartPoint> = []
-        if !tops[s].is_empty() {
-            // Stacked lines need the same places, or one could not stand on another.
-            for i in chart_picks(tops[if look.fill is .Stacked { tops.len() - 1 } else { s }], 500) { points.push(ChartPoint { x: chart_x(i, all) * CHART_WIDE, y: (1.0 - scale.share(tops[s][i])) * tall }) }
-        }
+        // Stacked lines need the same places, or one could not stand on another.
+        for i in chart_picks(tops[if fill is .Stacked && !tops[s].is_empty() { line_last(tops) } else { s }], 500) { points.push(ChartPoint { x: p.x(i) * CHART_WIDE, y: p.y(tops[s][i]) * p.tall }) }
         lines.push(move points)
     }
-    let zero = (1.0 - scale.share(std.num.clamp(0.0, scale.low, scale.high))) * tall
-    v.el("svg", class: "rubro-chart-svg") { v =>
-        v.attr("viewBox", "0 0 1000 $tall")
+    v.el("svg", class: "rubro-chart-svg rubro-chart-reveal") { v =>
+        v.attr("viewBox", "0 0 1000 ${p.tall}")
         v.attr("preserveAspectRatio", "none")
-        if !(look.fill is .None) {
-            for s in 0..tops.len() {
-                if lines[s].is_empty() { continue }
-                let d = ""
-                let under: Option<Vec<ChartPoint>> = if look.fill is .Stacked { line_under(lines, s) } else { .None }
-                for run in chart_runs(lines[s]) {
-                    chart_trace(mut d, run, look.bend, "M")
-                    let back: Vec<ChartPoint> = []
-                    for i in 0..run.len() {
-                        let p = run[run.len() - 1 - i]
-                        let y = if under is .Some(line) { line_at(line, p.x, zero) } else { zero }
-                        back.push(ChartPoint { x: p.x, y })
-                    }
-                    chart_trace(mut d, back, look.bend, "L")
-                    d.push("Z")
-                }
-                let class = "${if look.fill is .Stacked { "rubro-chart-part" } else { "rubro-chart-area" }} ${chart_color(s)}"
+        if !(fill is .None) {
+            for s in 0..lines.len() {
+                let d = line_area(lines, s, bend, fill is .Stacked, p.zero() * p.tall)
+                if d.is_empty() { continue }
+                let class = "${if fill is .Stacked { "rubro-chart-part" } else { "rubro-chart-area" }} ${chart_color(first + s)}"
                 let name = "fill$s"
                 v.el("path", key: name, class: class) { v => v.attr("d", d) }
             }
         }
-        for s in 0..tops.len() {
+        for s in 0..lines.len() {
             let d = ""
-            for run in chart_runs(lines[s]) { chart_trace(mut d, run, look.bend, "M") }
+            for run in chart_runs(lines[s]) { chart_trace(mut d, run, bend, "M") }
             if d.is_empty() { continue }
+            let edge = "edge$s"
+            if first > 0 { v.el("path", key: edge, class: "rubro-chart-edge") { v => v.attr("d", d) } }
             let name = "line$s"
-            let class = "rubro-chart-stroke ${chart_color(s)}"
+            let class = "rubro-chart-stroke ${chart_color(first + s)}"
             v.el("path", key: name, class: class) { v => v.attr("d", d) }
         }
     }
 }
 
 // A number that changes when the lines do.
-fn line_mark(tops: Vec<Vec<f64>>, look: LineLook, scale: ChartScale, all: u64) -> u64 {
+fn line_mark(tops: Vec<Vec<f64>>, p: ChartPlot, bend: ChartBend, fill: LineFill, first: u64) -> u64 {
     let mark = 0u64
-    for part in [look.height.hash(), look.bend.hash(), look.fill.hash(), scale.hash(), all] { mark = std.hash.mix64(mark ^ part) }
+    for part in [p.tall.hash(), p.scale.hash(), p.all, if p.bars { 1 } else { 0 }, bend.hash(), fill.hash(), first] { mark = std.hash.mix64(mark ^ part) }
     for top in tops {
         mark = std.hash.mix64(mark ^ top.len())
         for value in top { mark = std.hash.mix64(mark ^ value.to_bits()) }
     }
     mark
+}
+
+// A dot on each line, at the point that is read or else at its end.
+fn line_dots<Msg: std.Storable>(mut v: web.View<Msg>, tops: Vec<Vec<f64>>, p: ChartPlot, state: ChartState, first: u64) {
+    let read = state.read(p.all)
+    for s in 0..tops.len() {
+        let at = if read is .Some(i) { i } else { chart_end(tops[s]) }
+        if at >= tops[s].len() || !tops[s][at].is_finite() { continue }
+        let class = "${if read.is_some() { "rubro-chart-dot rubro-chart-dot-read" } else { "rubro-chart-dot" }} ${chart_color(first + s)}"
+        let name = "dot$s"
+        v.div(key: name, class: class) { v => v.attr("style", "left: ${chart_percent(p.x(at))}; top: ${chart_percent(p.y(tops[s][at]))}") }
+    }
 }
 
 // The values where each line goes: its own, or on top of the lines before it.
@@ -151,38 +120,32 @@ fn line_tops(series: Vec<Series>, state: ChartState, all: u64, stacked: bool) ->
     tops
 }
 
-// The line that a stacked one stands on: the nearest before it that is shown.
-priv fn line_under(lines: Vec<Vec<ChartPoint>>, s: u64) -> Option<Vec<ChartPoint>> {
-    for i in 0..s {
-        let before = s - 1 - i
-        if !lines[before].is_empty() { return .Some(lines[before].clone()) }
+// The last line that is shown.
+fn line_last(tops: Vec<Vec<f64>>) -> u64 {
+    let last = 0u64
+    for s in 0..tops.len() { if !tops[s].is_empty() { last = s } }
+    last
+}
+
+// The `d` of what is under a line: down to zero, or to the line that it stands on.
+fn line_area(lines: Vec<Vec<ChartPoint>>, s: u64, bend: ChartBend, stacked: bool, zero: f32) -> str {
+    let d = ""
+    let under = s
+    if stacked { for i in 0..s { if !lines[i].is_empty() { under = i } } }
+    for run in chart_runs(lines[s]) {
+        chart_trace(mut d, run, bend, "M")
+        let back: Vec<ChartPoint> = []
+        for i in 0..run.len() {
+            let x = run[run.len() - 1 - i].x
+            back.push(ChartPoint { x, y: if under < s { line_at(lines[under], x, zero) } else { zero } })
+        }
+        chart_trace(mut d, back, bend, "L")
+        d.push("Z")
     }
-    .None
+    d
 }
 
 priv fn line_at(line: Vec<ChartPoint>, x: f32, zero: f32) -> f32 {
     for p in line { if p.x == x && p.y.is_finite() { return p.y } }
     zero
-}
-
-// If the lines are farther from the goal where they begin than where they end. Its name
-// goes there.
-fn line_goal_first(tops: Vec<Vec<f64>>, goal: f64) -> bool {
-    let (first, last) = (std.f64.INFINITY, std.f64.INFINITY)
-    for top in tops {
-        let end = line_end(top)
-        if end == top.len() { continue }
-        if top[0].is_finite() { first = std.num.min(first, (top[0] - goal).abs()) }
-        last = std.num.min(last, (top[end] - goal).abs())
-    }
-    first > last
-}
-
-// The last place with a value.
-fn line_end(values: Vec<f64>) -> u64 {
-    for i in 0..values.len() {
-        let at = values.len() - 1 - i
-        if values[at].is_finite() { return at }
-    }
-    values.len()
 }

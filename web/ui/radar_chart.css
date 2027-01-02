@@ -1,0 +1,26 @@
+.rubro-radar { display: grid; place-items: center; margin-top: 8px; container-type: inline-size; }
+.rubro-radar-room { position: relative; aspect-ratio: 1; }
+.rubro-radar-net { fill: none; stroke: var(--rubro-line); stroke-width: 1px; }
+.rubro-radar-side { stroke: var(--rubro-soft); }
+.rubro-chart-stroke.rubro-radar-whole { fill: var(--rubro-chart-color); fill-opacity: 0.14; }
+.rubro-radar-tick { position: absolute; right: calc(50% + 6px); margin-top: 2px; font-size: 0.6875rem; line-height: 0.875rem; font-variant-numeric: tabular-nums; }
+.rubro-radar-name {
+  position: absolute;
+  left: calc(50% + var(--rubro-radar-x) * (50% + 14px));
+  top: calc(50% + var(--rubro-radar-y) * (50% + 14px));
+  max-width: 140px;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  translate: -50% -50%;
+}
+.rubro-radar-right { max-width: calc(50cqw - var(--rubro-radar-x) * (50% + 14px)); translate: 0 -50%; }
+.rubro-radar-left { max-width: calc(50cqw + var(--rubro-radar-x) * (50% + 14px)); translate: -100% -50%; }
+.rubro-radar-read { color: var(--rubro-ink); font-weight: 600; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .rubro-radar-shapes { animation: rubro-radar-grow 0.5s cubic-bezier(0.3, 0, 0.1, 1); }
+}
+@keyframes rubro-radar-grow { from { scale: 0; } }

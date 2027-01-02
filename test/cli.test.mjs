@@ -120,7 +120,9 @@ test('mistakes get an answer and exit code 1', (t) => {
 })
 
 test('list, version and help', () => {
-  assert.match(rubro('list').out, /^card +\S/m)
+  const listed = rubro('list').out
+  assert.match(listed, /^card +\S/m)
+  assert.match(listed, /^Charts:\nbar_chart +\S/m)
   assert.match(rubro('--version').out, /^\d+\.\d+\.\d+$/)
   assert.match(rubro().out, /rubro add <name/)
 })

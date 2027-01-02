@@ -1,0 +1,146 @@
+namespace app.rubro
+
+/// How a `heat_calendar` looks. `cell` is the side of a day.
+@derive(Copy)
+pub struct HeatCalendarLook {
+    pub width: f32
+    pub cell: f32 = 14.0
+}
+
+/// A shade for each day, such as the days with music. `values` go day by day up to `last`,
+/// and each column is a week. It shows as many weeks as fit, the newest at the right:
+/// `rubro.heat_calendar(mut v, "days", "Days with music", s.plays, today, s.days, rubro.HeatCalendarLook { width: v.env.width - 40.0 }, { n => rubro.chart_number(n) }, { to => .Days(to) })`.
+///
+/// The names of the days and months, and where a week begins, are those of `calendar`.
+/// A press reads a day, and a drag to the sides goes from week to week.
+pub fn heat_calendar<Msg: std.Storable>(mut v: native.View<Msg>, key: str, label: str, values: Vec<f64>, last: Day, state: ChartState, look: HeatCalendarLook, shown: |f64| -> str, send: |ChartState| -> Msg) {
+    chart_begin(mut v, key, native.Style { width: look.width })
+    defer v.close()
+    if v.skips() { return }
+    let t = theme(v.env.dark)
+    let (low, high) = chart_range(values)
+    let empty = low > high
+    let line = 16.0 * v.env.font_scale
+    let left = 24.0 * v.env.font_scale
+    let wide = std.num.max(look.width - left, look.cell)
+    let apart = look.cell + 3.0
+    // As many days as fit, and the last column ends with the last day.
+    let fits = std.num.max(((wide + 3.0) / apart).floor().to_u64(), 1) * 7 - 6 + heat_row(last)
+    let days = heat_days(last, std.num.min(if values.is_empty() { fits } else { values.len() }, fits))
+    let first = if values.len() > days.len() { values.len() - days.len() } else { 0 }
+    let read: Option<u64> = if empty { .None } else { state.read(values.len()) }
+    let shift = heat_row(days[0])
+    let top = line + 4.0
+    let tall = top + apart * 7.0 - 3.0
+
+    let _ = v.begin("plot", native.V_VIEW, native.Style { height: tall, margin_top: 8.0 })
+    let _ = v.begin("summary", native.V_VIEW, native.Style { position: .Absolute, left: 0.0, top: 0.0, width: look.width, height: tall })
+    v.role(.Image)
+    let names: Vec<str> = []
+    if !empty && !v.skips() { for day in heat_days(last, values.len()) { names.push(day_text(day)) } }
+    v.label(if empty { "$label. $CHART_EMPTY" } else { chart_summary(label, names, [Series { name: "", values: values.clone() }], ChartState {}, shown) })
+    v.close()
+    let weeks: Vec<str> = []
+    let columns = (shift + days.len() + 6) / 7
+    if !v.skips() { for column in 0..columns { weeks.push(heat_week(days, values, first, column * 7, shift, shown)) } }
+    heat_calendar_weeks(mut v, days, values, weeks, first, shift, columns, low, high, empty, read, left, top, apart, look.cell, state, send)
+    let tip = if read is .Some(at) && at >= first { chart_rows([Series { name: "", values: values.clone() }], ChartState {}, at, false, v.env.dark, shown) } else { [] }
+    heat_calendar_draw(mut v, days, first, shift, read, tip, left, top, wide, tall, apart, look.width, look.cell, line)
+    v.close()
+    if !empty { heat_legend(mut v, shown(low), shown(high)) }
+}
+
+priv fn heat_calendar_weeks<Msg: std.Storable>(mut v: native.View<Msg>, days: Vec<Day>, values: Vec<f64>, weeks: Vec<str>, first: u64, shift: u64, columns: u64, low: f64, high: f64, empty: bool, read: Option<u64>, left: f32, top: f32, apart: f32, cell: f32, state: ChartState, send: |ChartState| -> Msg) {
+    let t = theme(v.env.dark)
+    let last_at = if values.is_empty() { 0 } else { values.len() - 1 }
+    for column in 0..columns {
+        // A week says all its days at once, as a screen reader would need long for each.
+        let week = v.begin("week$column", native.V_VIEW, native.Style { position: .Absolute, left: left + column.to_f32() * apart, top, gap: 3.0 })
+        v.set_bool(week, native.K_ACCESSIBLE, true)
+        if !v.skips() { v.label(weeks[column]) }
+        for row in 0..7 {
+            let i = column * 7 + row
+            if i < shift || i - shift >= days.len() {
+                v.space("none$row", native.Style { width: cell, height: cell })
+                continue
+            }
+            let at = first + i - shift
+            let value = if at < values.len() { values[at] } else { GAP }
+            let _ = heat_begin(mut v, row, if value.is_finite() { .Some(heat_level(value, low, high)) } else { .None }, read == .Some(at), native.Style { width: cell, height: cell, radius: 3.0 * t.round })
+            if !empty {
+                v.on_press(send(state.press(at)))
+                v.on_drag { drag => send(heat_follow(state, drag, at, apart, 7, first, last_at)) }
+            }
+            v.close()
+        }
+        v.close()
+    }
+}
+
+priv fn heat_calendar_draw<Msg: std.Storable>(mut v: native.View<Msg>, days: Vec<Day>, first: u64, shift: u64, read: Option<u64>, tip: Vec<ChartRow>, left: f32, top: f32, wide: f32, tall: f32, apart: f32, width: f32, cell: f32, line: f32) {
+    chart_drawing(mut v, "drawing", native.Style { position: .Absolute, left: 0.0, top: 0.0, width, height: tall }) { v =>
+        let small = native.Style { font: text_font(mut v), position: .Absolute, font_size: 12.0, line_height: 16.0, color: theme(v.env.dark).soft }
+        for (column, name) in heat_months(days) { v.lines("month$column", name, 1, native.Style { left: left + column.to_f32() * apart, top: 0.0, ..small }) }
+        for row in [1u64, 3, 5] { v.text("day$row", WEEKDAYS_SHORT[(row + WEEK_START) % 7], native.Style { left: 0.0, top: top + row.to_f32() * apart + (cell - line) / 2.0, ..small }) }
+        if read is .Some(at) {
+            if at < first { return }
+            let i = at - first + shift
+            let x = (i / 7).to_f32() * apart + cell / 2.0
+            let y = top + (i % 7).to_f32() * apart
+            let _ = v.begin("over", native.V_VIEW, native.Style { position: .Absolute, left, top: 0.0, width: wide, height: tall })
+            chart_tip_over(mut v, day_text(days[at - first]), tip, x / wide, y, y + cell, wide, tall)
+            v.close()
+        }
+    }
+}
+
+// What a screen reader says for a week: "December 27: 3, December 28: 5".
+priv fn heat_week(days: Vec<Day>, values: Vec<f64>, first: u64, from: u64, shift: u64, shown: |f64| -> str) -> str {
+    let out = ""
+    for i in from..from + 7 {
+        if i < shift || i - shift >= days.len() { continue }
+        let (day, at) = (days[i - shift], first + i - shift)
+        let text = if at < values.len() && values[at].is_finite() { shown(values[at]) } else { CHART_MISSING.clone() }
+        out.push("${if out.is_empty() { "" } else { ", " }}${MONTHS[(day.month - 1).to_u64()]} ${day.day}: $text")
+    }
+    out
+}
+
+// The days that end with this one.
+fn heat_days(last: Day, all: u64) -> Vec<Day> {
+    let days = Vec.filled<Day>(all, last)
+    for i in 1..all {
+        let after = days[all - i]
+        let month = after.months(-1)
+        days[all - i - 1] = if after.day > 1 { Day { day: after.day - 1, ..after } } else { Day { day: month.length().to_i64(), ..month } }
+    }
+    days
+}
+
+// The place of a day in its column.
+fn heat_row(day: Day) -> u64 { (day.weekday() + 7 - WEEK_START) % 7 }
+
+// Where the name of each month goes: over the first column that begins in it. One that would
+// touch the next, or go over the side, has no name.
+fn heat_months(days: Vec<Day>) -> Vec<(u64, str)> {
+    let out: Vec<(u64, str)> = []
+    if days.is_empty() { return out }
+    let shift = heat_row(days[0])
+    let columns = (shift + days.len() + 6) / 7
+    let month = 0i64
+    for column in 0..columns {
+        let day = days[if column == 0 { 0 } else { column * 7 - shift }]
+        if day.month == month { continue }
+        month = day.month
+        if out.len() == 1 && column - out[0].0 < 3 { out.clear() }
+        if columns - column > 1 || columns == 1 { out.push((column, heat_short(MONTHS[(month - 1).to_u64()]))) }
+    }
+    out
+}
+
+// The first three letters of a name.
+fn heat_short(name: str) -> str {
+    let at = 0u64
+    for _ in 0..3 { if at < name.len() { at += std.text.decode_char(name, at).len } }
+    name[0..at].clone()
+}

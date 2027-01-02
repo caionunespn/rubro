@@ -1,0 +1,122 @@
+namespace app.rubro
+
+@derive(Eq)
+priv enum GaugeSent { Nothing }
+
+priv fn gauge_test_bands() -> Vec<GaugeBand> {
+    [
+        GaugeBand { to: 40.0, name: "Quiet", tone: .Success }
+        GaugeBand { to: 80.0, name: "Take care", tone: .Warning }
+        GaugeBand { to: 120.0, name: "Too loud", tone: .Danger }
+    ]
+}
+
+priv fn draw_gauge_test(s: f64, mut v: native.View<GaugeSent>) {
+    v.col("page", native.Style {}) { v =>
+        gauge(mut v, "plain", "Disk", s, GaugeLook {}, { n => "${chart_number(n)}%" })
+        gauge(mut v, "whole", "Goal", s, GaugeLook { size: 140.0, low: 0.0, high: 100.0, whole: true }, { n => "${chart_number(n)} pts" })
+        gauge(mut v, "banded", "Noise", s, GaugeLook { low: 0.0, high: 120.0, bands: gauge_test_bands() }, { n => "${chart_number(n)} dB" })
+        gauge(mut v, "custom", "Temp", s, GaugeLook { low: -20.0, high: 40.0 }, { n => "${chart_number(n)} C" })
+    }
+}
+
+priv fn on_gauge_test(mut s: f64, move msg: GaugeSent, mut cmds: native.Cmds<GaugeSent>) {
+    let _ = cmds
+    match move msg { .Nothing => { s = 0.0 } }
+}
+
+priv fn gauge_test_app(value: f64, env: native.Env) -> native.Test<f64, GaugeSent> {
+    native.Test.open_in<f64, GaugeSent>(value, env, draw_gauge_test, on_gauge_test)
+}
+
+test "gauge math clamps shares and picks the matching band" {
+    assert gauge_share(50.0, 0.0, 100.0) == 0.5
+    assert gauge_share(-25.0, 0.0, 100.0) == 0.0
+    assert gauge_share(150.0, 0.0, 100.0) == 1.0
+    assert gauge_share(10.0, -20.0, 40.0) == 0.5
+    assert gauge_share(GAP, 0.0, 100.0) == 0.0
+    assert gauge_share(std.f64.INFINITY, 0.0, 100.0) == 0.0
+    assert gauge_share(50.0, 10.0, 10.0) == 0.0
+
+    let (open_start, open_turn) = gauge_turn(false)
+    assert open_start == -0.375 && open_turn == 0.75
+    let (full_start, full_turn) = gauge_turn(true)
+    assert full_start == 0.0 && full_turn == 1.0
+
+    let bands = gauge_test_bands()
+    assert gauge_band([], 50.0) == .None
+    assert gauge_band(bands, GAP) == .None
+    assert gauge_band(bands, 20.0) == .Some(0)
+    assert gauge_band(bands, 40.0) == .Some(0)
+    assert gauge_band(bands, 71.0) == .Some(1)
+    assert gauge_band(bands, 120.0) == .Some(2)
+    assert gauge_band(bands, 200.0) == .Some(2)
+}
+
+test "a gauge shows its value, end labels and arc in normal range" {
+    let t = gauge_test_app(64.0, native.Env { reduce_motion: true })
+    assert t.text("page/plain/middle/value") == "64%"
+    assert !t.has("page/plain/middle/name")
+    assert t.text("page/plain/end0") == "0%"
+    assert t.text("page/plain/end1") == "100%"
+    assert t.has("page/plain/svg/track") && t.has("page/plain/svg/done")
+    assert !t.has("page/plain/svg/ends")
+    assert t.text("page/custom/middle/value") == "64 C"
+    assert t.text("page/custom/end0") == "-20 C"
+    assert t.text("page/custom/end1") == "40 C"
+}
+
+test "a gauge clamps values below low and above high" {
+    let low_at = gauge_test_app(0.0, native.Env { reduce_motion: true })
+    let below = gauge_test_app(-15.0, native.Env { reduce_motion: true })
+    assert !low_at.has("page/plain/svg/done") && !below.has("page/plain/svg/done")
+    assert below.text("page/plain/middle/value") == "-15%"
+
+    let high_at = gauge_test_app(100.0, native.Env { reduce_motion: true })
+    let above = gauge_test_app(150.0, native.Env { reduce_motion: true })
+    assert above.has("page/plain/svg/done")
+    assert above.prop("page/plain/svg/done", "d") == high_at.prop("page/plain/svg/done", "d")
+    assert above.text("page/plain/middle/value") == "150%"
+}
+
+test "a whole gauge draws a full circle without end labels" {
+    let t = gauge_test_app(50.0, native.Env { reduce_motion: true })
+    assert !t.has("page/whole/end0") && !t.has("page/whole/end1")
+    assert t.text("page/whole/middle/value") == "50 pts"
+    assert t.has("page/whole/svg/done")
+    assert t.prop("page/whole/svg/track", "d") != t.prop("page/plain/svg/track", "d")
+}
+
+test "gauge bands show the matching name, tone color and dividers" {
+    let ok = gauge_test_app(30.0, native.Env { reduce_motion: true })
+    let warn = gauge_test_app(71.0, native.Env { reduce_motion: true })
+    let bad = gauge_test_app(140.0, native.Env { reduce_motion: true })
+    assert ok.text("page/banded/middle/name") == "Quiet"
+    assert warn.text("page/banded/middle/name") == "Take care"
+    assert bad.text("page/banded/middle/name") == "Too loud"
+    assert ok.has("page/banded/svg/ends")
+    assert ok.prop("page/banded/middle/name", "color") != warn.prop("page/banded/middle/name", "color")
+    assert warn.prop("page/banded/middle/name", "color") != bad.prop("page/banded/middle/name", "color")
+    assert ok.prop("page/banded/svg/done", "stroke") != bad.prop("page/banded/svg/done", "stroke")
+}
+
+test "a gauge with a non-finite or GAP value shows no value and no fill" {
+    for bad in [GAP, std.f64.INFINITY, std.f64.NEG_INFINITY] {
+        let t = gauge_test_app(bad, native.Env { reduce_motion: true })
+        assert t.text("page/plain/middle/value") == CHART_MISSING
+        assert !t.has("page/plain/svg/done")
+        assert t.text("page/banded/middle/value") == CHART_MISSING
+        assert !t.has("page/banded/middle/name")
+        assert !t.has("page/banded/svg/done")
+    }
+}
+
+test "a screen reader hears the gauge label, value and band" {
+    let t = gauge_test_app(71.0, native.Env {})
+    assert t.prop("page/plain", "accessible") == "true"
+    assert t.prop("page/plain", "accessibilityLabel") == "Disk, 71%"
+    assert t.prop("page/whole", "accessibilityLabel") == "Goal, 71 pts"
+    assert t.prop("page/banded", "accessibilityLabel") == "Noise, 71 dB, Take care"
+    let missing = gauge_test_app(GAP, native.Env {})
+    assert missing.prop("page/banded", "accessibilityLabel") == "Noise, no value"
+}

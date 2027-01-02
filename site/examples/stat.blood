@@ -1,0 +1,31 @@
+namespace app
+
+@derive(Eq, std.Json)
+pub struct State {}
+
+@derive(Eq)
+pub enum Msg { Nothing }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    let _ = cmds
+    s = State {}
+    match move msg { .Nothing => {} }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    let _ = s
+    v.col("page", native.Style {
+        flex: 1.0
+        padding_x: 20.0
+        padding_top: v.env.top + 24.0
+        gap: 16.0
+        background: rubro.theme(v.env.dark).page
+    }) { v =>
+        rubro.card(mut v, "sold") { v =>
+            rubro.stat(mut v, "stat", "Records sold", "512", rubro.StatLook { change: 14.3, note: "since November", values: [273.0, 314.0, 342.0, 385.0, 448.0, 512.0] })
+        }
+        rubro.card(mut v, "wait") { v =>
+            rubro.stat(mut v, "stat", "Days until it arrives", "3.2", rubro.StatLook { change: -8.6, note: "since November", less_is_good: true })
+        }
+    }
+}

@@ -1,0 +1,94 @@
+namespace app.rubro
+
+/// How a `heatmap` looks. `cell` is how tall a line is.
+@derive(Copy)
+pub struct HeatLook {
+    pub cell: f32 = 32.0
+}
+
+/// Values as shades of a color, such as how busy each hour of each day is. `names` are the
+/// columns and each series is a line, with its name at the left:
+/// `rubro.heatmap(mut v, "busy", "Busy hours", ["9", "12", "15"], [rubro.Series { name: "Mon", values: [2.0, 14.0, 9.0] }], s.busy, rubro.HeatLook {}, { n => rubro.chart_number(n) }, { to => .Busy(to) })`.
+///
+/// The mouse, a finger or the arrow keys read a cell. For the days of a year there is
+/// `heat_calendar`. It needs `chart.js` on the page.
+pub fn heatmap<Msg: std.Storable>(mut v: web.View<Msg>, key: str, label: str, names: Vec<str>, series: Vec<Series>, state: ChartState, look: HeatLook, shown: |f64| -> str, send: |ChartState| -> Msg) {
+    let (low, high) = heat_range(series)
+    let empty = low > high
+    let columns = std.num.max(chart_count(series), names.len())
+    let all = if empty { 0 } else { columns * series.len() }
+    let read = state.read(all)
+    let now = if read is .Some(at) { at } else if all > 0 { all - 1 } else { 0 }
+    let title = if all > 0 { heat_title(names, series, now, columns) } else { "" }
+    let value = if all > 0 { heat_value(series, now, columns) } else { GAP }
+    let text = if value.is_finite() { shown(value) } else { CHART_MISSING.clone() }
+    let summary = chart_summary(label, names, series, ChartState {}, shown)
+    let most = 1u64
+    for one in series { most = std.num.max(most, chart_length(one.name)) }
+    let left = "--rubro-chart-left: min(calc(${most}ch + 12px), 30cqw)"
+    v.div(key: key, class: "rubro-heat") { v =>
+        chart_reader(mut v, "near", all, summary, "$title: $text", state, send) { v =>
+            v.attr("data-down", "$columns")
+            v.div(class: "rubro-chart-room rubro-heat-room") { v =>
+                v.attr("style", left)
+                v.div(class: "rubro-chart-plot rubro-heat-cells", decorative: true) { v =>
+                    v.attr("style", "grid-template: repeat(${series.len()}, ${look.cell}px) / repeat($columns, minmax(0, 1fr)); --rubro-heat-gap: ${if columns > 16 { "min(3px, ${25.0 / columns.to_f32()}%)" } else { "3px" }}")
+                    for row in 0..series.len() {
+                        for column in 0..columns {
+                            let at = row * columns + column
+                            let one = heat_value(series, at, columns)
+                            v.el("i", class: heat_class(if one.is_finite() { .Some(heat_level(one, low, high)) } else { .None }, read == .Some(at))) { v => v.attr("data-i", "$at") }
+                        }
+                    }
+                    for row in 0..series.len() {
+                        v.span(class: "rubro-heat-name") { v =>
+                            v.attr("style", "top: ${chart_percent((row.to_f32() + 0.5) / series.len().to_f32())}")
+                            v.text(series[row].name)
+                        }
+                    }
+                    if empty { v.div(class: "rubro-chart-empty") { v => v.text(CHART_EMPTY) } }
+                    if read is .Some(at) {
+                        let (row, column, rows) = ((at / columns).to_f32(), (at % columns).to_f32(), series.len().to_f32())
+                        chart_tip_over(mut v, title, [ChartRow { value: text.clone() }], (column + 0.5) / columns.to_f32(), row / rows, (row + 1.0) / rows)
+                    }
+                }
+                chart_names(mut v, names, ChartPlot { scale: ChartScale.of(0.0, 1.0), all: columns, tall: look.cell, bars: true })
+            }
+        }
+        if !empty { heat_legend(mut v, shown(low), shown(high)) }
+    }
+}
+
+// The class of a cell. Without a level it has no value, and shows only its outline.
+fn heat_class(level: Option<u64>, on: bool) -> str { "rubro-heat-cell ${if level is .Some(n) { "rubro-heat-$n" } else { "rubro-heat-none" }}${if on { " rubro-heat-read" } else { "" }}" }
+
+// What the colors mean, from the lowest to the highest value.
+fn heat_legend<Msg: std.Storable>(mut v: web.View<Msg>, low: str, high: str) {
+    v.div(class: "rubro-heat-scale", decorative: true) { v =>
+        v.span() { v => v.text(low) }
+        for i in 0..5 { v.el("i", class: heat_class(.Some(i), false)) { _ => () } }
+        v.span() { v => v.text(high) }
+    }
+}
+
+// How strong the color of a value is: 0 for the lowest, and then four steps to the highest.
+fn heat_level(value: f64, low: f64, high: f64) -> u64 {
+    if !(value > low) { return if value > 0.0 && low == high { 4 } else { 0 } }
+    std.num.clamp(((value - low) / (high - low) * 4.0).ceil().to_u64(), 1, 4)
+}
+
+// The lowest and the highest value of all lines.
+fn heat_range(series: Vec<Series>) -> (f64, f64) {
+    let rows: Vec<Vec<f64>> = []
+    for one in series { rows.push(one.values.clone()) }
+    chart_span(rows, GAP, false)
+}
+
+// What a screen reader says for a cell, and what is over its value: "Mon, 12".
+fn heat_title(names: Vec<str>, series: Vec<Series>, at: u64, columns: u64) -> str { "${series[at / columns].name}, ${chart_title(names, at % columns)}" }
+
+// The value of a cell, or nothing.
+fn heat_value(series: Vec<Series>, at: u64, columns: u64) -> f64 {
+    let (row, column) = (at / columns, at % columns)
+    if column < series[row].values.len() { series[row].values[column] } else { GAP }
+}

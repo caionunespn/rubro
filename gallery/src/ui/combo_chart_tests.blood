@@ -1,0 +1,121 @@
+namespace app.rubro
+
+const COMBO_NAMES: [str; 5] = ["Jan", "Feb", "Mar", "Apr", "May"]
+
+@derive(Eq)
+priv enum ComboChartSent { To(ChartState) }
+
+priv fn combo_test_names() -> Vec<str> { COMBO_NAMES.to_vec() }
+
+priv fn combo_test_bars() -> Vec<Series> {
+    [Series { name: "Sold", values: [12.0, 18.0, GAP, 30.0, 26.0] }]
+}
+
+priv fn combo_test_lines() -> Vec<Series> {
+    [Series { name: "Plan", values: [15.0, 20.0, 25.0, 80.0, 40.0] }]
+}
+
+priv fn draw_combo_test(s: ChartState, mut v: native.View<ComboChartSent>) {
+    v.col("page", native.Style {}) { v =>
+        combo_chart(mut v, "plan", "Sales", combo_test_names(), combo_test_bars(), combo_test_lines(), s, ComboLook { width: 346.0 }, { n => chart_number(n) }, { to => .To(to) })
+        combo_chart(mut v, "stacked", "Parts", ["Q1", "Q2"], [Series { name: "In", values: [10.0, 20.0] }, Series { name: "Extra", values: [15.0, 25.0] }], [Series { name: "Goal", values: [30.0, 50.0] }], s, ComboLook { width: 346.0, stacked: true, bend: .Straight }, { n => chart_number(n) }, { to => .To(to) })
+        combo_chart(mut v, "none", "Nothing", [], [Series { name: "Sold", values: [GAP] }], [Series { name: "Plan", values: [GAP] }], s, ComboLook { width: 346.0 }, { n => chart_number(n) }, { to => .To(to) })
+    }
+}
+
+priv fn on_combo_test(mut s: ChartState, move msg: ComboChartSent, mut cmds: native.Cmds<ComboChartSent>) {
+    let _ = cmds
+    match move msg { .To(to) => { s = to } }
+}
+
+priv fn combo_test_app(s: ChartState) -> native.Test<ChartState, ComboChartSent> {
+    native.Test.open<ChartState, ComboChartSent>(s, draw_combo_test, on_combo_test)
+}
+
+test "a combo chart draws bars and lines together on a shared scale" {
+    let t = combo_test_app(ChartState {})
+    assert t.has("page/plan/plot/drawing/area/bars/bar0")
+    assert t.has("page/plan/plot/drawing/area/lines/svg/edge0")
+    assert t.has("page/plan/plot/drawing/area/lines/svg/line0")
+    assert t.has("page/plan/plot/drawing/area/dot0")
+    assert t.text("page/plan/plot/drawing/tick4") == "80"
+    assert t.has("page/stacked/plot/drawing/area/bars/bar0")
+    assert t.has("page/stacked/plot/drawing/area/bars/bar1")
+    assert t.has("page/stacked/plot/drawing/area/lines/svg/line0")
+    assert t.has("page/stacked/plot/drawing/area/dot0")
+}
+
+test "a press on a combo chart reads both bar and line series, and a second closes it" {
+    let t = combo_test_app(ChartState {})
+    assert !t.has("page/plan/plot/drawing/area/tip")
+    t.tap("page/plan/plot/at1")
+    assert t.app.state.at == .Some(1)
+    assert t.text("page/plan/plot/drawing/area/tip/box/title") == "Feb"
+    assert t.text("page/plan/plot/drawing/area/tip/box/r0/value") == "18"
+    assert t.text("page/plan/plot/drawing/area/tip/box/r0/name") == "Sold"
+    assert t.text("page/plan/plot/drawing/area/tip/box/r1/value") == "20"
+    assert t.text("page/plan/plot/drawing/area/tip/box/r1/name") == "Plan"
+    t.tap("page/plan/plot/at2")
+    assert t.text("page/plan/plot/drawing/area/tip/box/title") == "Mar"
+    assert t.text("page/plan/plot/drawing/area/tip/box/r0/value") == "–"
+    assert t.text("page/plan/plot/drawing/area/tip/box/r1/value") == "25"
+    t.tap("page/plan/plot/at2")
+    assert t.app.state.at == .None
+    assert !t.has("page/plan/plot/drawing/area/tip")
+}
+
+test "a drag on a combo chart reads points and cancel restores from" {
+    let t = combo_test_app(ChartState { at: .Some(0) })
+    t.drag("page/plan/plot/at1", 134.0, 0.0, 200.0)
+    assert t.app.state.at == .Some(3)
+    t.drag("page/plan/plot/at1", 900.0, 0.0, 200.0)
+    assert t.app.state.at == .Some(4)
+    t.press("page/plan/plot/at1")
+    t.move_by("page/plan/plot/at1", 71.0, 0.0, 100.0)
+    assert t.app.state.at == .Some(2)
+    t.cancel("page/plan/plot/at1")
+    assert t.app.state.at == .Some(4)
+}
+
+test "the combo chart legend toggles bar or line series, and never hides the last one" {
+    let t = combo_test_app(ChartState {})
+    t.tap("page/plan/legend/s0")
+    assert !t.app.state.shows(0) && t.app.state.shows(1)
+    assert !t.has("page/plan/plot/drawing/area/bars/bar0")
+    assert t.has("page/plan/plot/drawing/area/lines/svg/line0") && t.has("page/plan/plot/drawing/area/dot0")
+    assert t.prop("page/plan/legend/s0", "accessibilityState").contains("false")
+    t.tap("page/plan/legend/s1")
+    assert t.app.state.shows(1)
+
+    t.tap("page/plan/legend/s0")
+    t.tap("page/plan/legend/s1")
+    assert t.app.state.shows(0) && !t.app.state.shows(1)
+    assert t.has("page/plan/plot/drawing/area/bars/bar0")
+    assert !t.has("page/plan/plot/drawing/area/lines/svg/line0") && !t.has("page/plan/plot/drawing/area/dot0")
+    assert t.text("page/plan/plot/drawing/tick3") == "30" && !t.has("page/plan/plot/drawing/tick4")
+    t.tap("page/plan/legend/s0")
+    assert t.app.state.shows(0)
+
+    // With two bar series, the line sits at bit 2 in the legend.
+    let multi = combo_test_app(ChartState {})
+    multi.tap("page/stacked/legend/s2")
+    assert !multi.app.state.shows(2)
+    assert multi.has("page/stacked/plot/drawing/area/bars/bar0") && multi.has("page/stacked/plot/drawing/area/bars/bar1")
+    assert !multi.has("page/stacked/plot/drawing/area/lines/svg/line0") && !multi.has("page/stacked/plot/drawing/area/dot0")
+}
+
+test "a combo chart without values says No data and ignores out-of-range selection" {
+    let t = combo_test_app(ChartState { at: .Some(9) })
+    assert t.text("page/none/plot/drawing/area/empty") == "No data"
+    assert !t.has("page/none/plot/at0")
+    assert !t.has("page/plan/plot/drawing/area/tip")
+    assert t.prop("page/plan/plot", "height") == "232.0"
+    assert t.prop("page/none/plot", "height") == "200.0"
+}
+
+test "a screen reader hears the combo chart summary and point labels" {
+    let t = combo_test_app(ChartState {})
+    assert t.prop("page/plan/plot/summary", "accessibilityRole") == "image"
+    assert t.prop("page/plan/plot/summary", "accessibilityLabel") == "Sales. Sold: lowest 12 (Jan), highest 30 (Apr), last 26 (May). Plan: lowest 15 (Jan), highest 80 (Apr), last 40 (May)"
+    assert t.prop("page/plan/plot/at2", "accessibilityLabel") == "Mar. Sold: no value, Plan: 25"
+}

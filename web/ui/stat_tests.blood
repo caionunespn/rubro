@@ -1,0 +1,66 @@
+namespace app.rubro
+
+priv fn stat_html(name: str, value: str, look: StatLook) -> str {
+    html_of({ v => stat(mut v, "sold", name, value, look) })
+}
+
+test "stat_tone and stat_percent classify and format changes" {
+    assert stat_tone(14.3, false) == .Success
+    assert stat_tone(14.3, true) == .Danger
+    assert stat_tone(-8.2, false) == .Danger
+    assert stat_tone(-8.2, true) == .Success
+    assert stat_tone(0.0, false) == .Neutral
+    assert stat_tone(0.0, true) == .Neutral
+    assert stat_tone(0.04, false) == .Neutral
+    assert stat_tone(-0.04, true) == .Neutral
+
+    assert stat_percent(14.3) == "14.3%"
+    assert stat_percent(-8.26) == "8.3%"
+    assert stat_percent(0.0) == "0%"
+    assert stat_percent(-0.04) == "0%"
+    assert stat_percent(1234.5) == "1,234.5%"
+}
+
+test "a positive or negative stat shows its arrow, tone and screen reader direction" {
+    let up = stat_html("Sales", "512", StatLook { change: 14.3, note: "since November" })
+    assert up.contains("<div>Sales</div>") && up.contains("rubro-stat-value\">512<")
+    assert up.contains("class=\"rubro-stat-change rubro-stat-moved rubro-tone-success\"")
+    assert up.contains("<span aria-hidden=\"true\">↑ </span><span class=\"rubro-unseen\">up</span>14.3%")
+    assert up.contains("<span>since November</span>")
+
+    let up_bad = stat_html("Wait time", "12s", StatLook { change: 5.5, less_is_good: true })
+    assert up_bad.contains("class=\"rubro-stat-change rubro-stat-moved rubro-tone-danger\"")
+    assert up_bad.contains("<span aria-hidden=\"true\">↑ </span><span class=\"rubro-unseen\">up</span>5.5%")
+
+    let down = stat_html("Churn", "42", StatLook { change: -8.26 })
+    assert down.contains("class=\"rubro-stat-change rubro-stat-moved rubro-tone-danger\"")
+    assert down.contains("<span aria-hidden=\"true\">↓ </span><span class=\"rubro-unseen\">down</span>8.3%")
+
+    let down_good = stat_html("Errors", "3", StatLook { change: -20.0, less_is_good: true })
+    assert down_good.contains("class=\"rubro-stat-change rubro-stat-moved rubro-tone-success\"")
+    assert down_good.contains("<span aria-hidden=\"true\">↓ </span><span class=\"rubro-unseen\">down</span>20%")
+}
+
+test "a zero or missing stat change stays neutral and note is optional" {
+    for zero in [
+        stat_html("Uptime", "99%", StatLook { change: 0.0, note: "unchanged" })
+        stat_html("Drift", "1.0", StatLook { change: -0.04 })
+    ] {
+        assert zero.contains("<span class=\"rubro-stat-change\">0%</span>")
+        assert !zero.contains("rubro-stat-moved") && !zero.contains("rubro-tone-") && !zero.contains("↑") && !zero.contains("↓") && !zero.contains("rubro-unseen")
+    }
+
+    let plain = stat_html("Users", "1,200", StatLook {})
+    assert !plain.contains("rubro-stat-change") && plain.contains("<div class=\"rubro-stat-under\"></div>")
+
+    let noted = stat_html("Active", "80", StatLook { note: "right now" })
+    assert !noted.contains("rubro-stat-change") && noted.contains("<span>right now</span>")
+}
+
+test "a stat draws a decorative sparkline only when values are given" {
+    assert !stat_html("Users", "1,200", StatLook {}).contains("rubro-spark-svg")
+
+    let with_spark = stat_html("Sales", "512", StatLook { values: [3.0, 5.0, 4.0, 9.0] })
+    assert with_spark.contains("rubro-spark-svg") && with_spark.contains("rubro-spark-line") && with_spark.contains("aria-hidden=\"true\"")
+    assert !with_spark.contains("role=\"img\"")
+}

@@ -1,0 +1,176 @@
+namespace app.rubro
+
+/// A dot of a `scatter_chart`. With a `size` it is a bubble, whose area shows a third number.
+/// `name` is the title of what it says.
+pub struct Dot {
+    pub x: f64
+    pub y: f64
+    pub size: f64 = GAP
+    pub name: str = ""
+}
+
+/// The dots of one color.
+pub struct Cloud {
+    pub name: str
+    pub dots: Vec<Dot>
+}
+
+/// How a `scatter_chart` looks. `height` is that of the drawing, without the numbers and the
+/// legend. `x_name` and `y_name` say what the two axes are.
+pub struct ScatterLook {
+    pub width: f32
+    pub height: f32 = 220.0
+    pub x_name: str = ""
+    pub y_name: str = ""
+}
+
+/// How two numbers go together, such as the year and the price of a record. `across` writes a
+/// value of the axis that goes to the right, and `up` one of the axis that goes up:
+/// `rubro.scatter_chart(mut v, "prices", "Prices", [rubro.Cloud { name: "Samba", dots: [rubro.Dot { x: 1972.0, y: 180.0 }] }], s.prices, rubro.ScatterLook { width: v.env.width - 40.0, x_name: "Year", y_name: "Price" }, { x => "${x.to_u64()}" }, { y => rubro.chart_number(y) }, { to => .Prices(to) })`.
+///
+/// A press on a dot reads it, and a press on a name of the legend hides its cloud. It is for up
+/// to a few hundred dots.
+pub fn scatter_chart<Msg: std.Storable>(mut v: native.View<Msg>, key: str, label: str, clouds: Vec<Cloud>, state: ChartState, look: ScatterLook, across: |f64| -> str, up: |f64| -> str, send: |ChartState| -> Msg) {
+    chart_begin(mut v, key, native.Style { width: look.width })
+    defer v.close()
+    if v.skips() { return }
+    let t = theme(v.env.dark)
+    let ((x_low, x_high), (y_low, y_high)) = scatter_ends(clouds, state)
+    let empty = x_low > x_high
+    let (xs, ys) = (ChartScale.of(x_low, x_high), ChartScale.of(y_low, y_high))
+    let left = if empty { 0.0 } else { chart_left(ys, v.env.font_scale, up) }
+    let p = ChartPlot { scale: ys, all: xs.steps() + 1, left, wide: std.num.max(look.width - left - 6.0, 1.0), tall: look.height, inset: 0.0 }
+    let line = 16.0 * v.env.font_scale
+    let over = if look.y_name.is_empty() { 8.0 } else { line + 12.0 }
+    let numbers: Vec<str> = []
+    if !empty { for i in 0..p.all { numbers.push(across(xs.tick(i))) } }
+
+    let _ = v.begin("plot", native.V_VIEW, native.Style { height: over + p.tall + (if empty { 0.0 } else { 12.0 + line }) + (if look.x_name.is_empty() { 0.0 } else { 4.0 + line }) })
+    let _ = v.begin("summary", native.V_VIEW, native.Style { position: .Absolute, left: 0.0, top: 0.0, width: look.width, height: over + p.tall })
+    v.role(.Image)
+    v.label(if empty { "$label. $CHART_EMPTY" } else { scatter_summary(label, clouds, state, look.x_name, look.y_name, (across(x_low), across(x_high)), (up(y_low), up(y_high))) })
+    v.close()
+    chart_drawing(mut v, "drawing", native.Style { position: .Absolute, left: 0.0, top: over, width: look.width, height: p.tall }) { v =>
+        chart_grid(mut v, p, !empty, up)
+        if !empty { for i in 0..p.all { v.space("up$i", native.Style { position: .Absolute, left: p.left + p.x(i) - 0.5, top: 0.0, width: 1.0, height: p.tall, background: t.line }) } }
+        chart_names(mut v, numbers, p)
+        let small = native.Style { font: text_font(mut v), position: .Absolute, left: 0.0, width: look.width - 6.0, font_size: 12.0, line_height: 16.0, weight: .Medium, color: t.soft }
+        if !look.y_name.is_empty() { v.lines("y_name", look.y_name, 1, native.Style { top: -line - 6.0, ..small }) }
+        if !look.x_name.is_empty() { v.lines("x_name", look.x_name, 1, native.Style { top: p.tall + (if empty { 4.0 } else { 16.0 + line }), text_align: .Right, ..small }) }
+        if empty { v.text("empty", CHART_EMPTY, native.Style { top: p.tall / 2.0 - 10.0, text_align: .Center, ..small }) }
+    }
+    if !empty { scatter_shapes(mut v, clouds, state, look, p, xs, over, across, up, send) }
+    v.close()
+    let titles: Vec<str> = []
+    for cloud in clouds { titles.push(cloud.name.clone()) }
+    chart_legend(mut v, titles, state, send)
+}
+
+// The dots, each of which a finger and a screen reader find, and what one of them says.
+priv fn scatter_shapes<Msg: std.Storable>(mut v: native.View<Msg>, clouds: Vec<Cloud>, state: ChartState, look: ScatterLook, p: ChartPlot, xs: ChartScale, over: f32, across: |f64| -> str, up: |f64| -> str, send: |ChartState| -> Msg) {
+    let t = theme(v.env.dark)
+    let dots = scatter_dots(clouds)
+    let most = scatter_most(clouds)
+    let read = state.read(dots.len())
+    let places: Vec<ChartPoint> = []
+    for (c, i) in dots {
+        let dot = clouds[c].dots[i].clone()
+        places.push(if state.shows(c) && dot.whole() { ChartPoint { x: xs.share(dot.x) * p.wide, y: p.y(dot.y) } } else { ChartPoint { x: 0.0, y: std.f32.NAN } })
+    }
+    let _ = v.begin("dots", native.V_VIEW, native.Style { position: .Absolute, left: p.left, top: over, width: p.wide, height: p.tall })
+    for k in scatter_order(clouds, dots) {
+        if !places[k].y.is_finite() { continue }
+        let (c, i) = dots[k]
+        let on = read == .Some(k)
+        let round = clouds[c].dots[i].round(most)
+        let _ = v.begin("at$k", native.V_VIEW, native.Style { position: .Absolute, left: places[k].x - round, top: places[k].y - round, width: round * 2.0, height: round * 2.0, radius: round * std.num.min(t.round, 1.0), background: chart_color(v.env.dark, c).fade(0.8), border_width: if on { 2.0 } else { 1.0 }, border_color: if on { t.ink } else { t.card }, opacity: if on || read.is_none() { 1.0 } else { 0.4 }, press_area: scatter_room(places, k, round) })
+        v.on_press(send(state.press(k)))
+        v.role(.Button)
+        if !v.skips() { v.label("${scatter_title(clouds, c, i)}. ${if look.x_name.is_empty() { "x" } else { look.x_name.clone() }}: ${across(clouds[c].dots[i].x)}, ${if look.y_name.is_empty() { "y" } else { look.y_name.clone() }}: ${up(clouds[c].dots[i].y)}") }
+        v.selected(on)
+        v.close()
+    }
+    v.close()
+    if read is .Some(k) {
+        if !places[k].y.is_finite() { return }
+        let (c, i) = dots[k]
+        let round = clouds[c].dots[i].round(most)
+        let rows: Vec<ChartRow> = [ChartRow { value: up(clouds[c].dots[i].y), name: look.y_name.clone(), color: chart_color(v.env.dark, c) }, ChartRow { value: across(clouds[c].dots[i].x), name: look.x_name.clone() }]
+        chart_drawing(mut v, "read", native.Style { position: .Absolute, left: p.left, top: over, width: p.wide, height: p.tall }) { v => chart_tip_over(mut v, scatter_title(clouds, c, i), rows, places[k].x / p.wide, places[k].y - round, places[k].y + round, p.wide, p.tall) }
+    }
+}
+
+// How far from a dot a finger still finds it: half the way to the nearest one.
+priv fn scatter_room(places: Vec<ChartPoint>, k: u64, round: f32) -> f32 {
+    let near = 60.0f32
+    for o in 0..places.len() {
+        if o == k || !places[o].y.is_finite() { continue }
+        let (x, y) = (places[o].x - places[k].x, places[o].y - places[k].y)
+        near = std.num.min(near, (x * x + y * y).sqrt())
+    }
+    std.num.clamp(near / 2.0 - round, 2.0, 20.0)
+}
+
+// The two axes. They need no zero, as a dot is a place and not a size. The first value of each
+// is above the second if there are no dots to show.
+fn scatter_ends(clouds: Vec<Cloud>, state: ChartState) -> ((f64, f64), (f64, f64)) {
+    let (xs, ys): (Vec<f64>, Vec<f64>) = ([], [])
+    for c in 0..clouds.len() {
+        if !state.shows(c) { continue }
+        for dot in clouds[c].dots {
+            if !dot.whole() { continue }
+            xs.push(dot.x)
+            ys.push(dot.y)
+        }
+    }
+    (chart_range(xs), chart_range(ys))
+}
+
+fn Dot.whole(d: Dot) -> bool { d.x.is_finite() && d.y.is_finite() }
+
+// How far a dot goes from its middle. The area of a bubble shows its size, as the eye compares
+// areas, and `most` is the size of the largest.
+fn Dot.round(d: Dot, most: f64) -> f32 {
+    if !(most > 0.0) { return 5.0 }
+    if d.size > 0.0 { std.num.max((d.size / most).to_f32().sqrt() * 20.0, 4.0) } else { 4.0 }
+}
+
+// The size of the largest bubble, or 0 if there is none.
+fn scatter_most(clouds: Vec<Cloud>) -> f64 {
+    let most = 0.0
+    for cloud in clouds { for dot in cloud.dots { if dot.size.is_finite() && dot.size > most { most = dot.size } } }
+    most
+}
+
+// The cloud and the place in it of each dot, in the order of the keys.
+fn scatter_dots(clouds: Vec<Cloud>) -> Vec<(u64, u64)> {
+    let out: Vec<(u64, u64)> = []
+    for c in 0..clouds.len() { for i in 0..clouds[c].dots.len() { out.push((c, i)) } }
+    out
+}
+
+// What a screen reader says for the chart: its name, how many dots each cloud has, and where
+// the axes begin and end.
+fn scatter_summary(label: str, clouds: Vec<Cloud>, state: ChartState, x_name: str, y_name: str, x: (str, str), y: (str, str)) -> str {
+    let out = label.clone()
+    for c in 0..clouds.len() { if state.shows(c) { out.push(". ${clouds[c].name}: ${clouds[c].dots.len()}") } }
+    out.push(". ${if x_name.is_empty() { "x" } else { x_name.clone() }}: ${x.0} – ${x.1}")
+    out.push(". ${if y_name.is_empty() { "y" } else { y_name.clone() }}: ${y.0} – ${y.1}")
+    out
+}
+
+// What is over the values of a dot: its name, or that of its cloud.
+fn scatter_title(clouds: Vec<Cloud>, c: u64, i: u64) -> str { if clouds[c].dots[i].name.is_empty() { clouds[c].name.clone() } else { clouds[c].dots[i].name.clone() } }
+
+// The large ones first, so the small ones are over them.
+fn scatter_order(clouds: Vec<Cloud>, dots: Vec<(u64, u64)>) -> Vec<u64> {
+    let order: Vec<u64> = []
+    for k in 0..dots.len() { order.push(k) }
+    if scatter_most(clouds) > 0.0 {
+        order.sort_by { a, b =>
+            let (one, two) = (clouds[dots[a].0].dots[dots[a].1].round(1.0), clouds[dots[b].0].dots[dots[b].1].round(1.0))
+            if one > two { .Less } else if one < two { .Greater } else { .Equal }
+        }
+    }
+    order
+}

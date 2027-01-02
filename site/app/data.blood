@@ -59,6 +59,7 @@ pub struct Words {
     pub live_web: str
     pub no_script: str
     pub fresh: str
+    pub charts: str
     pub footer: str
     pub apart: str
     pub repo: str
@@ -87,6 +88,7 @@ pub struct Component {
     pub name: str
     pub title: str
     pub about: str
+    pub group: str
     pub fresh: bool
 }
 

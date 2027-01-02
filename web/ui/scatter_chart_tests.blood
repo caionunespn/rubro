@@ -1,0 +1,114 @@
+namespace app.rubro
+
+priv fn scatter_clouds() -> Vec<Cloud> {
+    [
+        Cloud { name: "Samba", dots: [Dot { x: 10.0, y: 180.0, size: 4.0, name: "Cartola" }, Dot { x: 20.0, y: 240.0, size: 16.0 }] }
+        Cloud { name: "Jazz", dots: [Dot { x: GAP, y: 90.0 }, Dot { x: 30.0, y: 120.0, size: 1.0, name: "Miles" }] }
+    ]
+}
+
+// The dot that is read, from 1, or 0 for none, and what is hidden.
+priv fn scatter_told(to: ChartState) -> Sent { .Moved(if to.at is .Some(at) { at + 1 } else { 0 }, to.hidden) }
+
+priv fn draw_scatter(s: ChartState, mut v: web.View<Sent>) {
+    scatter_chart(mut v, "prices", "Prices", scatter_clouds(), s, ScatterLook { x_name: "Minutes", y_name: "Price" }, { x => chart_number(x) }, { y => chart_number(y) }, { to => scatter_told(to) })
+}
+
+priv fn scatter_html(s: ChartState) -> str { html_of({ v => draw_scatter(s, mut v) }) }
+
+test "scatter dots need two finite coordinates" {
+    assert (Dot { x: 10.0, y: 20.0 }).whole()
+    assert !(Dot { x: GAP, y: 20.0 }).whole()
+    assert !(Dot { x: 10.0, y: GAP }).whole()
+    assert !(Dot { x: std.f64.INFINITY, y: 20.0 }).whole()
+    assert !(Dot { x: 10.0, y: std.f64.NEG_INFINITY }).whole()
+}
+
+test "scatter dots keep a fixed radius, and bubbles scale by area" {
+    let plain = Dot { x: 1.0, y: 2.0 }
+    assert plain.round(0.0) == 5.0
+    assert plain.round(-4.0) == 5.0
+    assert plain.round(16.0) == 4.0
+    assert (Dot { x: 1.0, y: 2.0, size: 16.0 }).round(16.0) == 20.0
+    assert (Dot { x: 1.0, y: 2.0, size: 4.0 }).round(16.0) == 10.0
+    assert (Dot { x: 1.0, y: 2.0, size: 1.0 }).round(16.0) == 5.0
+    assert (Dot { x: 1.0, y: 2.0, size: 0.1 }).round(16.0) == 4.0
+    assert (Dot { x: 1.0, y: 2.0, size: 0.0 }).round(16.0) == 4.0
+    assert scatter_most(scatter_clouds()) == 16.0
+    assert scatter_most([Cloud { name: "Plain", dots: [Dot { x: 1.0, y: 2.0 }, Dot { x: 3.0, y: 4.0, size: std.f64.INFINITY }] }]) == 0.0
+}
+
+test "scatter ends, dot list, bubble order and titles follow the clouds" {
+    let clouds = scatter_clouds()
+    let ((x_low, x_high), (y_low, y_high)) = scatter_ends(clouds, ChartState {})
+    assert x_low == 10.0 && x_high == 30.0 && y_low == 120.0 && y_high == 240.0
+    let ((hx_low, hx_high), (hy_low, hy_high)) = scatter_ends(clouds, ChartState { hidden: 1 })
+    assert hx_low == 30.0 && hx_high == 30.0 && hy_low == 120.0 && hy_high == 120.0
+    let ((ex_low, ex_high), (ey_low, ey_high)) = scatter_ends([Cloud { name: "Empty", dots: [Dot { x: GAP, y: 1.0 }] }], ChartState {})
+    assert ex_low > ex_high && ey_low > ey_high
+
+    let dots = scatter_dots(clouds)
+    assert dots.len() == 4
+    assert dots[0].0 == 0 && dots[0].1 == 0
+    assert dots[1].0 == 0 && dots[1].1 == 1
+    assert dots[2].0 == 1 && dots[2].1 == 0
+    assert dots[3].0 == 1 && dots[3].1 == 1
+    assert scatter_order(clouds, dots) == [1, 0, 3, 2]
+    let plain: Vec<Cloud> = [Cloud { name: "A", dots: [Dot { x: 1.0, y: 2.0 }, Dot { x: 3.0, y: 4.0 }] }]
+    assert scatter_order(plain, scatter_dots(plain)) == [0, 1]
+    assert scatter_title(clouds, 0, 0) == "Cartola"
+    assert scatter_title(clouds, 0, 1) == "Samba"
+}
+
+test "a scatter dot that is read shows its x and y values, and large bubbles draw first" {
+    let none = scatter_html(ChartState {})
+    assert !none.contains("rubro-chart-tip") && !none.contains("data-i=\"2\"")
+    let after_big = none.split("data-i=\"1\"")
+    assert after_big.len() == 2 && after_big[1].contains("data-i=\"0\"")
+    let after_mid = after_big[1].split("data-i=\"0\"")
+    assert after_mid.len() == 2 && after_mid[1].contains("data-i=\"3\"")
+
+    let named = scatter_html(ChartState { at: .Some(0) })
+    assert named.contains("data-at=\"0\"") && named.contains("rubro-scatter-pale") && named.contains("rubro-scatter-read")
+    assert named.contains("rubro-chart-tip-name\">Cartola<")
+    assert named.contains("<strong>180</strong><span>Price</span>") && named.contains("<strong>10</strong><span>Minutes</span>")
+
+    let fallback = scatter_html(ChartState { at: .Some(1) })
+    assert fallback.contains("rubro-chart-tip-name\">Samba<")
+    assert fallback.contains("<strong>240</strong><span>Price</span>") && fallback.contains("<strong>20</strong><span>Minutes</span>")
+}
+
+// In this order: a key, the focus, its end, `chart.js`, and the two names of the legend.
+test "the keys and the script read a scatter dot, and the legend hides a cloud, but never the last one" {
+    assert sent_with("1", { _, v => draw_scatter(ChartState {}, mut v) }) == [.Moved(2, 0), .Moved(4, 0), .Moved(0, 0), .Moved(2, 0), .Moved(0, 1), .Moved(0, 2)]
+    assert sent_with("9", { _, v => draw_scatter(ChartState { at: .Some(1), hidden: 1 }, mut v) }) == [.Moved(2, 1), .Moved(0, 1), .Moved(0, 1), .Moved(2, 0), .Moved(2, 1)]
+}
+
+test "a hidden scatter cloud is not drawn, and the legend says so" {
+    let html = scatter_html(ChartState { hidden: 1 })
+    assert !html.contains("data-i=\"0\"") && !html.contains("data-i=\"1\"") && html.contains("data-i=\"3\"")
+    assert times(html, "aria-checked=\"false\"") == 1 && times(html, "aria-checked=\"true\"") == 1
+    assert !scatter_html(ChartState { at: .Some(0), hidden: 1 }).contains("rubro-chart-tip")
+}
+
+test "scatter axis names appear only when given, and a screen reader hears summary and dot" {
+    let html = scatter_html(ChartState { at: .Some(0) })
+    assert html.contains("rubro-scatter-name\" aria-hidden=\"true\">Price<") && html.contains("rubro-scatter-name rubro-scatter-across\" aria-hidden=\"true\">Minutes<")
+    assert html.contains("aria-label=\"Prices. Samba: 2. Jazz: 2. Minutes: 10 – 30. Price: 120 – 240\"")
+    assert html.contains("aria-valuetext=\"Cartola. Minutes: 10, Price: 180\"")
+    assert scatter_html(ChartState { at: .Some(1) }).contains("aria-valuetext=\"Samba. Minutes: 20, Price: 240\"")
+
+    let plain = html_of({ v => scatter_chart(mut v, "plain", "Plain", [Cloud { name: "Samba", dots: [Dot { x: 10.0, y: 180.0 }] }], ChartState {}, ScatterLook {}, { x => chart_number(x) }, { y => chart_number(y) }, { to => scatter_told(to) }) })
+    assert !plain.contains("rubro-scatter-name")
+    assert plain.contains("aria-label=\"Plain. Samba: 1. x: 10 – 10. y: 180 – 180\"")
+    assert plain.contains("aria-valuetext=\"Samba. x: 10, y: 180\"")
+}
+
+test "a scatter chart without values says so, and ignores out-of-range or missing dots" {
+    let empty = html_of({ v => scatter_chart(mut v, "none", "Nothing", [Cloud { name: "Samba", dots: [Dot { x: GAP, y: 10.0 }, Dot { x: 10.0, y: GAP }] }], ChartState {}, ScatterLook {}, { x => chart_number(x) }, { y => chart_number(y) }, { to => scatter_told(to) }) })
+    assert empty.contains(">$CHART_EMPTY<") && !empty.contains("type=\"range\"") && empty.contains("rubro-unseen\">Nothing. $CHART_EMPTY<")
+    let zero = html_of({ v => scatter_chart(mut v, "zero", "Zero", [], ChartState {}, ScatterLook {}, { x => chart_number(x) }, { y => chart_number(y) }, { to => scatter_told(to) }) })
+    assert zero.contains(">$CHART_EMPTY<") && !zero.contains("type=\"range\"")
+    assert !scatter_html(ChartState { at: .Some(9) }).contains("rubro-chart-tip")
+    assert !scatter_html(ChartState { at: .Some(2) }).contains("rubro-chart-tip")
+}

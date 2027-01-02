@@ -1,0 +1,19 @@
+.rubro-scatter { position: absolute; inset: 0; }
+.rubro-scatter-line { position: absolute; inset-block: 0; width: 1px; margin-left: -0.5px; background: var(--rubro-line); }
+.rubro-scatter-dot {
+  position: absolute;
+  aspect-ratio: 1;
+  border: 1px solid var(--rubro-card);
+  border-radius: calc(50% * min(1, var(--rubro-round)));
+  background: color-mix(in srgb, var(--rubro-chart-color) 80%, transparent);
+  translate: -50% -50%;
+}
+.rubro-scatter-pale > .rubro-scatter-dot:not(.rubro-scatter-read) { opacity: 0.4; }
+.rubro-scatter-read { border: 2px solid var(--rubro-ink); }
+.rubro-scatter-name { padding: 8px 6px 0 0; font-weight: 500; }
+.rubro-scatter-across { padding-top: 4px; text-align: right; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .rubro-scatter-dot { animation: rubro-scatter-come 0.4s cubic-bezier(0.3, 0, 0.1, 1); }
+}
+@keyframes rubro-scatter-come { from { scale: 0; } }

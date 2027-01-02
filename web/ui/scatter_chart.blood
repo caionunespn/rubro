@@ -1,0 +1,161 @@
+namespace app.rubro
+
+/// A dot of a `scatter_chart`. With a `size` it is a bubble, whose area shows a third number.
+/// `name` is the title of what it says.
+pub struct Dot {
+    pub x: f64
+    pub y: f64
+    pub size: f64 = GAP
+    pub name: str = ""
+}
+
+/// The dots of one color.
+pub struct Cloud {
+    pub name: str
+    pub dots: Vec<Dot>
+}
+
+/// How a `scatter_chart` looks. `height` is that of the drawing, without the numbers and the
+/// legend. `x_name` and `y_name` say what the two axes are.
+pub struct ScatterLook {
+    pub height: f32 = 220.0
+    pub x_name: str = ""
+    pub y_name: str = ""
+}
+
+/// How two numbers go together, such as the year and the price of a record. `across` writes a
+/// value of the axis that goes to the right, and `up` one of the axis that goes up:
+/// `rubro.scatter_chart(mut v, "prices", "Prices", [rubro.Cloud { name: "Samba", dots: [rubro.Dot { x: 1972.0, y: 180.0 }] }], s.prices, rubro.ScatterLook { x_name: "Year", y_name: "Price" }, { x => "${x.to_u64()}" }, { y => rubro.chart_number(y) }, { to => .Prices(to) })`.
+///
+/// The mouse, a finger or the arrow keys read a dot, and a press on a name of the legend hides
+/// its cloud. It is for up to a few hundred dots, and it needs `chart.js` on the page.
+pub fn scatter_chart<Msg: std.Storable>(mut v: web.View<Msg>, key: str, label: str, clouds: Vec<Cloud>, state: ChartState, look: ScatterLook, across: |f64| -> str, up: |f64| -> str, send: |ChartState| -> Msg) {
+    let ((x_low, x_high), (y_low, y_high)) = scatter_ends(clouds, state)
+    let empty = x_low > x_high
+    let (xs, ys) = (ChartScale.of(x_low, x_high), ChartScale.of(y_low, y_high))
+    let p = ChartPlot { scale: ys, all: if empty { 0 } else { xs.steps() + 1 }, tall: look.height, bars: false }
+    let dots = scatter_dots(clouds)
+    let all = if empty { 0 } else { dots.len() }
+    let read = state.read(all)
+    let ticks = if empty { [] } else { chart_ticks(ys, up) }
+    let numbers = if empty { [] } else { chart_ticks(xs, across) }
+    let summary = if empty { "$label. $CHART_EMPTY" } else { scatter_summary(label, clouds, state, look.x_name, look.y_name, (across(x_low), across(x_high)), (up(y_low), up(y_high))) }
+    let (title, values) = ("", ("", ""))
+    if all > 0 {
+        let (c, i) = dots[if read is .Some(k) { k } else { all - 1 }]
+        title = scatter_title(clouds, c, i)
+        values = (across(clouds[c].dots[i].x), up(clouds[c].dots[i].y))
+    }
+    let words = "$title. ${if look.x_name.is_empty() { "x" } else { look.x_name.clone() }}: ${values.0}, ${if look.y_name.is_empty() { "y" } else { look.y_name.clone() }}: ${values.1}"
+    v.div(key: key) { v =>
+        chart_reader(mut v, "near", all, summary, words, state, send) { v =>
+            if !look.y_name.is_empty() { v.div(class: "rubro-scatter-name", decorative: true) { v => v.text(look.y_name) } }
+            v.div(class: "rubro-chart-room") { v =>
+                v.attr("style", chart_left(ticks))
+                v.div(class: "rubro-chart-plot") { v =>
+                    v.attr("style", "height: ${look.height}px")
+                    v.div(class: "rubro-chart-drawing", decorative: true) { v =>
+                        chart_grid(mut v, p, ticks)
+                        for i in 0..numbers.len() { v.div(class: "rubro-scatter-line") { v => v.attr("style", "left: ${chart_percent(p.x(i))}") } }
+                        if empty { v.div(class: "rubro-chart-empty") { v => v.text(CHART_EMPTY) } }
+                        else { scatter_shapes(mut v, clouds, dots, state, read, xs, ys) }
+                        if read is .Some(k) { scatter_tip(mut v, clouds, dots[k].0, dots[k].1, state, look, title, values, xs, ys) }
+                    }
+                }
+                chart_names(mut v, numbers, p)
+            }
+            if !look.x_name.is_empty() { v.div(class: "rubro-scatter-name rubro-scatter-across", decorative: true) { v => v.text(look.x_name) } }
+        }
+        let titles: Vec<str> = []
+        for cloud in clouds { titles.push(cloud.name.clone()) }
+        chart_legend(mut v, titles, state, send)
+    }
+}
+
+priv fn scatter_shapes<Msg: std.Storable>(mut v: web.View<Msg>, clouds: Vec<Cloud>, dots: Vec<(u64, u64)>, state: ChartState, read: Option<u64>, xs: ChartScale, ys: ChartScale) {
+    let most = scatter_most(clouds)
+    v.div(class: if read.is_some() { "rubro-scatter rubro-scatter-pale" } else { "rubro-scatter" }) { v =>
+        for k in scatter_order(clouds, dots) {
+            let (c, i) = dots[k]
+            let dot = clouds[c].dots[i].clone()
+            if !state.shows(c) || !dot.whole() { continue }
+            let name = "at$k"
+            let class = "rubro-scatter-dot ${if read == .Some(k) { "rubro-scatter-read " } else { "" }}${chart_color(c)}"
+            v.el("i", key: name, class: class) { v =>
+                v.attr("data-i", "$k")
+                v.attr("style", "left: ${chart_percent(xs.share(dot.x))}; top: ${chart_percent(1.0 - ys.share(dot.y))}; width: ${dot.round(most) * 2.0}px")
+            }
+        }
+    }
+}
+
+priv fn scatter_tip<Msg: std.Storable>(mut v: web.View<Msg>, clouds: Vec<Cloud>, c: u64, i: u64, state: ChartState, look: ScatterLook, title: str, values: (str, str), xs: ChartScale, ys: ChartScale) {
+    let dot = clouds[c].dots[i].clone()
+    if !state.shows(c) || !dot.whole() { return }
+    let (y, round) = (1.0 - ys.share(dot.y), dot.round(scatter_most(clouds)) / look.height)
+    chart_tip_over(mut v, title, [ChartRow { value: values.1.clone(), name: look.y_name.clone(), color: chart_color(c) }, ChartRow { value: values.0.clone(), name: look.x_name.clone() }], xs.share(dot.x), y - round, y + round)
+}
+
+// The two axes. They need no zero, as a dot is a place and not a size. The first value of each
+// is above the second if there are no dots to show.
+fn scatter_ends(clouds: Vec<Cloud>, state: ChartState) -> ((f64, f64), (f64, f64)) {
+    let (xs, ys): (Vec<f64>, Vec<f64>) = ([], [])
+    for c in 0..clouds.len() {
+        if !state.shows(c) { continue }
+        for dot in clouds[c].dots {
+            if !dot.whole() { continue }
+            xs.push(dot.x)
+            ys.push(dot.y)
+        }
+    }
+    (chart_range(xs), chart_range(ys))
+}
+
+fn Dot.whole(d: Dot) -> bool { d.x.is_finite() && d.y.is_finite() }
+
+// How far a dot goes from its middle. The area of a bubble shows its size, as the eye compares
+// areas, and `most` is the size of the largest.
+fn Dot.round(d: Dot, most: f64) -> f32 {
+    if !(most > 0.0) { return 5.0 }
+    if d.size > 0.0 { std.num.max((d.size / most).to_f32().sqrt() * 20.0, 4.0) } else { 4.0 }
+}
+
+// The size of the largest bubble, or 0 if there is none.
+fn scatter_most(clouds: Vec<Cloud>) -> f64 {
+    let most = 0.0
+    for cloud in clouds { for dot in cloud.dots { if dot.size.is_finite() && dot.size > most { most = dot.size } } }
+    most
+}
+
+// The cloud and the place in it of each dot, in the order of the keys.
+fn scatter_dots(clouds: Vec<Cloud>) -> Vec<(u64, u64)> {
+    let out: Vec<(u64, u64)> = []
+    for c in 0..clouds.len() { for i in 0..clouds[c].dots.len() { out.push((c, i)) } }
+    out
+}
+
+// What a screen reader says for the chart: its name, how many dots each cloud has, and where
+// the axes begin and end.
+fn scatter_summary(label: str, clouds: Vec<Cloud>, state: ChartState, x_name: str, y_name: str, x: (str, str), y: (str, str)) -> str {
+    let out = label.clone()
+    for c in 0..clouds.len() { if state.shows(c) { out.push(". ${clouds[c].name}: ${clouds[c].dots.len()}") } }
+    out.push(". ${if x_name.is_empty() { "x" } else { x_name.clone() }}: ${x.0} – ${x.1}")
+    out.push(". ${if y_name.is_empty() { "y" } else { y_name.clone() }}: ${y.0} – ${y.1}")
+    out
+}
+
+// What is over the values of a dot: its name, or that of its cloud.
+fn scatter_title(clouds: Vec<Cloud>, c: u64, i: u64) -> str { if clouds[c].dots[i].name.is_empty() { clouds[c].name.clone() } else { clouds[c].dots[i].name.clone() } }
+
+// The large ones first, so the small ones are over them.
+fn scatter_order(clouds: Vec<Cloud>, dots: Vec<(u64, u64)>) -> Vec<u64> {
+    let order: Vec<u64> = []
+    for k in 0..dots.len() { order.push(k) }
+    if scatter_most(clouds) > 0.0 {
+        order.sort_by { a, b =>
+            let (one, two) = (clouds[dots[a].0].dots[dots[a].1].round(1.0), clouds[dots[b].0].dots[dots[b].1].round(1.0))
+            if one > two { .Less } else if one < two { .Greater } else { .Equal }
+        }
+    }
+    order
+}

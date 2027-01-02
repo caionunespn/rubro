@@ -1,0 +1,5 @@
+.rubro-spark { flex: none; display: inline-block; vertical-align: middle; }
+.rubro-spark-svg { display: block; fill: var(--rubro-accent); }
+.rubro-spark-line { fill: none; stroke: var(--rubro-accent); stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; }
+.rubro-spark-area { fill-opacity: 0.12; }
+.rubro-spark-before { fill-opacity: 0.4; }

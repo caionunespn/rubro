@@ -1,0 +1,148 @@
+namespace app
+
+// The pages of the charts.
+const MONTHS: [str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+const SOLD: [f64; 12] = [186.0, 205.0, 237.0, 273.0, 259.0, 314.0, 342.0, 330.0, 385.0, 402.0, 448.0, 512.0]
+const SOLD_BEFORE: [f64; 12] = [142.0, 158.0, 171.0, 165.0, 198.0, 214.0, 232.0, 251.0, 240.0, 276.0, 301.0, 365.0]
+const WEEK: [str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+
+// What the chart number `i` of the gallery holds.
+priv fn chart(s: State, i: u64) -> rubro.ChartState { if i < s.charts.len() { s.charts[i] } else { rubro.ChartState {} } }
+
+priv fn years() -> Vec<rubro.Series> { [rubro.Series { name: "2026", values: SOLD.to_vec() }, rubro.Series { name: "2025", values: SOLD_BEFORE.to_vec() }] }
+
+// The hours that each day had of each genre.
+priv fn plays() -> Vec<rubro.Series> {
+    [
+        rubro.Series { name: "Samba", values: [2.5, 1.0, 3.0, 2.0, 4.5, 6.0, 5.0] }
+        rubro.Series { name: "Soul", values: [1.0, 2.0, 1.5, 2.5, 3.0, 3.5, 2.0] }
+        rubro.Series { name: "Rock", values: [0.5, 1.5, 1.0, 0.5, 2.0, 2.5, 1.0] }
+    ]
+}
+
+priv fn chart_card(mut v: web.View<Msg>, key: str, title: str, body: |mut web.View<Msg>| -> ()) {
+    rubro.card(mut v, key) { v =>
+        rubro.card_title(mut v, "title", title)
+        body(mut v)
+    }
+}
+
+priv fn line_chart_page(s: State, mut v: web.View<Msg>) {
+    chart_card(mut v, "sold", "Records sold") { v => rubro.line_chart(mut v, "chart", "Records sold", MONTHS.to_vec(), years(), chart(s, 0), rubro.LineLook { goal: 400.0 }, { n => rubro.chart_number(n) }, { to => .Read(0, to) }) }
+    chart_card(mut v, "plays", "Hours played") { v => rubro.line_chart(mut v, "chart", "Hours played", WEEK.to_vec(), plays(), chart(s, 1), rubro.LineLook { fill: .Stacked }, { n => "${rubro.chart_number(n)} h" }, { to => .Read(1, to) }) }
+}
+
+const ALBUMS: [str; 5] = ["Acabou Chorare", "Clube da Esquina", "A Tábua de Esmeralda", "Tim Maia Racional", "Secos & Molhados"]
+
+priv fn bar_chart_page(s: State, mut v: web.View<Msg>) {
+    chart_card(mut v, "sold", "Records sold") { v => rubro.bar_chart(mut v, "chart", "Records sold", MONTHS[6..12].to_vec(), [rubro.Series { name: "2026", values: SOLD[6..12].to_vec() }, rubro.Series { name: "2025", values: SOLD_BEFORE[6..12].to_vec() }], chart(s, 2), rubro.BarLook { goal: 400.0 }, { n => rubro.chart_number(n) }, { to => .Read(2, to) }) }
+    chart_card(mut v, "plays", "Hours played") { v => rubro.bar_chart(mut v, "chart", "Hours played", WEEK.to_vec(), plays(), chart(s, 3), rubro.BarLook { stacked: true }, { n => "${rubro.chart_number(n)} h" }, { to => .Read(3, to) }) }
+    chart_card(mut v, "albums", "Most wanted") { v => rubro.bar_chart(mut v, "chart", "Most wanted", ALBUMS.to_vec(), [rubro.Series { name: "Orders", values: [1240.0, 968.0, 731.0, 402.0, 87.0] }], chart(s, 4), rubro.BarLook { sideways: true }, { n => rubro.chart_number(n) }, { to => .Read(4, to) }) }
+    chart_card(mut v, "left", "Coming in and going out") { v => rubro.bar_chart(mut v, "chart", "Coming in and going out", MONTHS[8..12].to_vec(), [rubro.Series { name: "In", values: [320.0, 410.0, 380.0, 540.0] }, rubro.Series { name: "Out", values: [-180.0, -260.0, -410.0, -300.0] }], chart(s, 5), rubro.BarLook { stacked: true }, { n => rubro.chart_number(n) }, { to => .Read(5, to) }) }
+}
+
+priv fn combo_chart_page(s: State, mut v: web.View<Msg>) {
+    chart_card(mut v, "plan", "Sold and planned") { v => rubro.combo_chart(mut v, "chart", "Sold and planned", MONTHS[4..12].to_vec(), [rubro.Series { name: "Sold", values: SOLD[4..12].to_vec() }], [rubro.Series { name: "Planned", values: [280.0, 300.0, 320.0, 345.0, 370.0, 400.0, 430.0, 470.0] }], chart(s, 6), rubro.ComboLook {}, { n => rubro.chart_number(n) }, { to => .Read(6, to) }) }
+}
+
+priv fn pie_chart_page(s: State, mut v: web.View<Msg>) {
+    chart_card(mut v, "genres", "Sales by genre") { v => rubro.pie_chart(mut v, "chart", "Sales by genre", ["Samba", "Soul", "Bossa nova", "Rock", "Other"], [1284.0, 862.0, 541.0, 308.0, 96.0], chart(s, 7), rubro.PieLook {}, { n => rubro.chart_number(n) }, { to => .Read(7, to) }) }
+    chart_card(mut v, "ways", "How people pay") { v => rubro.pie_chart(mut v, "chart", "How people pay", ["Pix", "Card", "Cash"], [58.0, 34.0, 8.0], chart(s, 8), rubro.PieLook { hole: false }, { n => rubro.chart_number(n) }, { to => .Read(8, to) }) }
+}
+
+priv fn gauge_page(s: State, mut v: web.View<Msg>) {
+    chart_card(mut v, "disk", "Shelf") { v => rubro.gauge(mut v, "chart", "Shelf", 64.0, rubro.GaugeLook {}, { n => "${rubro.chart_number(n)}%" }) }
+    chart_card(mut v, "noise", "Noise of the needle") { v =>
+        rubro.gauge(mut v, "chart", "Noise of the needle", 71.0, rubro.GaugeLook { high: 120.0, bands: [rubro.GaugeBand { to: 40.0, name: "Quiet", tone: .Success }, rubro.GaugeBand { to: 80.0, name: "Take care", tone: .Warning }, rubro.GaugeBand { to: 120.0, name: "Too loud", tone: .Danger }] }, { n => "${rubro.chart_number(n)} dB" })
+    }
+    chart_card(mut v, "week", "Goal of the week") { v => rubro.gauge(mut v, "chart", "Goal of the week", 0.82, rubro.GaugeLook { size: 140.0, high: 1.0, whole: true }, { n => "${rubro.chart_number(n * 100.0)}%" }) }
+}
+
+priv fn candle_chart_page(s: State, mut v: web.View<Msg>) {
+    let prices: [[f64; 4]; 16] = [[42.0, 45.5, 41.0, 44.8], [44.8, 46.2, 43.9, 45.1], [45.1, 45.6, 42.2, 42.9], [42.9, 44.0, 41.6, 43.7], [43.7, 47.3, 43.5, 46.9], [46.9, 48.8, 46.0, 48.2], [48.2, 48.9, 46.4, 46.8], [46.8, 47.5, 44.1, 44.6], [44.6, 45.9, 43.2, 45.5], [45.5, 49.6, 45.3, 49.1], [49.1, 51.4, 48.6, 50.7], [50.7, 51.0, 48.0, 48.5], [48.5, 50.2, 47.7, 49.9], [49.9, 53.1, 49.5, 52.6], [52.6, 53.8, 51.2, 51.7], [51.7, 54.9, 51.5, 54.3]]
+    let candles: Vec<rubro.Candle> = []
+    let days: Vec<str> = []
+    for i in 0..prices.len() {
+        candles.push(rubro.Candle { open: prices[i][0], high: prices[i][1], low: prices[i][2], close: prices[i][3] })
+        days.push("Dec ${i + 8}")
+    }
+    chart_card(mut v, "price", "Price of a first pressing") { v => rubro.candle_chart(mut v, "chart", "Price of a first pressing", days, candles, chart(s, 9), rubro.CandleLook {}, { n => "$$${rubro.chart_number(n)}" }, { to => .Read(9, to) }) }
+}
+
+priv fn sparkline_page(mut v: web.View<Msg>) {
+    let weeks: [[f64; 8]; 3] = [[12.0, 18.0, 15.0, 22.0, 20.0, 28.0, 31.0, 36.0], [40.0, 36.0, 38.0, 31.0, 27.0, 29.0, 22.0, 18.0], [8.0, 21.0, 12.0, 25.0, 9.0, 24.0, 13.0, 20.0]]
+    chart_card(mut v, "lines", "Plays in eight weeks") { v => for i in 0..3 { spark_line(mut v, ALBUMS[i], weeks[i].to_vec(), rubro.SparkLook {}) } }
+    chart_card(mut v, "bars", "Sold in eight weeks") { v => for i in 0..3 { spark_line(mut v, ALBUMS[i], weeks[i].to_vec(), rubro.SparkLook { bars: true }) } }
+}
+
+priv fn spark_line(mut v: web.View<Msg>, title: str, values: Vec<f64>, look: rubro.SparkLook) {
+    v.div(key: title, class: "spark-line") { v =>
+        v.span() { v => v.text(title) }
+        rubro.sparkline(mut v, "chart", title, values, look, { n => rubro.chart_number(n) })
+        v.el("strong") { v => v.text(rubro.chart_number(values[values.len() - 1])) }
+    }
+}
+
+priv fn stat_page(mut v: web.View<Msg>) {
+    rubro.card(mut v, "sold") { v => rubro.stat(mut v, "stat", "Records sold", "512", rubro.StatLook { change: 14.3, note: "since November", values: SOLD.to_vec() }) }
+    rubro.card(mut v, "wait") { v => rubro.stat(mut v, "stat", "Days until it arrives", "3.2", rubro.StatLook { change: -8.6, note: "since November", less_is_good: true }) }
+    rubro.card(mut v, "back") { v => rubro.stat(mut v, "stat", "Sent back", "21", rubro.StatLook { change: 5.0, note: "since November", less_is_good: true }) }
+    rubro.card(mut v, "people") { v => rubro.stat(mut v, "stat", "People who came by", "1,208", rubro.StatLook { change: 0.0, note: "since November" }) }
+}
+
+priv fn radar_chart_page(s: State, mut v: web.View<Msg>) {
+    chart_card(mut v, "players", "Record players") { v =>
+        rubro.radar_chart(mut v, "chart", "Record players", ["Sound", "Build", "Looks", "Price", "Repair"], [rubro.Series { name: "Direct drive", values: [9.0, 8.0, 6.0, 4.0, 7.0] }, rubro.Series { name: "Belt drive", values: [7.0, 6.0, 9.0, 8.0, 5.0] }], chart(s, 10), rubro.RadarLook {}, { n => rubro.chart_number(n) }, { to => .Read(10, to) })
+    }
+}
+
+// The year, the price and the plays of a few records.
+priv fn clouds() -> Vec<rubro.Cloud> {
+    [
+        rubro.Cloud { name: "Samba", dots: [rubro.Dot { x: 1971.0, y: 240.0, size: 48.0, name: "Construção" }, rubro.Dot { x: 1974.0, y: 310.0, size: 22.0, name: "Cartola" }, rubro.Dot { x: 1972.0, y: 185.0, size: 61.0, name: "Acabou Chorare" }, rubro.Dot { x: 1978.0, y: 95.0, size: 30.0, name: "De Pé no Chão" }, rubro.Dot { x: 1981.0, y: 70.0, size: 12.0 }] }
+        rubro.Cloud { name: "Soul", dots: [rubro.Dot { x: 1975.0, y: 260.0, size: 55.0, name: "Racional" }, rubro.Dot { x: 1970.0, y: 205.0, size: 34.0, name: "Tim Maia" }, rubro.Dot { x: 1977.0, y: 130.0, size: 26.0 }, rubro.Dot { x: 1983.0, y: 55.0, size: 18.0 }] }
+        rubro.Cloud { name: "Rock", dots: [rubro.Dot { x: 1973.0, y: 155.0, size: 40.0, name: "Secos & Molhados" }, rubro.Dot { x: 1968.0, y: 280.0, size: 15.0, name: "Os Mutantes" }, rubro.Dot { x: 1986.0, y: 60.0, size: 44.0, name: "Cabeça Dinossauro" }, rubro.Dot { x: 1984.0, y: 110.0, size: 9.0 }] }
+    ]
+}
+
+priv fn scatter_chart_page(s: State, mut v: web.View<Msg>) {
+    chart_card(mut v, "prices", "Year, price and plays") { v => rubro.scatter_chart(mut v, "chart", "Year, price and plays", clouds(), chart(s, 11), rubro.ScatterLook { x_name: "Year", y_name: "Price" }, { x => "${x.to_u64()}" }, { y => "$$${rubro.chart_number(y)}" }, { to => .Read(11, to) }) }
+    let plain = clouds()
+    for c in 0..plain.len() { for i in 0..plain[c].dots.len() { plain[c].dots[i].size = rubro.GAP } }
+    chart_card(mut v, "dots", "Year and price") { v => rubro.scatter_chart(mut v, "chart", "Year and price", plain, chart(s, 12), rubro.ScatterLook { height: 160.0 }, { x => "${x.to_u64()}" }, { y => "$$${rubro.chart_number(y)}" }, { to => .Read(12, to) }) }
+}
+
+// How many people came by at each hour of each day.
+priv fn visits() -> Vec<rubro.Series> {
+    let hours: [[f64; 9]; 6] = [[2.0, 4.0, 6.0, 9.0, 5.0, 4.0, 7.0, 11.0, 6.0], [1.0, 3.0, 7.0, 8.0, 6.0, 5.0, 9.0, 12.0, 8.0], [3.0, 4.0, 5.0, 10.0, 7.0, 6.0, 8.0, 13.0, 9.0], [2.0, 5.0, 8.0, 11.0, 8.0, 7.0, 12.0, 16.0, 12.0], [4.0, 6.0, 9.0, 14.0, 12.0, 13.0, 18.0, 24.0, 21.0], [8.0, 15.0, 21.0, 27.0, 29.0, 31.0, 26.0, 19.0, 14.0]]
+    let out: Vec<rubro.Series> = []
+    for i in 0..hours.len() { out.push(rubro.Series { name: WEEK[i], values: hours[i].to_vec() }) }
+    out
+}
+
+priv fn heatmap_page(s: State, mut v: web.View<Msg>) {
+    chart_card(mut v, "busy", "Busy hours") { v => rubro.heatmap(mut v, "chart", "Busy hours", ["10", "11", "12", "13", "14", "15", "16", "17", "18"], visits(), chart(s, 13), rubro.HeatLook {}, { n => rubro.chart_number(n) }, { to => .Read(13, to) }) }
+}
+
+// A made up number of records for each day of a year.
+priv fn listened() -> Vec<f64> {
+    let days: Vec<f64> = []
+    for i in 0..365u64 {
+        let weekend = (i + 5) % 7 > 4
+        let n = (i * i * 7 + i * 13 + i / 9) % 11
+        days.push(if n < 4 && !weekend { 0.0 } else { (n / 2 + (if weekend { 3 } else { 0 })).to_f64() })
+    }
+    days
+}
+
+priv fn heat_calendar_page(s: State, mut v: web.View<Msg>) {
+    chart_card(mut v, "days", "Days with music") { v => rubro.heat_calendar(mut v, "chart", "Days with music", listened(), rubro.Day { year: 2026, month: 12, day: 31 }, chart(s, 14), rubro.HeatCalendarLook {}, { n => if n == 1.0 { "1 record" } else { "${rubro.chart_number(n)} records" } }, { to => .Read(14, to) }) }
+}
+
+// A page with many charts, as an app would have them.
+priv fn chart_page(s: State, mut v: web.View<Msg>) {
+    rubro.card(mut v, "sold") { v => rubro.stat(mut v, "stat", "Records sold", "3,893", rubro.StatLook { change: 27.4, note: "since 2025", values: SOLD.to_vec() }) }
+    chart_card(mut v, "months", "Month by month") { v => rubro.line_chart(mut v, "chart", "Month by month", MONTHS.to_vec(), years(), chart(s, 15), rubro.LineLook { fill: .Area }, { n => rubro.chart_number(n) }, { to => .Read(15, to) }) }
+    chart_card(mut v, "genres", "By genre") { v => rubro.pie_chart(mut v, "chart", "By genre", ["Samba", "Soul", "Bossa nova", "Rock", "Other"], [1284.0, 862.0, 541.0, 308.0, 96.0], chart(s, 16), rubro.PieLook {}, { n => rubro.chart_number(n) }, { to => .Read(16, to) }) }
+    chart_card(mut v, "busy", "Busy hours") { v => rubro.heatmap(mut v, "chart", "Busy hours", ["10", "11", "12", "13", "14", "15", "16", "17", "18"], visits(), chart(s, 17), rubro.HeatLook { cell: 24.0 }, { n => rubro.chart_number(n) }, { to => .Read(17, to) }) }
+}

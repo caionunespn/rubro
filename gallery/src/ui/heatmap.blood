@@ -1,0 +1,150 @@
+namespace app.rubro
+
+/// How a `heatmap` looks. `cell` is how tall a line is.
+@derive(Copy)
+pub struct HeatLook {
+    pub width: f32
+    pub cell: f32 = 32.0
+}
+
+/// Values as shades of a color, such as how busy each hour of each day is. `names` are the
+/// columns and each series is a line, with its name at the left:
+/// `rubro.heatmap(mut v, "busy", "Busy hours", ["9", "12", "15"], [rubro.Series { name: "Mon", values: [2.0, 14.0, 9.0] }], s.busy, rubro.HeatLook { width: v.env.width - 40.0 }, { n => rubro.chart_number(n) }, { to => .Busy(to) })`.
+///
+/// A press or a drag along a line reads a cell. For the days of a year there is `heat_calendar`.
+pub fn heatmap<Msg: std.Storable>(mut v: native.View<Msg>, key: str, label: str, names: Vec<str>, series: Vec<Series>, state: ChartState, look: HeatLook, shown: |f64| -> str, send: |ChartState| -> Msg) {
+    chart_begin(mut v, key, native.Style { width: look.width })
+    defer v.close()
+    if v.skips() { return }
+    let t = theme(v.env.dark)
+    let (low, high) = heat_range(series)
+    let empty = low > high
+    let columns = std.num.max(chart_count(series), names.len())
+    let read: Option<u64> = if empty { .None } else { state.read(columns * series.len()) }
+    let most = 1u64
+    for one in series { most = std.num.max(most, chart_length(one.name)) }
+    let left = std.num.min(most.to_f32() * 8.5 * v.env.font_scale + 16.0, look.width / 3.0)
+    let wide = std.num.max(look.width - left, 1.0)
+    let room = wide / std.num.max(columns, 1).to_f32()
+    let gap = heat_gap(room)
+    let tall = look.cell + gap
+    let all = tall * series.len().to_f32() - gap
+
+    let _ = v.begin("plot", native.V_VIEW, native.Style { height: all + (if names.is_empty() { 0.0 } else { 8.0 + 16.0 * v.env.font_scale }), margin_top: 8.0 })
+    let _ = v.begin("summary", native.V_VIEW, native.Style { position: .Absolute, left: 0.0, top: 0.0, width: look.width, height: all })
+    v.role(.Image)
+    v.label(chart_summary(label, names, series, ChartState {}, shown))
+    v.close()
+    let words: Vec<str> = []
+    if !v.skips() { for row in 0..series.len() { words.push(heat_words(names, series[row], columns, shown)) } }
+    heatmap_rows(mut v, series, words, columns, low, high, empty, read, left, room, gap, tall, look, state, send)
+    let tip = if read is .Some(at) { chart_rows([Series { name: "", values: [heat_value(series, at, columns)] }], ChartState {}, 0, false, v.env.dark, shown) } else { [] }
+    heatmap_draw(mut v, names, series, columns, empty, read, tip, left, wide, room, gap, tall, all, look)
+    v.close()
+    if !empty { heat_legend(mut v, shown(low), shown(high)) }
+}
+
+priv fn heatmap_rows<Msg: std.Storable>(mut v: native.View<Msg>, series: Vec<Series>, words: Vec<str>, columns: u64, low: f64, high: f64, empty: bool, read: Option<u64>, left: f32, room: f32, gap: f32, tall: f32, look: HeatLook, state: ChartState, send: |ChartState| -> Msg) {
+    let t = theme(v.env.dark)
+    for row in 0..series.len() {
+        // A line says all its values at once, as a screen reader would need long for the cells.
+        let line = v.begin("row$row", native.V_VIEW, native.Style { dir: .Row, align: .Center, position: .Absolute, left: 0.0, top: row.to_f32() * tall, width: look.width, height: look.cell })
+        v.set_bool(line, native.K_ACCESSIBLE, true)
+        if !v.skips() { v.label(words[row]) }
+        v.lines("name", series[row].name, 1, native.Style { font: text_font(mut v), width: left, padding_right: 8.0, font_size: 12.0, line_height: 16.0, color: t.soft })
+        for column in 0..columns {
+            let at = row * columns + column
+            let value = heat_value(series, at, columns)
+            let cell = heat_begin(mut v, column, if value.is_finite() { .Some(heat_level(value, low, high)) } else { .None }, read == .Some(at), native.Style { width: room - gap, height: look.cell, margin_right: gap, radius: std.num.min(4.0 * t.round, (room - gap) / 2.0) })
+            if !empty {
+                v.on_press(send(state.press(at)))
+                v.on_drag { drag => send(heat_follow(state, drag, at, room, 1, row * columns, (row + 1) * columns - 1)) }
+            }
+            let _ = cell
+            v.close()
+        }
+        v.close()
+    }
+}
+
+priv fn heatmap_draw<Msg: std.Storable>(mut v: native.View<Msg>, names: Vec<str>, series: Vec<Series>, columns: u64, empty: bool, read: Option<u64>, tip: Vec<ChartRow>, left: f32, wide: f32, room: f32, gap: f32, tall: f32, all: f32, look: HeatLook) {
+    chart_drawing(mut v, "drawing", native.Style { position: .Absolute, left: 0.0, top: 0.0, width: look.width, height: all }) { v =>
+        // `chart_names` puts them 12 points under it, which is for an axis.
+        chart_names(mut v, names, ChartPlot { scale: ChartScale.of(0.0, 1.0), all: columns, left, wide: wide - gap, tall: all - 4.0, inset: (room - gap) / 2.0 })
+        if empty { v.text("empty", CHART_EMPTY, native.Style { font: text_font(mut v), position: .Absolute, left, right: 0.0, top: all / 2.0 - 10.0, text_align: .Center, font_size: 15.0, line_height: 20.0, color: theme(v.env.dark).soft }) }
+        if read is .Some(at) {
+            let (row, column) = ((at / columns).to_f32(), (at % columns).to_f32())
+            let _ = v.begin("over", native.V_VIEW, native.Style { position: .Absolute, left, top: 0.0, width: wide, height: all })
+            chart_tip_over(mut v, heat_title(names, series, at, columns), tip, (column + 0.5) / columns.to_f32(), row * tall, row * tall + look.cell, wide, all)
+            v.close()
+        }
+    }
+}
+
+// What a screen reader says for a line: "Mon. 9: 2, 12: 14, 15: 9".
+priv fn heat_words(names: Vec<str>, line: Series, columns: u64, shown: |f64| -> str) -> str {
+    let out = "${line.name}. "
+    for i in 0..columns {
+        let value = if i < line.values.len() { line.values[i] } else { GAP }
+        out.push("${if i > 0 { ", " } else { "" }}${chart_title(names, i)}: ${if value.is_finite() { shown(value) } else { CHART_MISSING.clone() }}")
+    }
+    out
+}
+
+// How much room is between two cells that are `room` apart.
+fn heat_gap(room: f32) -> f32 { if room >= 12.0 { 3.0 } else { room / 4.0 } }
+
+// Opens a cell. Without a level it has no value, and shows only its outline.
+fn heat_begin<Msg>(mut v: native.View<Msg>, i: u64, level: Option<u64>, on: bool, style: native.Style) -> u32 {
+    let t = theme(v.env.dark)
+    let cell = v.begin("at$i", native.V_VIEW, native.Style { background: if level is .Some(n) { heat_color(v.env.dark, n) } else { native.CLEAR }, border_width: if on { 2.0 } else if level.is_none() { 1.0 } else { 0.0 }, border_color: if on { t.ink } else { t.line }, ..style })
+    // What is around it says it.
+    v.set_str(cell, v.name("importantForAccessibility"), "no")
+    cell
+}
+
+// The color of a level: from the gray of the theme to its accent.
+fn heat_color(dark: bool, level: u64) -> native.Color { theme(dark).fill.mix(theme(dark).accent, level.to_f32() / 4.0) }
+
+// A drag to the sides that began on the cell `at`. Two cells side by side are `apart` on the
+// screen and `step` in the values, and it stays from `first` to `last`.
+fn heat_follow(s: ChartState, drag: native.Drag, at: u64, apart: f32, step: i64, first: u64, last: u64) -> ChartState {
+    let from = if drag.phase is .Start { s.at } else { s.from }
+    // The page took the finger to scroll, so nothing was read.
+    if drag.phase is .Cancel { return ChartState { at: from, from, ..s } }
+    let to = at.to_i64() + (drag.x / apart).round().to_i64() * step
+    ChartState { at: .Some(std.num.clamp(to, first.to_i64(), last.to_i64()).to_u64()), from, ..s }
+}
+
+// What the colors mean, from the lowest to the highest value.
+fn heat_legend<Msg: std.Storable>(mut v: native.View<Msg>, low: str, high: str) {
+    let t = theme(v.env.dark)
+    chart_drawing(mut v, "scale", native.Style { dir: .Row, align: .Center, justify: .End, gap: 3.0, margin_top: 12.0 }) { v =>
+        let small = native.Style { font: text_font(mut v), font_size: 12.0, line_height: 16.0, tabular: true, color: t.soft }
+        v.text("low", low, native.Style { margin_right: 5.0, ..small })
+        for i in 0..5 { v.space("c$i", native.Style { width: 14.0, height: 14.0, radius: 3.0 * t.round, background: heat_color(v.env.dark, i) }) }
+        v.text("high", high, native.Style { margin_left: 5.0, ..small })
+    }
+}
+
+// How strong the color of a value is: 0 for the lowest, and then four steps to the highest.
+fn heat_level(value: f64, low: f64, high: f64) -> u64 {
+    if !(value > low) { return if value > 0.0 && low == high { 4 } else { 0 } }
+    std.num.clamp(((value - low) / (high - low) * 4.0).ceil().to_u64(), 1, 4)
+}
+
+// The lowest and the highest value of all lines.
+fn heat_range(series: Vec<Series>) -> (f64, f64) {
+    let rows: Vec<Vec<f64>> = []
+    for one in series { rows.push(one.values.clone()) }
+    chart_span(rows, GAP, false)
+}
+
+// What a screen reader says for a cell, and what is over its value: "Mon, 12".
+fn heat_title(names: Vec<str>, series: Vec<Series>, at: u64, columns: u64) -> str { "${series[at / columns].name}, ${chart_title(names, at % columns)}" }
+
+// The value of a cell, or nothing.
+fn heat_value(series: Vec<Series>, at: u64, columns: u64) -> f64 {
+    let (row, column) = (at / columns, at % columns)
+    if column < series[row].values.len() { series[row].values[column] } else { GAP }
+}

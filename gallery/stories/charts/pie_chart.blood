@@ -1,0 +1,41 @@
+namespace stories.charts.pie_chart
+
+pub struct State {
+    pub hole: bool = true
+    pub size: f32 = 200.0
+    pub total_name: str = "Total"
+    pub empty: bool = false
+    state: app.rubro.ChartState = app.rubro.ChartState {}
+}
+
+@derive(Eq)
+pub enum Msg { Read(app.rubro.ChartState) }
+
+/// Parts of a whole with the total in the middle. Tap a slice or row to read it.
+pub fn donut() -> State { State {} }
+
+/// A solid pie without a hole in the center.
+pub fn pie() -> State { State { hole: false } }
+
+/// When there is no data yet.
+pub fn empty() -> State { State { empty: true } }
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Read(to) => {
+            let _ = cmds
+            s.state = to
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    stories.look.page(mut v) { v =>
+        app.rubro.card(mut v, "card") { v =>
+            let names: Vec<str> = if s.empty { [] } else { ["Samba", "Soul", "Bossa nova", "Rock", "Other"] }
+            let values: Vec<f64> = if s.empty { [] } else { [1284.0, 862.0, 541.0, 308.0, 96.0] }
+            app.rubro.card_title(mut v, "title", "Sales by genre")
+            app.rubro.pie_chart(mut v, "chart", "Sales by genre", names, values, s.state, app.rubro.PieLook { size: s.size, hole: s.hole, total_name: s.total_name.clone() }, { n => app.rubro.chart_number(n) }, { to => .Read(to) })
+        }
+    }
+}
