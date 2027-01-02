@@ -35,14 +35,14 @@ pub fn pie_chart<Msg: std.Storable>(mut v: native.View<Msg>, key: str, label: st
     let _ = v.begin("rows", native.V_VIEW, native.Style { align_self: .Stretch, margin_x: -8.0 })
     for i in 0..values.len() {
         let on = read == .Some(i)
-        let _ = v.begin("row$i", native.V_VIEW, native.Style { dir: .Row, align: .Center, gap: 10.0, min_height: 48.0, padding_x: 8.0, radius: 10.0 * t.round, background: if on { t.fill } else { native.CLEAR }, press_opacity: 0.6 })
+        let row = v.begin("row$i", native.V_VIEW, native.Style { dir: .Row, align: .Center, gap: 10.0, min_height: 48.0, padding_x: 8.0, radius: 10.0 * t.round, background: if on { t.fill } else { native.CLEAR }, press_opacity: 0.6 })
         let name = chart_title(names, i)
         let percent = if total > 0.0 { pie_percent(pie_share(values[i], total)) } else { "–" }
         let value = if values[i].is_finite() { shown(values[i]) } else { "–" }
         v.on_press(send(state.press(i)))
         v.role(.Button)
         v.label("$name, $percent, $value")
-        v.selected(on)
+        v.set_json(row, native.K_ACCESSIBILITY_STATE, "{\"selected\":$on}")
         v.space("dot", native.Style { width: 10.0, height: 10.0, radius: 5.0 * std.num.min(t.round, 1.0), background: chart_color(v.env.dark, i) })
         v.lines("name", name, 1, native.Style { font: text_font(mut v), flex: 1.0, font_size: 15.0, line_height: 20.0, color: t.ink })
         v.text("percent", percent, native.Style { font: text_font(mut v), font_size: 14.0, line_height: 20.0, tabular: true, color: t.soft })

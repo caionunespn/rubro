@@ -13,7 +13,7 @@ const CHART_STRIPS: u64 = 32
 
 // Crisp, critically damped motion for interactive chart transitions (such as hiding a
 // series in the legend or updating values), without overshoot.
-const CHART_MOTION: native.Motion = native.Motion { stiffness: 480.0, damping: 44.0, clamp: true }
+const CHART_MOTION: native.Motion = native.Motion { stiffness: 480.0, damping: 44.0 }
 
 /// A value that is not there. The line of a chart breaks at it: `[12.0, rubro.GAP, 18.0]`.
 pub const GAP: f64 = std.f64.NAN
@@ -529,15 +529,15 @@ fn chart_titles(series: Vec<Series>) -> Vec<str> {
 fn chart_legend<Msg: std.Storable>(mut v: native.View<Msg>, titles: Vec<str>, state: ChartState, send: |ChartState| -> Msg) {
     if titles.len() < 2 { return }
     let t = theme(v.env.dark)
-    let _ = v.begin("legend", native.V_VIEW, native.Style { dir: .Row, wrap: true, column_gap: 20.0, row_gap: 16.0, margin_top: 8.0 })
+    let _ = v.begin("legend", native.V_VIEW, native.Style { dir: .Row, wrap: true, column_gap: 20.0 })
     for i in 0..titles.len() {
         let on = state.shows(i)
         let color = if on { chart_color(v.env.dark, i) } else { t.soft }
-        let _ = v.begin("s$i", native.V_VIEW, native.Style { dir: .Row, align: .Center, gap: 8.0, min_height: 32.0, press_area: 8.0, press_opacity: 0.6 })
+        let button = v.begin("s$i", native.V_VIEW, native.Style { dir: .Row, align: .Center, gap: 8.0, min_width: 48.0, min_height: 48.0, press_opacity: 0.6 })
         v.on_press(send(state.toggle(i, titles.len())))
         v.role(.Checkbox)
         v.label(titles[i])
-        v.checked(on)
+        v.set_json(button, native.K_ACCESSIBILITY_STATE, "{\"checked\":$on}")
         v.space("dot", native.Style { width: 10.0, height: 10.0, radius: 5.0 * std.num.min(t.round, 1.0), border_width: 2.0, border_color: color, background: if on { color } else { native.CLEAR } })
         v.text("name", titles[i], native.Style { font: text_font(mut v), font_size: 14.0, line_height: 20.0, weight: .Medium, color: if on { t.ink } else { t.soft }, line: if on { .None } else { .Through } })
         v.close()
@@ -624,7 +624,7 @@ fn chart_strips<Msg: std.Storable>(mut v: native.View<Msg>, p: ChartPlot, state:
         v.on_drag { drag => send(state.follow(drag, at, p.all, room)) }
         v.role(.Button)
         if !v.skips() { v.label(words(at)) }
-        v.selected(state.at == .Some(at))
+        v.set_json(strip, native.K_ACCESSIBILITY_STATE, "{\"selected\":${state.at == .Some(at)}}")
         v.close()
     }
 }

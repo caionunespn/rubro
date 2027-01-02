@@ -108,10 +108,10 @@ priv fn bar_rows<Msg: std.Storable>(mut v: native.View<Msg>, label: str, names: 
     v.close()
     for i in 0..all {
         let on = read == .Some(i)
-        let _ = v.begin("at$i", native.V_VIEW, native.Style { justify: .Center, gap: 4.0, min_height: 48.0, margin_x: -8.0, padding_x: 8.0, padding_y: 6.0, radius: 10.0 * t.round, background: if on { t.fill } else { native.CLEAR }, z: if on { 1.0 } else { native.UNSET } })
+        let row = v.begin("at$i", native.V_VIEW, native.Style { justify: .Center, gap: 4.0, min_height: 48.0, margin_x: -8.0, padding_x: 8.0, padding_y: 6.0, radius: 10.0 * t.round, background: if on { t.fill } else { native.CLEAR }, z: if on { 1.0 } else { native.UNSET } })
         v.on_press(send(state.press(i)))
         if !v.skips() { v.label(chart_words(names, series, state, i, shown)) }
-        v.selected(on)
+        v.set_json(row, native.K_ACCESSIBILITY_STATE, "{\"selected\":$on}")
         v.text("name", chart_title(names, i), native.Style { font: text_font(mut v), font_size: 14.0, line_height: 20.0, color: t.ink })
         for line in 0..sums.len() {
             if sums[line].is_empty() { continue }

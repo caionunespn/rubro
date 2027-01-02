@@ -83,11 +83,13 @@ priv fn scatter_shapes<Msg: std.Storable>(mut v: native.View<Msg>, clouds: Vec<C
         let (c, i) = dots[k]
         let on = read == .Some(k)
         let round = clouds[c].dots[i].round(most)
-        let _ = v.begin("at$k", native.V_VIEW, native.Style { position: .Absolute, left: places[k].x - round, top: places[k].y - round, width: round * 2.0, height: round * 2.0, radius: round * std.num.min(t.round, 1.0), background: chart_color(v.env.dark, c).fade(0.8), border_width: if on { 2.0 } else { 1.0 }, border_color: if on { t.ink } else { t.card }, opacity: if on || read.is_none() { 1.0 } else { 0.4 }, press_area: scatter_room(places, k, round) })
+        let reach = round + scatter_room(places, k, round)
+        let button = v.begin("at$k", native.V_VIEW, native.Style { position: .Absolute, left: places[k].x - reach, top: places[k].y - reach, width: reach * 2.0, height: reach * 2.0, align: .Center, justify: .Center })
+        v.space("dot", native.Style { width: round * 2.0, height: round * 2.0, radius: round * std.num.min(t.round, 1.0), background: chart_color(v.env.dark, c).fade(0.8), border_width: if on { 2.0 } else { 1.0 }, border_color: if on { t.ink } else { t.card }, opacity: if on || read.is_none() { 1.0 } else { 0.4 } })
         v.on_press(send(state.press(k)))
         v.role(.Button)
         if !v.skips() { v.label("${scatter_title(clouds, c, i)}. ${if look.x_name.is_empty() { "x" } else { look.x_name.clone() }}: ${across(clouds[c].dots[i].x)}, ${if look.y_name.is_empty() { "y" } else { look.y_name.clone() }}: ${up(clouds[c].dots[i].y)}") }
-        v.selected(on)
+        v.set_json(button, native.K_ACCESSIBILITY_STATE, "{\"selected\":$on}")
         v.close()
     }
     v.close()

@@ -73,10 +73,10 @@ test "a press reads a scatter dot, and a second one closes it" {
     let t = scatter_app(ChartState {})
     assert !t.has("page/prices/plot/read")
     assert !t.has("page/prices/plot/dots/at2")
-    assert t.prop("page/prices/plot/dots/at1", "width") == "40.0"
-    assert t.prop("page/prices/plot/dots/at0", "width") == "20.0"
-    assert t.prop("page/prices/plot/dots/at3", "width") == "10.0"
-    assert t.prop("page/plain/plot/dots/at0", "width") == "10.0"
+    assert t.prop("page/prices/plot/dots/at1/dot", "width") == "40.0"
+    assert t.prop("page/prices/plot/dots/at0/dot", "width") == "20.0"
+    assert t.prop("page/prices/plot/dots/at3/dot", "width") == "10.0"
+    assert t.prop("page/plain/plot/dots/at0/dot", "width") == "10.0"
 
     t.tap("page/prices/plot/dots/at0")
     assert t.app.state.at == .Some(0)

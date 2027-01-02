@@ -126,11 +126,11 @@ priv fn radar_name<Msg: std.Storable>(mut v: native.View<Msg>, name: str, words:
     // A name at a side begins there, and one at the top or at the bottom is over its middle.
     let way: i64 = if end.x > 1.0 { 1 } else if end.x < -1.0 { -1 } else { 0 }
     let left = if way > 0 { x } else if way < 0 { 0.0 } else { x - 70.0 }
-    let _ = v.begin("at$i", native.V_VIEW, native.Style { position: .Absolute, left, top: look.height / 2.0 + end.y - high / 2.0, width: if way > 0 { look.width - x } else if way < 0 { x } else { 140.0 }, press_area: 15.0, press_opacity: 0.6 })
+    let button = v.begin("at$i", native.V_VIEW, native.Style { position: .Absolute, left, top: look.height / 2.0 + end.y - high / 2.0 - 15.0, padding_y: 15.0, width: if way > 0 { look.width - x } else if way < 0 { x } else { 140.0 }, press_opacity: 0.6 })
     if move press is .Some(msg) { v.on_press(move msg) }
     v.role(.Button)
     if !v.skips() { v.label(words) }
-    v.selected(on)
+    v.set_json(button, native.K_ACCESSIBILITY_STATE, "{\"selected\":$on}")
     v.lines("name", name, 1, native.Style { font: text_font(mut v), text_align: if way > 0 { .Left } else if way < 0 { .Right } else { .Center }, font_size: 13.0, line_height: 18.0, weight: if on { .Semibold } else { .Regular }, color: if on { t.ink } else { t.soft } })
     v.close()
 }
