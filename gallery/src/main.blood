@@ -7,7 +7,7 @@ pub struct Page {
     pub about: str
 }
 
-pub const PAGES: [Page; 38] = [
+pub const PAGES: [Page; 39] = [
     Page { name: "accordion", about: "Answers that open under their questions" }
     Page { name: "avatar", about: "A picture with initials as a fallback" }
     Page { name: "badge", about: "A label for a status or a count" }
@@ -26,6 +26,7 @@ pub const PAGES: [Page; 38] = [
     Page { name: "group", about: "Lines in a box with a title" }
     Page { name: "icon", about: "Icons, and buttons with only an icon" }
     Page { name: "item", about: "A list row with an arrow, a value or a switch" }
+    Page { name: "line_chart", about: "How values change" }
     Page { name: "menu", about: "What can be done with one thing" }
     Page { name: "modal", about: "A window of your own over the page" }
     Page { name: "note", about: "Help and errors under an input" }
@@ -124,6 +125,8 @@ pub struct State {
     shown: bool = false
     stars: u64 = 0
     volume: rubro.Slide = rubro.Slide { value: 40 }
+    sold: rubro.ChartState = rubro.ChartState {}
+    hours: rubro.ChartState = rubro.ChartState {}
     bass: rubro.Slide = rubro.Slide { value: 0 }
     mute: bool = false
     step: u64 = 0
@@ -185,6 +188,8 @@ pub enum Msg {
     SignUp
     Stars(u64)
     Volume(rubro.Slide)
+    Sold(rubro.ChartState)
+    Hours(rubro.ChartState)
     Bass(rubro.Slide)
     Mute(bool)
     Step(u64)
@@ -368,6 +373,8 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
             s.stars = n
         }
         .Volume(to) => { s.volume = to }
+        .Sold(to) => { s.sold = to }
+        .Hours(to) => { s.hours = to }
         .Bass(to) => { s.bass = to }
         .Mute(on) => { s.mute = on }
         .Step(n) => {
@@ -497,6 +504,7 @@ priv fn page(s: State, mut v: native.View<Msg>) {
     else if s.page == "sheet" { sheet_page(s, mut v) }
     else if s.page == "skeleton" { skeleton_page(s, mut v) }
     else if s.page == "slider" { slider_page(s, mut v) }
+    else if s.page == "line_chart" { line_chart_page(s, mut v) }
     else if s.page == "sortable" { sortable_page(s, mut v) }
     else if s.page == "stepper" { stepper_page(s, mut v) }
     else if s.page == "steps" { steps_page(s, mut v) }
@@ -1078,6 +1086,27 @@ priv fn slider_page(s: State, mut v: native.View<Msg>) {
         rubro.slider(mut v, "volume", "Volume", "${s.volume.value}%", s.volume, rubro.SliderScale { width, disabled: s.mute }, { to => .Volume(to) })
         rubro.slider(mut v, "bass", "Bass", "${s.bass.value}", s.bass, rubro.SliderScale { low: -6, high: 6, step: 1, width, disabled: s.mute }, { to => .Bass(to) })
         rubro.item_switch(mut v, "mute", "Mute", "", s.mute, { on => .Mute(on) })
+    }
+}
+
+const SHORT_MONTHS: [str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+priv fn line_chart_page(s: State, mut v: native.View<Msg>) {
+    let width = v.env.width - v.env.left - v.env.right - 74.0
+    rubro.card(mut v, "sold") { v =>
+        rubro.card_title(mut v, "title", "Records sold")
+        rubro.line_chart(mut v, "chart", "Records sold", SHORT_MONTHS.to_vec(), [
+            rubro.Series { name: "2026", values: [186.0, 205.0, 237.0, 273.0, 259.0, 314.0, 342.0, 330.0, 385.0, 402.0, 448.0, 512.0] }
+            rubro.Series { name: "2025", values: [142.0, 158.0, 171.0, 165.0, 198.0, 214.0, 232.0, 251.0, 240.0, 276.0, 301.0, 365.0] }
+        ], s.sold, rubro.LineLook { width, goal: 400.0 }, { n => rubro.chart_number(n) }, { to => .Sold(to) })
+    }
+    rubro.card(mut v, "plays") { v =>
+        rubro.card_title(mut v, "title", "Hours played")
+        rubro.line_chart(mut v, "chart", "Hours played", ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], [
+            rubro.Series { name: "Samba", values: [2.5, 1.0, 3.0, 2.0, 4.5, 6.0, 5.0] }
+            rubro.Series { name: "Soul", values: [1.0, 2.0, 1.5, 2.5, 3.0, 3.5, 2.0] }
+            rubro.Series { name: "Rock", values: [0.5, 1.5, 1.0, 0.5, 2.0, 2.5, 1.0] }
+        ], s.hours, rubro.LineLook { width, fill: .Stacked }, { n => "${rubro.chart_number(n)} h" }, { to => .Hours(to) })
     }
 }
 

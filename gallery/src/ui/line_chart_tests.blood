@@ -1,0 +1,87 @@
+namespace app.rubro
+
+const LINE_NAMES: [str; 5] = ["Jan", "Feb", "Mar", "Apr", "May"]
+
+@derive(Eq)
+priv enum LineSent { To(ChartState) }
+
+priv fn line_names() -> Vec<str> { LINE_NAMES.to_vec() }
+
+priv fn line_data() -> Vec<Series> {
+    [Series { name: "2026", values: [12.0, 18.0, GAP, 30.0, 26.0] }, Series { name: "2025", values: [10.0, 11.0, 14.0, 13.0] }]
+}
+
+priv fn draw_line(s: ChartState, mut v: native.View<LineSent>) {
+    v.col("page", native.Style {}) { v =>
+        line_chart(mut v, "sales", "Sales", line_names(), line_data(), s, LineLook { width: 346.0 }, { n => chart_number(n) }, { to => .To(to) })
+        line_chart(mut v, "none", "Nothing", [], [Series { name: "2026", values: [GAP] }], s, LineLook { width: 346.0, goal: GAP }, { n => chart_number(n) }, { to => .To(to) })
+        line_chart(mut v, "parts", "Parts", line_names(), line_data(), s, LineLook { width: 346.0, fill: .Stacked, goal: 50.0 }, { n => chart_number(n) }, { to => .To(to) })
+    }
+}
+
+priv fn on_line(mut s: ChartState, move msg: LineSent, mut cmds: native.Cmds<LineSent>) {
+    let _ = cmds
+    match move msg { .To(to) => { s = to } }
+}
+
+priv fn line_app(s: ChartState) -> native.Test<ChartState, LineSent> { native.Test.open<ChartState, LineSent>(s, draw_line, on_line) }
+
+test "a press reads a point, and a second one closes it" {
+    let t = line_app(ChartState {})
+    assert !t.has("page/sales/plot/drawing/tip")
+    t.tap("page/sales/plot/at1")
+    assert t.app.state.at == .Some(1)
+    assert t.text("page/sales/plot/drawing/tip/box/name") == "Feb"
+    assert t.text("page/sales/plot/drawing/tip/box/s0/value") == "18"
+    t.tap("page/sales/plot/at1")
+    assert t.app.state.at == .None
+}
+
+test "a drag reads the points on its way, and a scroll of the page takes it back" {
+    let t = line_app(ChartState { at: .Some(0) })
+    t.drag("page/sales/plot/at1", 166.0, 0.0, 200.0)
+    assert t.app.state.at == .Some(3)
+    t.drag("page/sales/plot/at1", 900.0, 0.0, 200.0)
+    assert t.app.state.at == .Some(4)
+    t.press("page/sales/plot/at1")
+    t.move_by("page/sales/plot/at1", 90.0, 0.0, 100.0)
+    assert t.app.state.at == .Some(2)
+    t.cancel("page/sales/plot/at1")
+    assert t.app.state.at == .Some(4)
+}
+
+test "the legend hides a line, and never the last one" {
+    let t = line_app(ChartState {})
+    t.tap("page/sales/legend/s0")
+    assert !t.app.state.shows(0)
+    assert !t.has("page/sales/plot/drawing/reveal/lines/line0")
+    assert t.prop("page/sales/legend/s0", "accessibilityState").contains("false")
+    t.tap("page/sales/legend/s1")
+    assert t.app.state.shows(1)
+}
+
+test "a screen reader hears the chart and each of its points" {
+    let t = line_app(ChartState {})
+    assert t.prop("page/sales/plot/summary", "accessibilityLabel") == "Sales. 2026: lowest 12 (Jan), highest 30 (Apr), last 26 (May). 2025: lowest 10 (Jan), highest 14 (Mar), last 13 (Apr)"
+    assert t.prop("page/sales/plot/at2", "accessibilityLabel") == "Mar. 2026: no value, 2025: 14"
+}
+
+test "a chart without values says so" {
+    let t = line_app(ChartState { at: .Some(9) })
+    assert t.text("page/none/plot/drawing/empty") == "No data"
+    assert !t.has("page/none/plot/at0")
+    assert !t.has("page/sales/plot/drawing/tip")
+}
+
+test "a chart without names keeps no room for them" {
+    let t = line_app(ChartState {})
+    assert t.prop("page/sales/plot", "height") == "232.0"
+    assert t.prop("page/none/plot", "height") == "200.0"
+}
+
+test "stacked lines stand on each other, and a missing part adds nothing" {
+    let tops = line_tops(line_data(), ChartState {}, 5, true)
+    assert tops[1] == [22.0, 29.0, 14.0, 43.0, 26.0]
+    let one = line_tops(line_data(), ChartState { hidden: 1 }, 5, true)
+    assert one[1] == [10.0, 11.0, 14.0, 13.0, 0.0]
+}

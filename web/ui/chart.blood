@@ -1,0 +1,422 @@
+namespace app.rubro
+
+// The texts of every chart. Change them for an app in another language.
+const CHART_EMPTY: str = "No data"
+const CHART_MISSING: str = "no value"
+const CHART_LOWEST: str = "lowest"
+const CHART_HIGHEST: str = "highest"
+const CHART_LAST: str = "last"
+
+/// A value that is not there. The line of a chart breaks at it: `[12.0, rubro.GAP, 18.0]`.
+pub const GAP: f64 = std.f64.NAN
+
+/// The values of one name, in the order of the chart.
+pub struct Series {
+    pub name: str
+    pub values: Vec<f64>
+}
+
+/// What a chart holds: the point that is read and the series that are hidden. Keep one
+/// in your state: `rubro.ChartState {}`.
+@derive(Copy, Eq, std.Json, web.Wire)
+pub struct ChartState {
+    pub at: Option<u64> = .None
+    /// One bit for each hidden series.
+    pub hidden: u64 = 0
+}
+
+// A point of a drawing. `y` is NaN where there is no value.
+@derive(Copy, Eq)
+struct ChartPoint {
+    x: f32
+    y: f32
+}
+
+/// How a line goes from one point to the next. A curve never goes above or below the
+/// values it connects.
+@derive(Copy, Eq, std.Hash)
+pub enum ChartBend { Curve, Straight, Step }
+
+// The axis of a chart, from a round number to a round number.
+@derive(Copy, Eq, std.Hash)
+struct ChartScale {
+    low: f64
+    high: f64
+    step: f64
+}
+
+// The axis that holds these two values, in three to six steps.
+fn ChartScale.of(low: f64, high: f64) -> ChartScale {
+    // Nothing to show, as no value is above infinity.
+    if !(low <= high) { return ChartScale { low: 0.0, high: 1.0, step: 0.25 } }
+    let wide = if low < high { 0.0 } else if low == 0.0 { 1.0 } else { low.abs() / 2.0 }
+    let (from, to) = (if low == 0.0 { low } else { low - wide }, high + wide)
+    let rough = (to - from) / 4.0
+    let size = std.f64.pow(10.0, rough.log10().floor())
+    let share = rough / size
+    let step = size * (if share <= 1.0 { 1.0 } else if share <= 2.0 { 2.0 } else if share <= 2.5 { 2.5 } else if share <= 5.0 { 5.0 } else { 10.0 })
+    // 0.3 / 0.1 is a little under 3.
+    ChartScale { low: (from / step + 0.000001).floor() * step, high: (to / step - 0.000001).ceil() * step, step }
+}
+
+// How many steps the axis has.
+fn ChartScale.steps(s: ChartScale) -> u64 { ((s.high - s.low) / s.step).round().to_u64() }
+
+// The value of a step, from 0 at the lowest.
+fn ChartScale.tick(s: ChartScale, i: u64) -> f64 {
+    let exact = s.low + i.to_f64() * s.step
+    // 3 * 0.1 is 0.30000000000000004. From 1000 up, a step has no such digits.
+    if s.step >= 1000.0 { return exact }
+    let digits = std.f64.pow(10.0, 1.0 - s.step.log10().floor())
+    (exact * digits).round() / digits
+}
+
+// Where a value is on the axis: 0 is the lowest and 1 the highest.
+fn ChartScale.share(s: ChartScale, value: f64) -> f32 { ((value - s.low) / (s.high - s.low)).to_f32() }
+
+// The lowest and the highest of these values. The first is above the second if there is none.
+fn chart_range(values: Vec<f64>) -> (f64, f64) {
+    let (low, high) = (std.f64.INFINITY, std.f64.NEG_INFINITY)
+    for value in values {
+        if !value.is_finite() { continue }
+        if value < low { low = value }
+        if value > high { high = value }
+    }
+    (low, high)
+}
+
+/// A number as people write it, such as "1,234.5", with up to two decimals. Charts take
+/// any function for this: `{ n => "$$${rubro.chart_number(n)}" }`.
+pub fn chart_number(value: f64) -> str {
+    if !value.is_finite() { return CHART_MISSING.clone() }
+    let cents = (value.abs() * 100.0).round()
+    // Above this, a number of 64 bits cannot hold the cents.
+    if cents >= 9000000000000000000.0 { return "$value" }
+    let all = cents.to_u64()
+    let whole = "${all / 100}"
+    let out = if value < 0.0 && all > 0 { "-" } else { "" }
+    for i in 0..whole.len() {
+        if i > 0 && (whole.len() - i) % 3 == 0 { out.push(",") }
+        out.push(whole[i..i + 1])
+    }
+    let rest = all % 100
+    if rest > 0 { out.push(if rest % 10 == 0 { ".${rest / 10}" } else if rest < 10 { ".0$rest" } else { ".$rest" }) }
+    out
+}
+
+// Which values to draw in that many columns. With more than two values in a column, it
+// keeps the lowest and the highest, so a peak never gets lost.
+fn chart_picks(values: Vec<f64>, columns: u64) -> Vec<u64> {
+    let all = values.len()
+    let picks: Vec<u64> = []
+    if all <= columns * 2 {
+        for i in 0..all { picks.push(i) }
+        return picks
+    }
+    for c in 0..columns {
+        let (from, to) = (c * all / columns, (c + 1) * all / columns)
+        let (low, high) = (from, from)
+        for i in from..to {
+            if !values[i].is_finite() { continue }
+            if !(values[low] <= values[i]) { low = i }
+            if !(values[high] >= values[i]) { high = i }
+        }
+        picks.push(std.num.min(low, high))
+        if low != high { picks.push(std.num.max(low, high)) }
+    }
+    picks
+}
+
+// The parts of a line between its gaps.
+fn chart_runs(points: Vec<ChartPoint>) -> Vec<Vec<ChartPoint>> {
+    let runs: Vec<Vec<ChartPoint>> = []
+    let run: Vec<ChartPoint> = []
+    for p in points {
+        if p.y.is_finite() {
+            run.push(p)
+            continue
+        }
+        if !run.is_empty() { runs.push(move run) }
+        run = []
+    }
+    if !run.is_empty() { runs.push(move run) }
+    runs
+}
+
+// Adds a line through these points to the `d` of a path. `first` is "M" for a new line
+// and "L" to go on from where the path is.
+fn chart_trace(mut d: str, points: Vec<ChartPoint>, bend: ChartBend, first: str) {
+    let all = points.len()
+    if all == 0 { return }
+    d.push(first)
+    chart_pair(mut d, points[0].x, points[0].y)
+    // A point alone is a dot, as the ends of a line are round.
+    if all == 1 && first == "M" { d.push("h0.1") }
+    for i in 1..all {
+        let (a, b) = (points[i - 1], points[i])
+        match bend {
+            .Straight => {
+                d.push("L")
+                chart_pair(mut d, b.x, b.y)
+            }
+            // Half way, so a line reads the same from both sides.
+            .Step => {
+                d.push("H")
+                chart_tenth(mut d, (a.x + b.x) / 2.0)
+                d.push("V")
+                chart_tenth(mut d, b.y)
+                d.push("H")
+                chart_tenth(mut d, b.x)
+            }
+            .Curve => {
+                let third = (b.x - a.x) / 3.0
+                d.push("C")
+                chart_pair(mut d, a.x + third, a.y + chart_slope(points, i - 1) * third)
+                d.push(" ")
+                chart_pair(mut d, b.x - third, b.y - chart_slope(points, i) * third)
+                d.push(" ")
+                chart_pair(mut d, b.x, b.y)
+            }
+        }
+    }
+}
+
+// How steep the curve is at a point: as both sides together, but flat at a peak and at
+// most twice the flatter side, which keeps the curve between the values.
+priv fn chart_slope(points: Vec<ChartPoint>, i: u64) -> f32 {
+    let last = points.len() - 1
+    if i == 0 { return chart_side(points, 0) }
+    if i == last { return chart_side(points, last - 1) }
+    let (before, after) = (chart_side(points, i - 1), chart_side(points, i))
+    if before * after <= 0.0 { return 0.0 }
+    let both = (points[i + 1].y - points[i - 1].y) / (points[i + 1].x - points[i - 1].x)
+    let most = 2.0 * std.num.min(before.abs(), after.abs())
+    std.num.clamp(both, -most, most)
+}
+
+priv fn chart_side(points: Vec<ChartPoint>, i: u64) -> f32 { (points[i + 1].y - points[i].y) / (points[i + 1].x - points[i].x) }
+
+priv fn chart_pair(mut d: str, x: f32, y: f32) {
+    chart_tenth(mut d, x)
+    d.push(" ")
+    chart_tenth(mut d, y)
+}
+
+// A tenth of a point is finer than a screen, and the path stays short.
+priv fn chart_tenth(mut d: str, x: f32) {
+    let all = (x * 10.0).round().to_i64()
+    if all < 0 { d.push("-") }
+    let size = if all < 0 { -all } else { all }
+    d.push("${size / 10}")
+    if size % 10 > 0 { d.push(".${size % 10}") }
+}
+
+/// If a series is shown.
+pub fn ChartState.shows(s: ChartState, series: u64) -> bool { series >= 64 || s.hidden >> series & 1 == 0 }
+
+// Shows or hides a series. The last one stays.
+fn ChartState.toggle(s: ChartState, series: u64, all: u64) -> ChartState {
+    if series >= 64 { return s }
+    let to = ChartState { hidden: s.hidden ^ (1u64 << series), ..s }
+    for i in 0..all { if to.shows(i) { return to } }
+    s
+}
+
+// What a screen reader says for a chart: its name, and the lowest, the highest and the
+// last value of each series.
+fn chart_summary(label: str, names: Vec<str>, series: Vec<Series>, state: ChartState, shown: |f64| -> str) -> str {
+    let out = label.clone()
+    for i in 0..series.len() {
+        if !state.shows(i) { continue }
+        let (low, high) = chart_range(series[i].values)
+        out.push(". ${series[i].name}: ")
+        if low > high {
+            out.push(CHART_EMPTY)
+            continue
+        }
+        let (at_low, at_high, last) = (0u64, 0u64, 0u64)
+        for j in 0..series[i].values.len() {
+            let value = series[i].values[j]
+            if !value.is_finite() { continue }
+            if value == low { at_low = j }
+            if value == high { at_high = j }
+            last = j
+        }
+        out.push("$CHART_LOWEST ${chart_place(names, at_low, shown(low))}, $CHART_HIGHEST ${chart_place(names, at_high, shown(high))}, $CHART_LAST ${chart_place(names, last, shown(series[i].values[last]))}")
+    }
+    out
+}
+
+priv fn chart_place(names: Vec<str>, at: u64, text: str) -> str { if at < names.len() { "$text (${names[at]})" } else { text.clone() } }
+
+// What a screen reader says for one point: "March. 2026: 18, 2025: 12".
+fn chart_words(names: Vec<str>, series: Vec<Series>, state: ChartState, at: u64, shown: |f64| -> str) -> str {
+    let out = if at < names.len() { names[at].clone() } else { "${at + 1}" }
+    let first = true
+    for i in 0..series.len() {
+        if !state.shows(i) { continue }
+        let value = if at < series[i].values.len() { series[i].values[at] } else { GAP }
+        out.push("${if first { ". " } else { ", " }}${series[i].name}: ${if value.is_finite() { shown(value) } else { CHART_MISSING.clone() }}")
+        first = false
+    }
+    out
+}
+
+// How much room the numbers of the axis need.
+fn chart_left(scale: ChartScale, font_scale: f32, shown: |f64| -> str) -> f32 {
+    let most = 0u64
+    for i in 0..scale.steps() + 1 { most = std.num.max(most, chart_length(shown(scale.tick(i)))) }
+    most.to_f32() * 7.2 * font_scale + 10.0
+}
+
+// How many letters a text has.
+fn chart_length(text: str) -> u64 {
+    let all = 0u64
+    for _ in text.chars() { all += 1 }
+    all
+}
+
+// A drawing is this wide, and the browser stretches it to the room it has.
+const CHART_WIDE: f32 = 1000.0
+
+// Where a part of a chart is, in percent.
+fn chart_percent(share: f32) -> str {
+    let d = ""
+    chart_tenth(mut d, std.num.clamp(share, 0.0, 1.0) * 100.0)
+    "$d%"
+}
+
+// How far to the right a point is, from 0 to 1.
+fn chart_x(at: u64, all: u64) -> f32 { if all > 1 { at.to_f32() / (all - 1).to_f32() } else { 0.5 } }
+
+// The class with the color of a series. After the eighth they begin again, so join small
+// series into one called "Other".
+fn chart_color(series: u64) -> str { "rubro-chart-color-${series % 8 + 1}" }
+
+// What is around the drawing of a chart, in words.
+struct ChartFrame {
+    scale: ChartScale
+    all: u64
+    tall: f32
+    ticks: Vec<str>
+    summary: str
+    words: str
+}
+
+fn chart_frame(label: str, names: Vec<str>, series: Vec<Series>, state: ChartState, scale: ChartScale, all: u64, tall: f32, shown: |f64| -> str) -> ChartFrame {
+    let ticks: Vec<str> = []
+    for i in 0..scale.steps() + 1 { ticks.push(shown(scale.tick(i))) }
+    let words = if all > 0 { chart_words(names, series, state, chart_read(state, all), shown) } else { "" }
+    ChartFrame { scale, all, tall, ticks, summary: chart_summary(label, names, series, state, shown), words }
+}
+
+// The point that is read, or the last one.
+fn chart_read(state: ChartState, all: u64) -> u64 { if state.at is .Some(i) { std.num.min(i, all - 1) } else { all - 1 } }
+
+// The box of a chart. `draw` draws in a box that is `tall`, with the axis and the names
+// around it, and `chart.js` and the arrow keys read its points.
+fn chart_box<Msg: std.Storable>(mut v: web.View<Msg>, frame: ChartFrame, names: Vec<str>, series: Vec<Series>, state: ChartState, send: |ChartState| -> Msg, draw: |mut web.View<Msg>| -> ()) {
+    let all = frame.all
+    let most = 0u64
+    for tick in frame.ticks { most = std.num.max(most, chart_length(tick)) }
+    v.el("rubro-chart", key: "plot", class: "rubro-chart") { v =>
+        v.attr("data-all", "$all")
+        v.attr("data-at", if state.at is .Some(i) { "$i" } else { "" })
+        v.div(class: "rubro-chart-room") { v =>
+            v.attr("style", "--rubro-chart-left: ${most}ch")
+            v.div(class: "rubro-chart-plot") { v =>
+                v.attr("style", "height: ${frame.tall}px")
+                v.div(class: "rubro-chart-drawing", decorative: true) { v =>
+                    for i in 0..frame.ticks.len() {
+                        let value = frame.scale.tick(i)
+                        v.div(class: if value == 0.0 { "rubro-chart-line rubro-chart-zero" } else { "rubro-chart-line" }) { v =>
+                            v.attr("style", "top: ${chart_percent(1.0 - frame.scale.share(value))}")
+                            v.span() { v => v.text(frame.ticks[i]) }
+                        }
+                    }
+                    draw(mut v)
+                }
+                if all > 0 {
+                    let at = chart_read(state, all)
+                    // The arrow keys and a screen reader read the chart with this.
+                    v.el("input", key: "read", class: "rubro-chart-read", label: frame.summary) { v =>
+                        v.attr("type", "range")
+                        v.attr("min", "0")
+                        v.attr("max", "${all - 1}")
+                        v.attr("dir", "ltr")
+                        v.attr("aria-valuetext", frame.words)
+                        v.value("$at")
+                        v.on(web.INPUT) { ev => if chart_at(ev.value, all) is .Some(i) { .Some(send(ChartState { at: .Some(i), ..state })) } else { .None } }
+                        v.on(web.FOCUS_IN) { _ => .Some(send(ChartState { at: .Some(at), ..state })) }
+                        v.on(web.FOCUS_OUT) { _ => .Some(send(ChartState { at: .None, ..state })) }
+                        v.on(web.KEY_DOWN) { ev => if ev.key == "Escape" { .Some(send(ChartState { at: .None, ..state })) } else { .None } }
+                    }
+                }
+            }
+            chart_names(mut v, names, all)
+        }
+        // `chart.js` writes the point under the pointer here, or nothing.
+        v.el("input", hidden: true) { v =>
+            v.attr("data-point", "")
+            v.on(web.INPUT) { ev => .Some(send(ChartState { at: chart_at(ev.value, all), ..state })) }
+        }
+    }
+    chart_legend(mut v, series, state, send)
+}
+
+priv fn chart_at(text: str, all: u64) -> Option<u64> {
+    let at = std.num.parse_u64(text) catch { _ => return .None }
+    if at < all { .Some(at) } else { .None }
+}
+
+// The names under a chart, each below its point. `chart.js` measures them and skips some
+// where they do not fit; until then, this guesses for a phone.
+priv fn chart_names<Msg: std.Storable>(mut v: web.View<Msg>, names: Vec<str>, all: u64) {
+    let count = std.num.min(names.len(), all)
+    if count == 0 { return }
+    let most = 1u64
+    for name in names { most = std.num.max(most, chart_length(name)) }
+    v.div(class: "rubro-chart-names", decorative: true) { v =>
+        v.attr("style", "--rubro-chart-guess: ${std.num.max((all * (most * 7 + 12) + 299) / 300, 1)}")
+        for i in 0..count {
+            v.span(class: if all > 1 && i == all - 1 { "rubro-chart-end" } else { "" }) { v =>
+                v.attr("style", "left: ${chart_percent(chart_x(i, all))}; --rubro-chart-i: $i")
+                v.text(names[i])
+            }
+        }
+    }
+}
+
+// The names of the series with their colors. A press hides one or shows it again.
+priv fn chart_legend<Msg: std.Storable>(mut v: web.View<Msg>, series: Vec<Series>, state: ChartState, send: |ChartState| -> Msg) {
+    if series.len() < 2 { return }
+    v.div(key: "legend", class: "rubro-chart-legend") { v =>
+        for i in 0..series.len() {
+            let class = "rubro-chart-name ${chart_color(i)}"
+            v.el("button", class: class, role: "checkbox") { v =>
+                v.attr("type", "button")
+                v.attr("aria-checked", if state.shows(i) { "true" } else { "false" })
+                v.text(series[i].name)
+                v.on_click(send(state.toggle(i, series.len())))
+            }
+        }
+    }
+}
+
+// The line and the box with the values of the point that is read.
+fn chart_tip<Msg: std.Storable>(mut v: web.View<Msg>, names: Vec<str>, series: Vec<Series>, state: ChartState, at: u64, x: f32, shown: |f64| -> str) {
+    v.div(class: "rubro-chart-cursor") { v => v.attr("style", "left: ${chart_percent(x)}") }
+    v.div(class: if x < 0.5 { "rubro-chart-tip" } else { "rubro-chart-tip rubro-chart-tip-before" }) { v =>
+        v.attr("style", "--rubro-chart-x: ${chart_percent(if x < 0.5 { x } else { 1.0 - x })}")
+        v.div(class: "rubro-chart-tip-name") { v => v.text(if at < names.len() { names[at].clone() } else { "${at + 1}" }) }
+        for i in 0..series.len() {
+            if !state.shows(i) { continue }
+            let value = if at < series[i].values.len() { series[i].values[at] } else { GAP }
+            let class = "rubro-chart-tip-row ${chart_color(i)}"
+            v.div(class: class) { v =>
+                v.el("strong") { v => v.text(if value.is_finite() { shown(value) } else { "–" }) }
+                if series.len() > 1 { v.span() { v => v.text(series[i].name) } }
+            }
+        }
+    }
+}

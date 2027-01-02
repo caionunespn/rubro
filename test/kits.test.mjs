@@ -18,7 +18,9 @@ const DIFFERENT = {
   'sortable.Sort.settle': 'the browser drags it',
   'calendar.Day.of': 'the web has no clock while it draws, so `today` asks the browser',
   'calendar.CalendarPage': 'the web has no clock while it draws, so it takes `today`',
+  'chart.ChartState': 'a phone tells how far a finger went, so the app holds where it began',
   'icon.icon': 'the web takes the color of the text around it',
+  'line_chart.LineLook': 'the browser knows its width',
   'select.select': 'the web has the list of the browser',
   'select.select_with': 'the web has the list of the browser',
   'select.select_sheet': 'the web has the list of the browser',
@@ -70,6 +72,8 @@ test('code that has nothing to do with a screen is the same', () => {
   const same = {
     'avatar.blood': ['fn initials'],
     'calendar.blood': ['struct Day', 'fn day_text', 'fn month_text', 'fn Day.weekday', 'fn Day.length', 'fn Day.months', 'fn Day.order'],
+    'chart.blood': ['const GAP', 'struct Series', 'enum ChartBend', 'struct ChartPoint', 'struct ChartScale', 'fn ChartScale.of', 'fn ChartScale.steps', 'fn ChartScale.tick', 'fn ChartScale.share', 'fn chart_range', 'fn chart_number', 'fn chart_picks', 'fn chart_runs', 'fn chart_trace', 'fn chart_slope', 'fn chart_tenth', 'fn ChartState.shows', 'fn ChartState.toggle', 'fn chart_summary', 'fn chart_words'],
+    'line_chart.blood': ['enum LineFill', 'fn line_tops', 'fn line_under', 'fn line_at', 'fn line_goal_first', 'fn line_end'],
     'combobox.blood': ['const ACCENTS', 'fn plain_letters', 'fn plain_letter'],
     'sortable.blood': ['struct SortRow', 'fn move_row'],
     'textarea.blood': ['fn text_count'],

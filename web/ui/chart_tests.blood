@@ -1,0 +1,82 @@
+namespace app.rubro
+
+priv fn ticks(low: f64, high: f64) -> str {
+    let scale = ChartScale.of(low, high)
+    let all: Vec<str> = []
+    for i in 0..scale.steps() + 1 { all.push(chart_number(scale.tick(i))) }
+    std.text.join(all, " ")
+}
+
+test "an axis has round numbers" {
+    assert ticks(0.0, 18.0) == "0 5 10 15 20"
+    assert ticks(12.0, 41.0) == "10 20 30 40 50"
+    assert ticks(-12.0, 30.0) == "-20 0 20 40"
+    assert ticks(-0.3, 0.1) == "-0.3 -0.2 -0.1 0 0.1"
+    assert ticks(0.0, 2500000.0) == "0 1,000,000 2,000,000 3,000,000"
+}
+
+test "an axis of one value, or of none, is still an axis" {
+    assert ticks(50.0, 50.0) == "20 40 60 80"
+    assert ticks(0.0, 0.0) == "0 0.25 0.5 0.75 1"
+    assert ticks(-4.0, -4.0) == "-6 -5 -4 -3 -2"
+    let (low, high) = chart_range([GAP, std.f64.INFINITY])
+    assert low > high
+    assert ticks(low, high) == "0 0.25 0.5 0.75 1"
+}
+
+test "numbers are easy to read" {
+    assert chart_number(0.0) == "0"
+    assert chart_number(-0.001) == "0"
+    assert chart_number(1234.5) == "1,234.5"
+    assert chart_number(-1234567.05) == "-1,234,567.05"
+    assert chart_number(999.999) == "1,000"
+    assert chart_number(GAP) == "no value"
+}
+
+test "many values keep their peaks" {
+    let values: Vec<f64> = []
+    for i in 0..10000 { values.push(if i == 7777 { 90.0 } else if i == 1234 { -90.0 } else { (i % 7).to_f64() }) }
+    let picks = chart_picks(values, 300)
+    assert picks.len() <= 600
+    assert picks.contains(7777)
+    assert picks.contains(1234)
+    for i in 1..picks.len() { assert picks[i] > picks[i - 1] }
+    assert chart_picks([1.0, GAP, 3.0], 300).len() == 3
+}
+
+test "a column of gaps stays a gap, and one value in it is kept" {
+    let values = Vec.filled<f64>(100, GAP)
+    values[95] = 4.0
+    let picks = chart_picks(values, 10)
+    assert picks.contains(95)
+    assert picks.len() == 10
+}
+
+priv fn p(x: f32, y: f32) -> ChartPoint { ChartPoint { x, y } }
+
+test "a line breaks at a gap" {
+    let runs = chart_runs([p(0.0, std.f32.NAN), p(1.0, 2.0), p(2.0, 3.0), p(3.0, std.f32.NAN), p(4.0, 5.0)])
+    assert runs.len() == 2
+    assert runs[0].len() == 2
+    let d = ""
+    chart_trace(mut d, runs[0], .Straight, "M")
+    assert d == "M1 2L2 3"
+    let dot = ""
+    chart_trace(mut dot, runs[1], .Curve, "M")
+    assert dot == "M4 5h0.1"
+}
+
+test "a curve is flat at a peak" {
+    let d = ""
+    chart_trace(mut d, [ChartPoint { x: 0.0, y: 0.0 }, ChartPoint { x: 30.0, y: -30.5 }, ChartPoint { x: 60.0, y: 0.0 }], .Curve, "M")
+    assert d == "M0 0C10 -10.2 20 -30.5 30 -30.5C40 -30.5 50 -10.2 60 0"
+}
+
+test "the last series cannot be hidden" {
+    let s = ChartState {}
+    let one = s.toggle(0, 2)
+    assert !one.shows(0)
+    assert one.shows(1)
+    assert one.toggle(1, 2) == one
+    assert one.toggle(0, 2) == s
+}
